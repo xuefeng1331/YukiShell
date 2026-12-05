@@ -1105,5 +1105,7 @@ var strings = {
     "Screen Brightness": "화면 밝기",
     "Screenshots and Recording": "스크린샷 및 녹화",
     "Switch Workspace with the Scroll Wheel": "스크롤 휠로 작업 공간 전환",
-    "Other": "기타"
+    "Other": "기타",
+    "Fill Code": "코드 채우기",
+    "Filled and copied": "채우고 복사함"
 };

@@ -79,6 +79,7 @@ import Quickshell.Services.Notifications
 import "EmojiData.js" as EmojiData
 import "Tile.js" as Tile
 import "NotifGroups.js" as NotifGroups
+import "Otp.js" as Otp
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
 
@@ -1662,6 +1663,7 @@ Scope {
         signal closeClicked()
         width: parent ? parent.width : 340
         height: Math.max(74, textCol.height + 30)
+        readonly property string otp: Otp.code(nb.summary + "\n" + nb.body)
 
         readonly property string agoText: {
             var m = Math.floor((nb.nowMs - nb.stamp) / 60000);
@@ -1729,6 +1731,46 @@ Scope {
                 color: nb.t.fg
                 font.family: root.fontForWeight(Font.Normal, nb.t.fam); font.pixelSize: 13
                 wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
+            }
+            // a one-time code in the text: a "Fill Code" button, like macOS's code AutoFill
+            Item {
+                visible: nb.otp !== ""
+                width: parent.width; height: visible ? 38 : 0
+                Rectangle {
+                    id: otpBtn
+                    property bool done: false
+                    y: 8; height: 28; radius: 14
+                    width: otpRow.implicitWidth + 26
+                    color: otpMa.containsMouse ? nb.t.btnHover : nb.t.btnOff
+                    Row {
+                        id: otpRow
+                        anchors.centerIn: parent
+                        spacing: 7
+                        Glyph { anchors.verticalCenter: parent.verticalCenter; width: 13; height: 13; kind: otpBtn.done ? "check" : "clipboard"; color: nb.t.fg }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: otpBtn.done ? I18n.tr("Filled and copied") : I18n.tr("Fill Code")
+                            color: nb.t.fg
+                            font.family: root.fontForWeight(Font.Medium, nb.t.fam); font.pixelSize: 13; font.weight: Font.Medium
+                        }
+                        Text {
+                            visible: !otpBtn.done
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: nb.otp
+                            color: nb.t.fg
+                            font.family: root.fontForWeight(Font.Bold, nb.t.fam); font.pixelSize: 13; font.weight: Font.Bold
+                            font.letterSpacing: 1.2
+                        }
+                    }
+                    MouseArea {
+                        id: otpMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { root.otpFill(nb.otp); otpBtn.done = true; otpDone.restart(); }
+                    }
+                    Timer { id: otpDone; interval: 2500; onTriggered: otpBtn.done = false }
+                }
             }
         }
         Text {
@@ -4411,6 +4453,18 @@ Scope {
         try { if (n.hints && (n.hints["sound-file"] || n.hints["sound-name"])) return false; } catch (e) {}
         return systemNotifApps.indexOf(app) >= 0;
     }
+    // Fill Code: types the code into the text box that has the keyboard (clicking a notification leaves the focus where it was),
+    // and copies it, marked sensitive so the clipboard history does not keep it
+    function otpFill(code) {
+        if (!/^\d{4,8}$/.test(code)) return;
+        // the pointer crossed the empty desktop on its way to the banner and the desktop took the keyboard (DesktopFocus): hand it
+        // back to the window you were typing in first (Hyprland still calls it the active one), without moving the pointer
+        var df = root.hub ? root.hub.dfocus : null;
+        var back = (df && df.focused) ? 'local w = hl.get_active_window(); if w then ' + root.hub.noWarpOn
+            + 'hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address })); ' + root.hub.noWarpOff + ' end' : "";
+        Quickshell.execDetached(["sh", "-c", "[ -n \"$2\" ] && hyprctl eval \"$2\" >/dev/null; printf %s \"$1\" | wl-copy --sensitive; "
+            + "command -v wtype >/dev/null 2>&1 && wtype -- \"$1\"", "sh", code, back]);
+    }
     function notifReceive(n) {
         n.tracked = true;
         var id = ++root.notifSeq;
@@ -5086,6 +5140,8 @@ Scope {
             var t = root.swPending;
             root.swPending = null;
             if (!t) return;
+            // a minimised / hidden window comes back onto this desktop instead of opening its special workspace on top of everything
+            if (t.addr !== "" && root.hub && root.hub.tuckedAddr(t.addr) !== "") { root.hub.showWindow(t.addr); return; }
             var lua = "";
             if (t.ws > 0) lua += "hl.dispatch(hl.dsp.focus({ workspace = \"" + t.ws + "\" })); ";
             lua += "hl.dispatch(hl.dsp.focus({ window = \"" + (t.addr !== "" ? "address:" + t.addr : "class:^(" + t.cls + ")$") + "\" })); ";
@@ -5140,8 +5196,6 @@ Scope {
 
         Scope {
             id: perScreen
-            // a minimised / hidden window comes back onto this desktop instead of opening its special workspace on top of everything
-            if (t.addr !== "" && root.hub && root.hub.tuckedAddr(t.addr) !== "") { root.hub.showWindow(t.addr); return; }
             required property var modelData
 
         PanelWindow {

@@ -1105,5 +1105,7 @@ var strings = {
     "Screen Brightness": "屏幕亮度",
     "Screenshots and Recording": "截图与录屏",
     "Switch Workspace with the Scroll Wheel": "用滚轮切换工作区",
-    "Other": "其他"
+    "Other": "其他",
+    "Fill Code": "填充验证码",
+    "Filled and copied": "已填充并拷贝"
 };

@@ -1105,5 +1105,7 @@ var strings = {
     "Screen Brightness": "画面の明るさ",
     "Screenshots and Recording": "スクリーンショットと録画",
     "Switch Workspace with the Scroll Wheel": "ホイールでワークスペースを切り替え",
-    "Other": "その他"
+    "Other": "その他",
+    "Fill Code": "コードを入力",
+    "Filled and copied": "入力してコピーしました"
 };

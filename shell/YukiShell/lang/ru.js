@@ -1087,5 +1087,7 @@ var strings = {
     "Screen Brightness": "Яркость экрана",
     "Screenshots and Recording": "Снимки и запись экрана",
     "Switch Workspace with the Scroll Wheel": "Переключать рабочие столы колесом",
-    "Other": "Другое"
+    "Other": "Другое",
+    "Fill Code": "Вставить код",
+    "Filled and copied": "Вставлено и скопировано"
 };

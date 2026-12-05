@@ -1063,5 +1063,7 @@ var strings = {
     "Screen Brightness": "Độ sáng màn hình",
     "Screenshots and Recording": "Chụp và quay màn hình",
     "Switch Workspace with the Scroll Wheel": "Chuyển không gian làm việc bằng con lăn",
-    "Other": "Khác"
+    "Other": "Khác",
+    "Fill Code": "Điền mã",
+    "Filled and copied": "Đã điền và sao chép"
 };
