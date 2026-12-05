@@ -130,7 +130,7 @@ void main()
     vec3 behind = col;
     float lw    = smoothstep(0.30, 0.80, l);
     float adapt = mix(0.78, 1.28, mix(1.0 - lw, lw, dark));
-    vec3 tintC  = mix(vec3(1.0), vec3(0.09, 0.09, 0.10), dark);
+    vec3 tintC  = mix(vec3(1.0), vec3(0.15, 0.15, 0.17), dark);   // dark mode: smoky grey, not near-black (reads as glass over dark wallpapers)
     vec3 accTint = mix(mix(accentTint.rgb, vec3(1.0), 0.70), accentTint.rgb * 0.40, dark);
     tintC = mix(tintC, accTint, accentTint.a);
     col = mix(col, col * mix(accentTint.rgb, vec3(1.0), 0.35) * 1.25, accentTint.a);
@@ -138,7 +138,7 @@ void main()
     col = mix(col, accTint, accentTint.a * 0.08);
     float lt = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col *= mix(1.0, min(1.0, 0.42 / max(lt, 1e-3)), 0.85 * dark * accentTint.a);
-    col += mix(0.055, 0.020, dark);
+    col += mix(0.055, 0.050, dark);                               // and a luminous haze, like the Tahoe Dock
 
     float ty = clamp((q.y + hs.y) / glassSize.y, 0.0, 1.0);
     col += (1.0 - ty) * mix(0.040, 0.034, dark);
