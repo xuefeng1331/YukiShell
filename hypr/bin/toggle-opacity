@@ -27,9 +27,10 @@ def target():
     if len(sys.argv) > 1:
         return next((c for c in json.loads(hc("-j", "clients")) if c["address"] == sys.argv[1]), None)
     cx, cy = (float(v) for v in hc("cursorpos").replace(" ", "").split(","))
-    shown = {m["activeWorkspace"]["id"] for m in json.loads(hc("-j", "monitors"))}
+    # by name: Hyprland 0.57 gives special workspaces (minimized, hidden) no id, and an open one shows over the desktop
+    shown = {n for m in json.loads(hc("-j", "monitors")) for n in (m["activeWorkspace"].get("name"), m["specialWorkspace"].get("name")) if n}
     hit = [c for c in json.loads(hc("-j", "clients"))
-           if c["mapped"] and not c["hidden"] and c["workspace"]["id"] in shown
+           if c["mapped"] and not c["hidden"] and c["workspace"].get("name") in shown
            and c["at"][0] <= cx < c["at"][0] + c["size"][0] and c["at"][1] <= cy < c["at"][1] + c["size"][1]]
     if hit:
         return min(hit, key=lambda c: (not c["floating"], c["focusHistoryID"]))

@@ -6240,14 +6240,14 @@ Scope {
         for (var m = 0; m < mons.length; m++) {
             var mon = mons[m];
             if (!mon || mon.id === undefined || !mon.name) continue;
-            var ids = [mon.activeWorkspace && mon.activeWorkspace.id !== undefined ? mon.activeWorkspace.id : -999];
-            if (mon.specialWorkspace && mon.specialWorkspace.id !== undefined && mon.specialWorkspace.id !== 0) ids.push(mon.specialWorkspace.id);
+            // by name: Hyprland 0.57 gives special workspaces (an open minimized / scratchpad overlay) no id
+            var names = [mon.activeWorkspace ? mon.activeWorkspace.name : "", mon.specialWorkspace ? mon.specialWorkspace.name : ""]
+                .filter(function (n) { return !!n; });
             for (var c = 0; c < clients.length; c++) {
                 var cl = clients[c];
                 if (!cl || (cl.floating && !anyWin) || !cl.mapped || cl.hidden) continue;
                 if (cl.monitor !== mon.id) continue;
-                if (!cl.workspace || cl.workspace.id === undefined) continue;
-                if (ids.indexOf(cl.workspace.id) >= 0) { busy[mon.name] = true; break; }
+                if (cl.workspace && names.indexOf(cl.workspace.name) >= 0) { busy[mon.name] = true; break; }
             }
         }
         return busy;

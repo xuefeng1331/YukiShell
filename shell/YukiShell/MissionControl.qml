@@ -94,7 +94,8 @@ Scope {
                 var cs = root.clients, list = [], i, c;
                 for (i = 0; i < cs.length; i++) {
                     c = cs[i];
-                    if (!c.workspace || c.workspace.id <= 0 || c.monitor !== w.monId || !c.mapped || c.hidden || moved[c.address]) continue;
+                    // !(id > 0): special workspaces (minimized, hidden) have no id at all in Hyprland 0.57
+                    if (!c.workspace || !(c.workspace.id > 0) || c.monitor !== w.monId || !c.mapped || c.hidden || moved[c.address]) continue;
                     if (root.appClass !== "" ? c["class"] !== root.appClass : c.workspace.id !== w.curWs) continue;
                     list.push(c);
                 }

@@ -271,7 +271,7 @@ ShellRoot {
             for (j = 0; j < mo.length; j++) {
                 m = mo[j];
                 key += m.name + "," + m.x + "," + m.y + "," + m.width + "," + m.height + "," + m.scale + ","
-                     + (m.activeWorkspace ? m.activeWorkspace.id : 0) + "," + (m.specialWorkspace ? m.specialWorkspace.id : 0) + ";";
+                     + (m.activeWorkspace ? m.activeWorkspace.name : "") + "," + (m.specialWorkspace ? m.specialWorkspace.name : "") + ";";   // names: 0.57 sends no id for special workspaces
             }
             key += "|" + gKey;
             if (key === geoLast) return;

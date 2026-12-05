@@ -74,13 +74,14 @@ def pointer_on_desktop():
         cx, cy = (float(v) for v in hc("cursorpos").replace(" ", "").split(","))
     except (ValueError, TypeError):
         return False
-    shown = set()
+    shown = set()   # by name: Hyprland 0.57 gives special workspaces no id
     for m in hj("monitors"):
-        shown.add(m.get("activeWorkspace", {}).get("id"))
-        if m.get("specialWorkspace", {}).get("id"):
-            shown.add(m["specialWorkspace"]["id"])
+        shown.add(m.get("activeWorkspace", {}).get("name"))
+        shown.add(m.get("specialWorkspace", {}).get("name"))
+    shown.discard("")
+    shown.discard(None)
     for c in hj("clients"):
-        if not c.get("mapped") or c.get("hidden") or c.get("workspace", {}).get("id") not in shown:
+        if not c.get("mapped") or c.get("hidden") or c.get("workspace", {}).get("name") not in shown:
             continue
         (x, y), (w, h) = c.get("at", [0, 0]), c.get("size", [0, 0])
         if x <= cx < x + w and y <= cy < y + h:

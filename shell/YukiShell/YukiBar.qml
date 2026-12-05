@@ -4015,11 +4015,13 @@ Scope {
                 var o; try { o = JSON.parse(text); } catch (e) { return; }
                 var next = {}, fullMap = {};
                 for (var i = 0; i < o.m.length; i++) {
-                    var m = o.m[i], ws = m.activeWorkspace ? m.activeWorkspace.id : -999, mw = m.width / (m.scale || 1), mh = m.height / (m.scale || 1);
+                    var m = o.m[i], mw = m.width / (m.scale || 1), mh = m.height / (m.scale || 1);
+                    // by name: an open special workspace (no id in Hyprland 0.57) covers the screen too
+                    var shownWs = [m.activeWorkspace ? m.activeWorkspace.name : "", m.specialWorkspace ? m.specialWorkspace.name : ""];
                     var area = 0, full = false;
                     for (var j = 0; j < o.c.length; j++) {
                         var c = o.c[j];
-                        if (!c.mapped || c.hidden || c.monitor !== m.id || c.workspace.id !== ws) continue;
+                        if (!c.mapped || c.hidden || c.monitor !== m.id || !c.workspace || !c.workspace.name || shownWs.indexOf(c.workspace.name) < 0) continue;
                         if (c.fullscreen > 0 || c.fullscreen === true) { full = true; break; }
                         if (!c.floating) area += Math.min(c.size[0], mw) * Math.min(c.size[1], mh);
                     }
