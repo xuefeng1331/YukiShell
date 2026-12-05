@@ -47,9 +47,9 @@ What you get:
 
 Mauve and pink accents, a lot of glass, and an animated wallpaper if you want one.
 
-The current version is **v2.1**, the big update: Mission Control, desktop icons with folder pictures, Spotlight file search, a busier
-Dock, window tiling, Live Text, a matching login screen and Liquid Glass on many more menus. See
-[what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.1).
+The current version is **v2.2**: a Trash in the Dock, a login screen where you pick the account and session, a Liquid Glass lock
+screen, desktop icons and widgets on one grid, minimised windows that come back the Mac way, and *Fill Code* for one-time codes in
+notifications. See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.2).
 
 ## Contents
 
@@ -186,7 +186,7 @@ menu bar show each item's shortcut next to it.
 | `Super+Ctrl+Alt+Arrows` | tile the window into the left / right / top / bottom half (quarters: hover the green window button, *Settings → Desktop & Dock → Window buttons*, or the **Window** menu) |
 | `Super+Ctrl+F` / `Super+Ctrl+C` / `Super+Ctrl+R` | fill the screen / centre / return to the size it had before |
 | `Super+Shift+P` | pin a floating window to every workspace |
-| `Super+M` / `Super+Shift+M` | minimize / show minimized windows |
+| `Super+M` / `Super+Shift+M` | minimize / bring minimized windows back |
 | `Super+Alt+S` | hide the focused window (again: the next one); with nothing focused, bring them all back |
 | `Super+Shift+Tab` | terminal see-through: solid → glass → clear (terminals only) |
 | `Super+Alt+D` | dashboard (fastfetch, clock, cava) |
