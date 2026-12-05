@@ -26,8 +26,10 @@ Scope {
             // unfocused, see rules.lua; a window opened on another workspace does not pull you there)
             else if (event.name === "openwindow" && df.focused) {
                 var p = event.data.split(","), ws = Hyprland.focusedWorkspace;
+                // without warping the pointer into it (Hyprland's focus does): a click you were already aiming would land mid-window
                 if (ws && p[1] === ws.name && (p[2] !== "" || p.slice(3).join(",") !== ""))
-                    Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ window = \"address:0x" + p[0] + "\" })"]);
+                    Quickshell.execDetached(["hyprctl", "eval", "local w = hl.get_config(\"cursor.no_warps\"); hl.config({ cursor = { no_warps = true } }); "
+                        + "hl.dispatch(hl.dsp.focus({ window = \"address:0x" + p[0] + "\" })); hl.config({ cursor = { no_warps = w } })"]);
             }
         }
     }
