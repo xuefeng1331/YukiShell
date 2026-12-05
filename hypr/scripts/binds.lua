@@ -54,8 +54,20 @@ bind(mod .. " + mouse_down", toWorkspace("e+1"), "Switch Workspace with the Scro
 bind(mod .. " + mouse_up",   toWorkspace("e-1"), "Switch Workspace with the Scroll Wheel", { fixed = true })
 
 section("Windows")
+-- minimised windows come back onto this workspace, as on a Mac (opening special:minimized would show them in an overlay)
+local function restoreMinimized()
+    local cur = hl.get_active_workspace()
+    if not cur then return end
+    for _, w in ipairs(hl.get_windows()) do
+        if w.workspace and w.workspace.name == "special:minimized" then
+            hl.dispatch(hl.dsp.window.move({ workspace = tostring(cur.id), follow = false, window = "address:" .. w.address }))
+        end
+    end
+    local sp = hl.get_active_special_workspace()
+    if sp and sp.name == "special:minimized" then hl.dispatch(hl.dsp.workspace.toggle_special("minimized")) end
+end
 bind(mod .. " + M",              hl.dsp.window.move({ workspace = "special:minimized", follow = false }), "Minimize Window")
-bind(mod .. " + SHIFT + M",      hl.dsp.workspace.toggle_special("minimized"), "Show Minimized Windows")
+bind(mod .. " + SHIFT + M",      restoreMinimized, "Show Minimized Windows")
 bind(mod .. " + ALT + S",        hl.dsp.exec_cmd("~/.config/hypr/bin/hide-window"), "Hide or Show Window")
 bind(mod .. " + SHIFT + F",      hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), "Maximize Window")
 bind(mod .. " + SHIFT + P",      hl.dsp.window.pin({ action = "toggle" }), "Pin Window to All Workspaces")

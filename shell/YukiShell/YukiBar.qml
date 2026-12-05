@@ -3702,13 +3702,13 @@ Scope {
                     m.push(msep());
                 }
                 m.push(mi("Show Hidden Windows", "", function () { root.sh("~/.config/hypr/bin/hide-window show"); }));
-                m.push(mi("Show Minimized Windows", hk("Show Minimized Windows"), disp('hl.dsp.workspace.toggle_special("minimized")')));
+                m.push(mi("Show Minimized Windows", hk("Show Minimized Windows"), function () { if (root.hub) root.hub.restoreAll("minimized"); }));
                 var tls = ToplevelManager.toplevels.values;
                 if (tls.length > 0) m.push(msep());
                 for (i = 0; i < tls.length && i < 8; i++) {
                     (function (w) {
                         var t = (w.title && w.title.length > 0) ? w.title : w.appId;
-                        m.push(mchk(t, "", w.activated, function () { w.activate(); }));
+                        m.push(mchk(t, "", w.activated, function () { if (!(root.hub && root.hub.showToplevel(w))) w.activate(); }));
                     })(tls[i]);
                 }
             } else if (name === "help") {
@@ -5140,6 +5140,8 @@ Scope {
 
         Scope {
             id: perScreen
+            // a minimised / hidden window comes back onto this desktop instead of opening its special workspace on top of everything
+            if (t.addr !== "" && root.hub && root.hub.tuckedAddr(t.addr) !== "") { root.hub.showWindow(t.addr); return; }
             required property var modelData
 
         PanelWindow {

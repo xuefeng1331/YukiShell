@@ -86,6 +86,67 @@ ShellRoot {
         property var dfocus: desktopFocus
         function openSettings(pane) { yukiDock.openPrefs(pane); }
 
+        // ── minimise / hide, the macOS way ──
+        // Super+M and the yellow light park a window on special:minimized, Hide (hide-window) on special:hidden. Plain focus /
+        // activate brings one back inside that special workspace opened on top of everything; these put it on this desktop instead.
+        function addrOf(a) { return "0x" + String(a).replace(/^0x/, ""); }
+        function hyprOf(tl) {
+            var ts = Hyprland.toplevels.values;
+            for (var i = 0; tl && i < ts.length; i++) if (ts[i].wayland === tl) return ts[i];
+            return null;
+        }
+        function wsNameOf(h) {   // Hyprland 0.57 gives special workspaces no id, so names are what to compare
+            if (!h) return "";
+            if (h.workspace && h.workspace.name) return String(h.workspace.name);
+            var o = h.lastIpcObject;
+            return (o && o.workspace && o.workspace.name) ? String(o.workspace.name) : "";
+        }
+        function tuckedName(h) { var n = wsNameOf(h); return n === "special:minimized" || n === "special:hidden" ? n : ""; }
+        function isTucked(tl) { return tuckedName(hyprOf(tl)) !== ""; }
+        function tuckedAddr(addr) {
+            var ts = Hyprland.toplevels.values, a = addrOf(addr);
+            for (var i = 0; i < ts.length; i++) if (addrOf(ts[i].address) === a) return tuckedName(ts[i]);
+            return "";
+        }
+        // focus without warping the pointer into the window (a Dock click keeps the pointer on the Dock, as on a Mac)
+        readonly property string noWarpOn: 'local nw = hl.get_config("cursor.no_warps"); hl.config({ cursor = { no_warps = true } }); '
+        readonly property string noWarpOff: 'hl.config({ cursor = { no_warps = nw } })'
+        // focus + raise a window; a minimised one first comes back to the current desktop, a hidden one to where it was hidden from
+        function showWindow(addr) {
+            var a = addrOf(addr);
+            if (tuckedAddr(a) === "special:hidden") { Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/bin/hide-window", "show", a]); return; }
+            var sel = 'window = "address:' + a + '"';
+            Quickshell.execDetached(["hyprctl", "eval",
+                'local w = hl.get_window("address:' + a + '"); if not w then return end; '
+                + 'if w.workspace and w.workspace.name == "special:minimized" then '
+                +   'local cur = hl.get_active_workspace(); '
+                +   'if cur then hl.dispatch(hl.dsp.window.move({ workspace = tostring(cur.id), follow = false, ' + sel + ' })) end; '
+                +   'local sp = hl.get_active_special_workspace(); '
+                +   'if sp and sp.name == "special:minimized" then hl.dispatch(hl.dsp.workspace.toggle_special("minimized")) end '
+                + 'end; '
+                + noWarpOn + 'hl.dispatch(hl.dsp.focus({ ' + sel + ' })); hl.dispatch(hl.dsp.window.bring_to_top()); ' + noWarpOff]);
+        }
+        // the same for a Wayland toplevel (Dock, menus); false when Hyprland does not know it
+        function showToplevel(tl) {
+            var h = hyprOf(tl);
+            if (!h) return false;
+            showWindow(h.address);
+            return true;
+        }
+        // Window → Show Minimized / Hidden Windows: every one of them comes back
+        function restoreAll(name) {
+            if (name === "hidden") { Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/bin/hide-window", "show"]); return; }
+            Quickshell.execDetached(["hyprctl", "eval",
+                'local cur = hl.get_active_workspace(); if not cur then return end; '
+                + 'for _, w in ipairs(hl.get_windows()) do '
+                +   'if w.workspace and w.workspace.name == "special:minimized" then '
+                +     'hl.dispatch(hl.dsp.window.move({ workspace = tostring(cur.id), follow = false, window = "address:" .. w.address })) '
+                +   'end '
+                + 'end; '
+                + 'local sp = hl.get_active_special_workspace(); '
+                + 'if sp and sp.name == "special:minimized" then hl.dispatch(hl.dsp.workspace.toggle_special("minimized")) end']);
+        }
+
         property bool barWantsGeo: false
         property bool dockWantsGeo: false
         property bool winBarWantsGeo: false
@@ -387,6 +448,12 @@ ShellRoot {
         function toggle(): void { yukiDock.togglePrefs("general"); }
         function pane(id: string): void { yukiDock.openPrefs(id); }
         function shot(path: string): void { yukiDock.shotPrefs(path); }
+    }
+    // qs -c YukiShell ipc call windows raise <address> | restore minimized | restore hidden   (not "show": qs's own `ipc show`)
+    IpcHandler {
+        target: "windows"
+        function raise(addr: string): void { sharedHub.showWindow(addr); }
+        function restore(name: string): void { sharedHub.restoreAll(name === "hidden" ? "hidden" : "minimized"); }
     }
     IpcHandler {
         target: "clock"

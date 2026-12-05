@@ -6,6 +6,7 @@
                        empty desktop while focus follows the mouse -> show ALL hidden windows
   hide-window hide     always hide the focused window (the menu bar's "Hide <app>")
   hide-window show     show all hidden windows (the menu bar's "Show Hidden Windows")
+  hide-window show ADDRESS   show only that window, in front (the Dock, the switcher, Spotlight)
 
 Hiding moves the window to the special workspace "hidden" and remembers where it was (its workspace, floating or tiled, position
 and size, full screen); showing puts each one back exactly like that. The focus goes to the window hidden last that comes back
@@ -30,6 +31,12 @@ def hj(what):
 def dispatch(lua):
     hc("dispatch", lua)
 
+def focus(addr):
+    """Focus a window without warping the pointer into it (Hyprland's focus does): a Dock click keeps the pointer on the Dock."""
+    hc("eval", 'local nw = hl.get_config("cursor.no_warps"); hl.config({ cursor = { no_warps = true } }); '
+               f'hl.dispatch(hl.dsp.focus({{ window = "address:{addr}" }})); hl.dispatch(hl.dsp.window.bring_to_top()); '
+               'hl.config({ cursor = { no_warps = nw } })')
+
 def load():
     try:
         with open(STATE) as f:
@@ -47,7 +54,7 @@ def lua_str(s):
 def ws_selector(ws):
     return str(ws["id"]) if isinstance(ws.get("id"), int) and ws["id"] > 0 else lua_str(ws.get("name", ""))
 
-def restore(entry, focus):
+def restore(entry, focused):
     sel = f'window = "address:{entry["address"]}"'
     dispatch(f"hl.dsp.window.move({{ workspace = {entry['workspace']}, follow = false, {sel} }})")
     if entry.get("floating"):
@@ -59,8 +66,8 @@ def restore(entry, focus):
     elif entry.get("floating") is False:
         dispatch(f'hl.dsp.window.float({{ action = "disable", {sel} }})')
     fs = entry.get("fullscreen", 0)
-    if fs or focus:
-        dispatch(f"hl.dsp.focus({{ {sel} }})")
+    if fs or focused:
+        focus(entry["address"])
     if fs:
         dispatch(f'hl.dsp.window.fullscreen({{ mode = "{"maximized" if fs == 1 else "fullscreen"}", action = "set" }})')
 
@@ -124,14 +131,29 @@ def show_all(entries, in_hidden, clients):
     for e in todo:
         restore(e, False)
     if target:
-        dispatch(f'hl.dsp.focus({{ window = "address:{target}" }})')
+        focus(target)
 
-def main(mode):
+def show_one(addr, entries, in_hidden):
+    """One hidden window back where it was hidden from (a window with no record comes to this workspace), in front."""
+    if addr not in in_hidden:
+        focus(addr)
+        return
+    entry = next((e for e in entries if e["address"] == addr), None)
+    if entry is None:
+        active = hj("activeworkspace")
+        entry = {"address": addr, "workspace": ws_selector(active) if isinstance(active, dict) and active else lua_str("e+0")}
+    save([e for e in entries if e["address"] != addr])
+    restore(entry, True)
+
+def main(mode, addr=None):
     clients = {c["address"]: c for c in hj("clients")}
     in_hidden = {a for a, c in clients.items() if c.get("workspace", {}).get("name") == HIDDEN}
     entries = [e for e in load() if e.get("address") in in_hidden]
     save(entries)
 
+    if mode == "show" and addr:
+        show_one("0x" + addr.removeprefix("0x"), entries, in_hidden)
+        return
     if mode in ("hide", "toggle"):
         win = None if (mode == "toggle" and pointer_on_desktop()) else focused_window()
         if win:
@@ -141,4 +163,4 @@ def main(mode):
             return
     show_all(entries, in_hidden, clients)
 
-main(sys.argv[1] if len(sys.argv) > 1 else "toggle")
+main(sys.argv[1] if len(sys.argv) > 1 else "toggle", sys.argv[2] if len(sys.argv) > 2 else None)

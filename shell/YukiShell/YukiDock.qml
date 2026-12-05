@@ -5868,8 +5868,10 @@ Scope {
         return out;
     }
 
+    // bring a window forward; a minimised / hidden one comes back to the desktop first (shell.qml showWindow)
+    function showTl(tl) { if (!tl) return; if (!(hub && hub.showToplevel && hub.showToplevel(tl))) tl.activate(); }
     function activate(item, forceNew, floating) {
-        if (item.kind === "win") { if (item.tl) item.tl.activate(); return; }
+        if (item.kind === "win") { showTl(item.tl); return; }
         if (item.key && attention[item.key] !== undefined) setAttention(item.key, false);
         if (item.special === "settings") { root.openPrefs("general"); return; }
         if (item.special === "trash") {
@@ -5882,9 +5884,13 @@ Scope {
         }
         var wins = windowsFor(item.key);
         if (wins.length > 0 && !forceNew) {
+            // as on a Mac: the app's windows on screen take turns; a minimised one only comes back when none is showing
+            var shown = [], tucked = [];
+            for (var s = 0; s < wins.length; s++) ((hub && hub.isTucked && hub.isTucked(wins[s])) ? tucked : shown).push(wins[s]);
+            if (shown.length === 0) { showTl(tucked[0]); return; }
             var idx = -1;
-            for (var i = 0; i < wins.length; i++) if (wins[i].activated) idx = i;
-            wins[(idx + 1) % wins.length].activate();
+            for (var i = 0; i < shown.length; i++) if (shown[i].activated) idx = i;
+            showTl(shown[(idx + 1) % shown.length]);
             return;
         }
         if (item.entry || item.key) {
@@ -5974,7 +5980,7 @@ Scope {
                 (function (w) {
                     var t = w.title && w.title.length > 0 ? w.title : item.name;
                     m.push({ kind: "item", label: (w.activated ? "\u2713  " : "") + t,
-                             run: function () { w.activate(); } });
+                             run: function () { root.showTl(w); } });
                 })(wins[i]);
             }
             if (root.hub && root.hub.mission && wins[0].appId)
