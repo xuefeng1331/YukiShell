@@ -1,7 +1,7 @@
 // Desktop — the files, folders and apps sitting on your desktop, exactly as macOS shows them.
 //
 // Everything in the XDG Desktop directory appears here. Click to select (Ctrl / Shift-click adds, drag on empty desktop for a
-// selection rectangle), drag to move one or many icons (positions live in ~/.config/yukishell/desktop.json), double-click to open,
+// selection rectangle), drag to move one or many icons (positions live in ~/.config/hypr-yukishell/yukishell/desktop.json), double-click to open,
 // drop one icon onto another to make a folder, drop onto a folder to move into it, right-click for the menu.
 // Any folder can be linked onto the desktop (right-click → Add Folder to Desktop…), and folders can be given a colour.
 //
@@ -171,12 +171,14 @@ Scope {
             }
         return cells;
     }
+    // as on a Mac, the icons live on the main display only (the one with the widgets); the others show just the wallpaper
+    function isMainScreen(screenName) { return Quickshell.screens.length > 0 && screenName === Quickshell.screens[0].name; }
     function computeLayout(screenName, screenW, screenH) {
+        if (!isMainScreen(screenName)) return ({});
         var cells = gridCells(screenName, screenW, screenH), result = ({}), taken = ({});
-        var legacyAllowed = Quickshell.screens.length > 0 && screenName === Quickshell.screens[0].name;
         for (var i = 0; i < items.length; i++) {
             var name = items[i].name, wanted = places[positionKey(screenName, name)];
-            if (!wanted && legacyAllowed) wanted = places[name];
+            if (!wanted) wanted = places[name];
             var best = null, bestDistance = Infinity;
             for (var j = 0; j < cells.length; j++) {
                 var c = cells[j];
@@ -252,19 +254,19 @@ Scope {
     }
     FileView {
         id: colorFile
-        path: root.home + "/.config/yukishell/desktop-colors.json"
+        path: root.home + "/.config/hypr-yukishell/yukishell/desktop-colors.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
         onLoaded: { try { root.folderColors = JSON.parse(text()); } catch (e) { root.folderColors = ({}); } }
     }
     // ── folder glyphs (the symbol on a folder: code, music, games, ...) ──
-    // The icon pack ships folder_color_<colour>_<glyph>.svg. path → glyph name, kept in ~/.config/yukishell/desktop-glyphs.json.
+    // The icon pack ships folder_color_<colour>_<glyph>.svg. path → glyph name, kept in ~/.config/hypr-yukishell/yukishell/desktop-glyphs.json.
     property var folderGlyphs: ({})
     property var glyphList: ["code", "desktop", "documents", "downloads", "games", "github", "music", "pictures", "projects", "public", "steam", "templates", "videos"]
     FileView {
         id: glyphFile
-        path: root.home + "/.config/yukishell/desktop-glyphs.json"
+        path: root.home + "/.config/hypr-yukishell/yukishell/desktop-glyphs.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
@@ -275,13 +277,13 @@ Scope {
         var m = {}; for (var k in folderGlyphs) m[k] = folderGlyphs[k];
         for (var i = 0; i < paths.length; i++) { if (name === "") delete m[paths[i]]; else m[paths[i]] = name; }
         folderGlyphs = m;
-        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/yukishell/desktop-glyphs.json\"", "sh", JSON.stringify(m)]);
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/hypr-yukishell/yukishell/desktop-glyphs.json\"", "sh", JSON.stringify(m)]);
     }
-    // ── folder emoji (any emoji drawn on a folder), kept in ~/.config/yukishell/desktop-emojis.json ──
+    // ── folder emoji (any emoji drawn on a folder), kept in ~/.config/hypr-yukishell/yukishell/desktop-emojis.json ──
     property var folderEmoji: ({})
     FileView {
         id: emojiFile
-        path: root.home + "/.config/yukishell/desktop-emojis.json"
+        path: root.home + "/.config/hypr-yukishell/yukishell/desktop-emojis.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
@@ -309,7 +311,7 @@ Scope {
         var m = {}; for (var k in folderEmoji) m[k] = folderEmoji[k];
         for (var i = 0; i < paths.length; i++) { if (emoji === "") delete m[paths[i]]; else m[paths[i]] = emoji; }
         folderEmoji = m;
-        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/yukishell/desktop-emojis.json\"", "sh", JSON.stringify(m)]);
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/hypr-yukishell/yukishell/desktop-emojis.json\"", "sh", JSON.stringify(m)]);
     }
     // which glyphs the installed icon pack really has (looked up once: every folder_color_purple_<glyph> file in the icon folders)
     Process {
@@ -341,13 +343,13 @@ Scope {
         var m = {}; for (var k in folderColors) m[k] = folderColors[k];
         for (var i = 0; i < paths.length; i++) { if (name === "none") delete m[paths[i]]; else m[paths[i]] = name; }
         folderColors = m;
-        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/yukishell/desktop-colors.json\"", "sh", JSON.stringify(m)]);
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/hypr-yukishell/yukishell/desktop-colors.json\"", "sh", JSON.stringify(m)]);
     }
     // ── a folder's own picture: any image, or a file inside it (its picture or icon) ──
-    // path → file, kept in ~/.config/yukishell/desktop-folder-icons.json. It wins over the colour and symbol; choosing those takes it off.
+    // path → file, kept in ~/.config/hypr-yukishell/yukishell/desktop-folder-icons.json. It wins over the colour and symbol; choosing those takes it off.
     property var folderPics: ({})
     FileView {
-        path: root.home + "/.config/yukishell/desktop-folder-icons.json"
+        path: root.home + "/.config/hypr-yukishell/yukishell/desktop-folder-icons.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
@@ -358,7 +360,7 @@ Scope {
         for (var i = 0; i < paths.length; i++) { if (m[paths[i]] !== undefined) had = true; if (file === "") delete m[paths[i]]; else m[paths[i]] = file; }
         if (file === "" && !had) return;   // nothing to take off: no write
         folderPics = m;
-        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/yukishell/desktop-folder-icons.json\"", "sh", JSON.stringify(m)]);
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/hypr-yukishell/yukishell/desktop-folder-icons.json\"", "sh", JSON.stringify(m)]);
     }
     function isPicturePath(p) { return /\.(png|jpe?g|webp|gif|bmp|avif|svg)$/i.test(p); }
     function isVideoPath(p) { return /\.(mp4|webm|mkv|mov|m4v)$/i.test(p); }
@@ -522,7 +524,7 @@ Scope {
     }
     FileView {
         id: placeFile
-        path: root.home + "/.config/yukishell/desktop.json"
+        path: root.home + "/.config/hypr-yukishell/yukishell/desktop.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
@@ -530,7 +532,7 @@ Scope {
     }
 
     function savePlaces() {
-        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/yukishell/desktop.json\"", "sh", JSON.stringify(places)]);
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukishell\" && printf '%s' \"$1\" > \"$HOME/.config/hypr-yukishell/yukishell/desktop.json\"", "sh", JSON.stringify(places)]);
     }
     function setPlace(name, screenName, x, y) {
         var m = {}; for (var k in places) m[k] = places[k];
@@ -878,7 +880,7 @@ Scope {
                 }
 
                 Repeater {
-                    model: root.items
+                    model: root.isMainScreen(w.modelData.name) ? root.items : []
                     delegate: DesktopIcon {
                         id: icon
                         required property var modelData
@@ -1624,6 +1626,7 @@ Scope {
                                 font.family: root.fam; font.pixelSize: Math.max(9, Math.round(12 * glyphSheet.k)); font.weight: Font.DemiBold
                             }
                             Flickable {   // two rows at most; more scroll
+                                WheelScroll {}
                                 id: filesFlick
                                 visible: glyphSheet.one
                                 x: glyphGrid.x; y: glyphGrid.y + glyphGrid.height + Math.round(24 * glyphSheet.k)
@@ -1887,6 +1890,7 @@ Scope {
 
                             // ── the emoji ──
                             GridView {
+                                WheelScroll {}
                                 id: grid
                                 x: Math.round(16 * emojiSheet.k); y: Math.round(190 * emojiSheet.k)
                                 width: Math.round(340 * emojiSheet.k); height: Math.round(178 * emojiSheet.k)

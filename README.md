@@ -297,7 +297,7 @@ Most things are in **System Settings** (`Super+Z`). Here are the bits that live 
 
 ### Your monitor
 
-*Settings → Displays* picks the resolution and refresh rate and saves them in `~/.config/yukishell/monitor-modes.tsv`, one line per
+*Settings → Displays* picks the resolution and refresh rate and saves them in `~/.config/hypr-yukishell/yukishell/monitor-modes.tsv`, one line per
 monitor (`HDMI-A-1`, a tab, `1920x1080@100`). For anything more, add your own rule to `hypr/scripts/monitor.lua`:
 
 ```lua
@@ -336,7 +336,7 @@ bind("SUPER + B", hl.dsp.exec_cmd("firefox"), "Open Firefox")
 bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("firefox --private-window"), "Private Firefox")
 ```
 
-Changes you make in Settings are saved in `~/.config/yukishell/keybinds.tsv`, one line per shortcut, with the name and the keys
+Changes you make in Settings are saved in `~/.config/hypr-yukishell/yukishell/keybinds.tsv`, one line per shortcut, with the name and the keys
 separated by a tab. Leave the keys empty to turn a shortcut off:
 
 ```
@@ -350,14 +350,17 @@ Everything in System Settings is saved as JSON, so you can also edit it by hand,
 dotfiles. After editing a file, run `yuki-restart` right away: the shell rewrites the file whenever you change a setting, which
 would undo your edit.
 
+All of it is in one folder, `~/.config/hypr-yukishell/` (*Settings → About → Shell settings* opens it). Older versions kept these
+folders straight in `~/.config/`: the shell moves them in by itself and leaves a link at the old place.
+
 | File | What's in it |
 | --- | --- |
-| `~/.config/yukibar/settings.json` | menu bar, Spotlight, Control Center, notifications, Focus, sound, input, cursor, lock screen look, glass, language |
-| `~/.config/yukidock/settings.json` | the Dock: size, magnification, auto-hide, style |
-| `~/.config/yukidock/pinned.json` | the apps kept in the Dock (desktop file ids) |
-| `~/.config/yukiwidgets/settings.json` | the desktop widgets and the weather location |
+| `~/.config/hypr-yukishell/yukibar/settings.json` | menu bar, Spotlight, Control Center, notifications, Focus, sound, input, cursor, lock screen look, glass, language |
+| `~/.config/hypr-yukishell/yukidock/settings.json` | the Dock: size, magnification, auto-hide, style |
+| `~/.config/hypr-yukishell/yukidock/pinned.json` | the apps kept in the Dock (desktop file ids) |
+| `~/.config/hypr-yukishell/yukiwidgets/settings.json` | the desktop widgets and the weather location |
 
-A few keys you might want, in `~/.config/yukibar/settings.json` (leave out what you don't change):
+A few keys you might want, in `~/.config/hypr-yukishell/yukibar/settings.json` (leave out what you don't change):
 
 ```json
 {
@@ -380,7 +383,7 @@ A few keys you might want, in `~/.config/yukibar/settings.json` (leave out what 
 - `language`: `auto`, `en`, `zh_CN`, `zh_TW`, `ja`, `ko`, `vi` or `ru`.
 - `visColor` (the audio visualizer): `white`, `art` (the album cover's colour) or `accent`.
 
-And in `~/.config/yukidock/settings.json`:
+And in `~/.config/hypr-yukishell/yukidock/settings.json`:
 
 ```json
 {
@@ -394,7 +397,7 @@ And in `~/.config/yukidock/settings.json`:
 `hideMode` is `smart`, `windows`, `always` or `never`; `dockStyle` is `liquid` or `blur`. The
 [Configuration Files](https://github.com/xuefeng1331/YukiShell/wiki/Configuration-Files) wiki page lists more.
 
-To start over, move a file away (for example `mv ~/.config/yukibar/settings.json{,.old}`) and run `yuki-restart`: the shell comes
+To start over, move a file away (for example `mv ~/.config/hypr-yukishell/yukibar/settings.json{,.old}`) and run `yuki-restart`: the shell comes
 back with its defaults.
 
 ### How see-through the terminal is
@@ -478,9 +481,9 @@ Where things end up on your system:
 | Path | What |
 | --- | --- |
 | `~/.config/quickshell/YukiShell`, `YukiLock` | symlinks to `shell/` |
-| `~/.config/yukibar`, `yukidock`, `yukishell`, `yukilock`, `yukiwidgets` | your settings |
+| `~/.config/hypr-yukishell/yukibar`, `yukidock`, `yukishell`, `yukilock`, `yukiwidgets` | your settings |
 | `~/.config/hypr-yukishell/env` | your environment variables |
-| `~/.config/yukishell/cursor` | the cursor theme and size from *Settings → Cursor*, read by `hypr/scripts/look.lua` at login |
+| `~/.config/hypr-yukishell/yukishell/cursor` | the cursor theme and size from *Settings → Cursor*, read by `hypr/scripts/look.lua` at login |
 | `~/.local/share/icons` | cursor themes you added in *Settings → Cursor* |
 | `~/.local/state/hypr-yukishell/YukiShell.log` | the shell's log |
 

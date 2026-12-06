@@ -1,7 +1,7 @@
 #!/bin/sh
-state="$HOME/.config/yukishell/wallpaper-video"
+state="$HOME/.config/hypr-yukishell/yukishell/wallpaper-video"
 cache="$HOME/.cache/yukishell"
-mkdir -p "$HOME/.config/yukishell" "$cache/frames" "$cache/anim"
+mkdir -p "$HOME/.config/hypr-yukishell/yukishell" "$cache/frames" "$cache/anim"
 
 igpu=""
 for n in /dev/dri/renderD*; do
@@ -123,13 +123,13 @@ start_video() {
     src="$1"; play="$2"
     valid_video "$play" || play="$src"
     stop_video
-    printf '%s\n' "$play" > "$HOME/.config/yukishell/wallpaper-video-play"
+    printf '%s\n' "$play" > "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play"
     outs=$(hyprctl -j monitors 2>/dev/null | jq -r '.[].name' 2>/dev/null); [ -n "$outs" ] || outs=ALL
     run="${XDG_RUNTIME_DIR:-/tmp}"
     setsid sh -c '
         echo $$ >> "$5"
         src="$1"; play="$2"; state="$3"; opts="$4"; run="$6"; pausebin="$7"; shift 7
-        playfile="$HOME/.config/yukishell/wallpaper-video-play"
+        playfile="$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play"
         for out in "$@"; do
             (
                 fails=0
@@ -157,7 +157,7 @@ start_video() {
     ' wallsup "$src" "$play" "$state" "$MPV_OPTS" "$supfile" "$run" "$(dirname "$(readlink -f "$0")")/yukishell-wallpause.sh" $outs >/dev/null 2>&1 </dev/null 8>&- &
 }
 swap_video() {
-    printf '%s\n' "$1" > "$HOME/.config/yukishell/wallpaper-video-play"
+    printf '%s\n' "$1" > "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play"
     command -v python3 >/dev/null 2>&1 || return 0
     for sock in "${XDG_RUNTIME_DIR:-/tmp}"/yukishell-mpv-*.sock; do
         [ -S "$sock" ] || continue
@@ -234,10 +234,10 @@ if is_video "$f"; then
             [ "$play" != "$f" ] && change_video swap_video "$play"
         fi
         g=$(glass_for "$play")
-        [ "$(cat "$state" 2>/dev/null)" = "$f" ] && [ -s "$g" ] && printf '%s\n' "$g" > "$HOME/.config/yukishell/wallpaper-video-glass"
+        [ "$(cat "$state" 2>/dev/null)" = "$f" ] && [ -s "$g" ] && printf '%s\n' "$g" > "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-glass"
     ) >/dev/null 2>&1 </dev/null &
 else
-    rm -f "$state" "$HOME/.config/yukishell/wallpaper-video-play" "$HOME/.config/yukishell/wallpaper-video-glass"
+    rm -f "$state" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-glass"
     change_video stop_video
     awww_ready && awww img "$f" --transition-type grow --transition-duration 0.9 >/dev/null 2>&1
     printf '%s\n' "$f"

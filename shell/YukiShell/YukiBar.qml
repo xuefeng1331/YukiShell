@@ -3,7 +3,7 @@
 // Part of the combined yukibar + yukidock shell (see shell.qml). Keep this file, YukiDock.qml, shell.qml,
 // liquidglass.frag and apple-logo-*.svg together in ~/.config/quickshell/yukibar/ and run:  qs -c YukiShell
 //
-// Settings live in ~/.config/yukibar/settings.json (Apple menu -> System Settings..., or Control Center -> Edit Controls).
+// Settings live in ~/.config/hypr-yukishell/yukibar/settings.json (Apple menu -> System Settings..., or Control Center -> Edit Controls).
 // On first run, appearance (accent, font, glass tuning, wallpaper) is inherited from yukidock's settings.json.
 //
 // Hyprland (hyprland.conf syntax):
@@ -37,7 +37,7 @@
 //   bind = ALT, space, exec, qs -c YukiShell ipc call spotlight toggle
 // Hyprland (Lua):
 //   hl.bind("ALT + Space", hl.dsp.exec_cmd("qs -c YukiShell ipc call spotlight toggle"))
-//   Reduced motion: set "reduceMotion": true in ~/.config/yukibar/settings.json to turn off Spotlight's pop / stagger / slide animations.
+//   Reduced motion: set "reduceMotion": true in ~/.config/hypr-yukishell/yukibar/settings.json to turn off Spotlight's pop / stagger / slide animations.
 // Wallpapers: Ctrl+Alt+W opens the wallpaper picker (Liquid Glass). Bind it with:
 //   hl.bind("CTRL + ALT + W", hl.dsp.exec_cmd("qs -c YukiShell ipc call wallpapers toggle"))
 //   (hyprlang:  bind = CTRL ALT, W, exec, qs -c YukiShell ipc call wallpapers toggle)
@@ -664,8 +664,8 @@ Scope {
         ccControls = order;
     }
 
-    readonly property string configDir: Quickshell.env("HOME") + "/.config/yukibar"
-    readonly property string dockConfigDir: Quickshell.env("HOME") + "/.config/yukidock"
+    readonly property string configDir: Quickshell.env("HOME") + "/.config/hypr-yukishell/yukibar"
+    readonly property string dockConfigDir: Quickshell.env("HOME") + "/.config/hypr-yukishell/yukidock"
     readonly property int popRoom: 900
 
     function sh(cmd) { Quickshell.execDetached(["sh", "-c", cmd]); }
@@ -4305,7 +4305,7 @@ Scope {
             + "  if command -v \"$q\" >/dev/null 2>&1; then \"$q\" --qt6 -o \"$2\" \"$1\" && exit 0; fi; "
             + "done; "
             + "[ -f \"$1.qsb\" ] && cp \"$1.qsb\" \"$2\" && exit 0; "
-            + "[ -f \"$HOME/.config/yukidock/liquidglass.frag.qsb\" ] && cp \"$HOME/.config/yukidock/liquidglass.frag.qsb\" \"$2\" && exit 0; "
+            + "[ -f \"$HOME/.config/hypr-yukishell/yukidock/liquidglass.frag.qsb\" ] && cp \"$HOME/.config/hypr-yukishell/yukidock/liquidglass.frag.qsb\" \"$2\" && exit 0; "
             + "exit 1",
             "sh", root.glassShaderSrc, root.glassShaderOut]
         stderr: StdioCollector { onStreamFinished: if (text.trim() !== "") console.log("[yukibar-glass] qsb:", text.trim()) }
@@ -4581,7 +4581,7 @@ Scope {
     Timer { id: flyEnd; interval: 900; onTriggered: root.notifFlying = false }
     onNotifOpenChanged: if (!notifOpen) { notifMergeFrom = ({}); ncOpenApps = ({}); }
     function notifClearAnimated() {
-        if (notifHist.count === 0) return;
+        if (notifHist.count === 0 || notifClearing) return;   // more clicks used to restart the sweep, so clearing took longer and longer
         notifClearing = true;
         notifDustAll();
         notifClearLater.interval = 950 + Math.min(notifHist.count, 12) * 55;
@@ -4797,8 +4797,8 @@ Scope {
     }
     function hhmmToMin(t) { var m = /T(\d+):(\d+)/.exec(t || ""); return m ? parseInt(m[1]) * 60 + parseInt(m[2]) : -1; }
     readonly property string stopVideoScript: [
-        'state="$HOME/.config/yukishell/wallpaper-video"',
-        'rm -f "$state" "$HOME/.config/yukishell/wallpaper-video-play" "$HOME/.config/yukishell/wallpaper-video-glass"',
+        'state="$HOME/.config/hypr-yukishell/yukishell/wallpaper-video"',
+        'rm -f "$state" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-glass"',
         'supfile="$HOME/.cache/yukishell/wallsup.pid"',
         'if [ -f "$supfile" ]; then g=$(cat "$supfile" 2>/dev/null); case "$g" in ""|*[!0-9]*) ;; *) kill -TERM -- "-$g" 2>/dev/null ;; esac; rm -f "$supfile"; fi',
         'pkill -CONT -x mpvpaper >/dev/null 2>&1',
@@ -6223,7 +6223,7 @@ Scope {
                                 anchors.centerIn: parent
                                 scale: 1 + (batHl.lift - 1) * 0.5
                                 spacing: 5
-                                Text {
+                                TabularText {
                                     visible: root.showBatteryPercent
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: root.batPct + "%"
@@ -6321,7 +6321,7 @@ Scope {
                             width: root.barWidgetEnabled("clock") ? clockText.implicitWidth + 16 : 0
                             height: 28
                             BarHover { glass: ui.barTileGlass; id: clockHl; dark: bpal.dark; area: clockMa; hot: clockMa.containsMouse; pressed: clockMa.pressed; open: ui.pop === "cal" }
-                            Text {
+                            TabularText {
                                 id: clockText
                                 anchors.centerIn: parent
                                 scale: 1 + (clockHl.lift - 1) * 0.4
@@ -6331,6 +6331,7 @@ Scope {
                                 font.pixelSize: 14
                                 font.weight: Font.DemiBold
                                 font.letterSpacing: 0.1
+                                // TabularText: equal-width digits, so ticking seconds no longer push the icons beside it
                                 font.hintingPreference: Font.PreferNoHinting
                                 font.kerning: true
                                 renderType: Text.QtRendering
@@ -6403,6 +6404,7 @@ Scope {
                         width: volPop.fullW; height: volPop.fullH
                         opacity: volPop.contentT
                     Flickable {
+                        WheelScroll {}
                         id: volFlick
                         x: 0; y: 14
                         width: parent.width
@@ -6839,7 +6841,7 @@ Scope {
                             font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: 17; font.weight: Font.DemiBold
                         }
                         Rectangle {
-                            visible: notifHist.count > 0
+                            visible: notifHist.count > 0 && !root.notifClearing     // gone the moment you click it
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             width: clrText.implicitWidth + 20; height: 24; radius: 12
                             color: clrMa.containsMouse ? pal.btnHover : pal.btnOff
@@ -6882,6 +6884,7 @@ Scope {
                         font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: 14
                     }
                     Flickable {
+                        WheelScroll {}
                         id: nfl
                         opacity: notifPop.merging ? 1 : notifPop.contentT
                         x: 12; y: 92
@@ -7303,6 +7306,7 @@ Scope {
                     }
 
                     Flickable {
+                        WheelScroll {}
                         id: trayFlick
                         x: 6; y: 7
                         width: parent.width - 12
@@ -7517,6 +7521,7 @@ Scope {
                         }
 
                         Flickable {
+                            WheelScroll {}
                             id: wifiFlick
                             visible: root.wifiOn && root.wifiNets.length > 0
                             width: parent.width
@@ -7841,6 +7846,7 @@ Scope {
                         }
 
                         Flickable {
+                            WheelScroll {}
                             id: btFlick
                             visible: root.btOn && root.btDevices.length > 0
                             width: parent.width
@@ -8838,6 +8844,7 @@ Scope {
                     }
 
                     Flickable {
+                        WheelScroll {}
                         id: ccFlick
                         x: -10; y: -10
                         width: cc.width + 20
@@ -9691,6 +9698,7 @@ Scope {
                     }
 
                     GridView {
+                        WheelScroll {}
                         id: wpGrid
                         x: 16; y: 94
                         width: parent.width - 38; height: parent.height - 94 - 14
@@ -10276,6 +10284,7 @@ Scope {
                             height: parent.height - 16
                             clip: true
                         Flickable {
+                            WheelScroll {}
                             id: resFlick
                             anchors.fill: parent
                             contentWidth: width
@@ -10543,6 +10552,7 @@ Scope {
                         }
 
                         ListView {
+                            WheelScroll {}
                             id: clipListView
                             x: 8; y: 64
                             width: parent.width - 16
@@ -10851,6 +10861,7 @@ Scope {
                         }
 
                         GridView {
+                            WheelScroll {}
                             id: emojiGrid
                             x: 20; y: 64 + 42
                             width: ui.emCols * emojiPanel.cell
@@ -10987,6 +10998,7 @@ Scope {
                         }
 
                         Flickable {
+                            WheelScroll {}
                             id: appsFlick
                             y: 64
                             width: parent.width

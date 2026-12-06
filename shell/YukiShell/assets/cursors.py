@@ -9,7 +9,7 @@
   cursors.py arrow <theme>         the theme's arrow at its largest size for shake to find (CursorFinder.qml), as JSON
                                    {png, size (the image's nominal size), x, y (hotspot)}; {} if it has no Xcursor arrow
   cursors.py apply <theme> <size>  use it now and from the next login: Hyprland (setcursor + the environment new apps get), GTK,
-                                   KDE/Qt apps, X apps (the "default" theme), and ~/.config/yukishell/cursor for hypr/scripts/look.lua
+                                   KDE/Qt apps, X apps (the "default" theme), and ~/.config/hypr-yukishell/yukishell/cursor for hypr/scripts/look.lua
 """
 import json, os, re, shutil, struct, subprocess, sys, zlib
 
@@ -18,7 +18,7 @@ DATA = os.environ.get("XDG_DATA_HOME", os.path.join(HOME, ".local/share"))
 ICON_DIRS = [os.path.join(HOME, ".icons"), os.path.join(DATA, "icons")] + \
             [os.path.join(d, "icons") for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.join(HOME, ".cache")), "yukishell", "cursors")
-CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.join(HOME, ".config")), "yukishell", "cursor")
+CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.join(HOME, ".config")), "hypr-yukishell", "yukishell", "cursor")
 
 def is_theme(d):
     return os.path.isdir(os.path.join(d, "cursors")) or os.path.isfile(os.path.join(d, "manifest.hl")) \

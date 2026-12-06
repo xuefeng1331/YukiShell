@@ -77,7 +77,7 @@ ShellRoot {
         function setMediaSlot(v) {
             if (v === mediaSlot) return;
             mediaSlot = v;
-            saveProc.command = ["sh", "-c", "mkdir -p \"$HOME/.config/yukilock\" && printf '{\\n  \"mediaSlot\": \"%s\"\\n}\\n' \"$1\" > \"$HOME/.config/yukilock/settings.json\"", "sh", v];
+            saveProc.command = ["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukilock\" && printf '{\\n  \"mediaSlot\": \"%s\"\\n}\\n' \"$1\" > \"$HOME/.config/hypr-yukishell/yukilock/settings.json\"", "sh", v];
             saveProc.running = true;
         }
         function checkCaps() { if (!capsProc.running) { capsProc.startedAt = Date.now(); capsProc.running = true; } }
@@ -163,14 +163,14 @@ ShellRoot {
         id: wallLookup
         running: true
         command: ["sh", "-c",
-            "lw=$(jq -r '.lockWallpaper // empty' \"$HOME/.config/yukibar/settings.json\" 2>/dev/null); "
+            "lw=$(jq -r '.lockWallpaper // empty' \"$HOME/.config/hypr-yukishell/yukibar/settings.json\" 2>/dev/null); "
             + "if [ -n \"$lw\" ] && [ -f \"$lw\" ]; then printf '%s\\n\\n' \"$lw\"; exit 0; fi; "
-            + "p=$(jq -r '.wallpaperPath // empty' \"$HOME/.config/yukibar/settings.json\" 2>/dev/null); "
-            + "[ -f \"$p\" ] || p=$(jq -r '.wallpaperPath // empty' \"$HOME/.config/yukidock/settings.json\" 2>/dev/null); "
+            + "p=$(jq -r '.wallpaperPath // empty' \"$HOME/.config/hypr-yukishell/yukibar/settings.json\" 2>/dev/null); "
+            + "[ -f \"$p\" ] || p=$(jq -r '.wallpaperPath // empty' \"$HOME/.config/hypr-yukishell/yukidock/settings.json\" 2>/dev/null); "
             + "[ -f \"$p\" ] || p=$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -n1); "
             + "printf '%s\\n' \"$p\"; "
-            + "v=$(cat \"$HOME/.config/yukishell/wallpaper-video-play\" 2>/dev/null); [ -f \"$v\" ] || v=$(cat \"$HOME/.config/yukishell/wallpaper-video\" 2>/dev/null); "
-            + "[ -f \"$HOME/.config/yukishell/wallpaper-video\" ] && [ -f \"$v\" ] && printf '%s' \"$v\"; echo"]
+            + "v=$(cat \"$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play\" 2>/dev/null); [ -f \"$v\" ] || v=$(cat \"$HOME/.config/hypr-yukishell/yukishell/wallpaper-video\" 2>/dev/null); "
+            + "[ -f \"$HOME/.config/hypr-yukishell/yukishell/wallpaper-video\" ] && [ -f \"$v\" ] && printf '%s' \"$v\"; echo"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var l = text.split("\n");
@@ -189,13 +189,13 @@ ShellRoot {
             + "if [ \"$(nmcli radio wifi 2>/dev/null)\" = enabled ]; then s=$(nmcli -t -f ACTIVE,SIGNAL dev wifi 2>/dev/null | grep '^yes' | head -n1 | cut -d: -f2); "
             + "[ -n \"$s\" ] && printf '%s' \"$s\" || printf 0; else printf -- -1; fi; echo; "
             + "nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q '^ethernet:connected$' && echo eth || echo -; "
-            + "jq -r '.mediaSlot // \"top\"' \"$HOME/.config/yukilock/settings.json\" 2>/dev/null || echo top; "
-            + "[ \"$(jq -r '.uiSounds' \"$HOME/.config/yukibar/settings.json\" 2>/dev/null)\" != false ] && [ ! -f \"${XDG_RUNTIME_DIR:-/tmp}/yukishell-gaming.state\" ] && echo snd || echo -; "
-            + "jq -r '.lockArtBackground' \"$HOME/.config/yukibar/settings.json\" 2>/dev/null || echo true; "
-            + "jq -r '.use24h' \"$HOME/.config/yukibar/settings.json\" 2>/dev/null || echo true; "
-            + "jq -r '.language // \"auto\"' \"$HOME/.config/yukibar/settings.json\" 2>/dev/null || echo auto; "
-            + "jq -c '{f: .lockClockFont, w: .lockClockWeight, m: .lockClockMaterial, d: .lockClockDate, i: .lockClockIntensity, c: .lockClockTint}' \"$HOME/.config/yukibar/settings.json\" 2>/dev/null || echo '{}'; "
-            + "jq -c '{o: .glassOpacity, r: .glassRim, l: .glassLiquid, s: .barStyle}' \"$HOME/.config/yukibar/settings.json\" 2>/dev/null || echo '{}'"]
+            + "jq -r '.mediaSlot // \"top\"' \"$HOME/.config/hypr-yukishell/yukilock/settings.json\" 2>/dev/null || echo top; "
+            + "[ \"$(jq -r '.uiSounds' \"$HOME/.config/hypr-yukishell/yukibar/settings.json\" 2>/dev/null)\" != false ] && [ ! -f \"${XDG_RUNTIME_DIR:-/tmp}/yukishell-gaming.state\" ] && echo snd || echo -; "
+            + "jq -r '.lockArtBackground' \"$HOME/.config/hypr-yukishell/yukibar/settings.json\" 2>/dev/null || echo true; "
+            + "jq -r '.use24h' \"$HOME/.config/hypr-yukishell/yukibar/settings.json\" 2>/dev/null || echo true; "
+            + "jq -r '.language // \"auto\"' \"$HOME/.config/hypr-yukishell/yukibar/settings.json\" 2>/dev/null || echo auto; "
+            + "jq -c '{f: .lockClockFont, w: .lockClockWeight, m: .lockClockMaterial, d: .lockClockDate, i: .lockClockIntensity, c: .lockClockTint}' \"$HOME/.config/hypr-yukishell/yukibar/settings.json\" 2>/dev/null || echo '{}'; "
+            + "jq -c '{o: .glassOpacity, r: .glassRim, l: .glassLiquid, s: .barStyle}' \"$HOME/.config/hypr-yukishell/yukibar/settings.json\" 2>/dev/null || echo '{}'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var l = text.split("\n");

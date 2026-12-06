@@ -271,7 +271,7 @@ Item {
     }
     FileView {
         id: clockFile
-        path: Quickshell.env("HOME") + "/.config/yukishell/clock.json"
+        path: Quickshell.env("HOME") + "/.config/hypr-yukishell/yukishell/clock.json"
         watchChanges: true; printErrors: false
         onFileChanged: reload()
     }
@@ -341,7 +341,7 @@ Item {
                         : (ls.liveKind === "sw" ? "Stopwatch" : (ls.liveKind === "ring" && ls.clockSt.ringing ? (ls.clockSt.ringing.kind === "timer" ? "Timer" : "Alarm") : ""))
                     color: "#FF9F0A"; font.family: ls.fam; font.pixelSize: 13 * ls.u; font.weight: Font.DemiBold
                 }
-                Text {
+                TabularText {
                     text: ls.liveKind === "timer" && liveCard.tm ? ls.fmtDur(liveCard.remain)
                         : (ls.liveKind === "sw" ? ls.fmtDur(liveCard.swMs).replace(/^(\d\d:\d\d)$/, "$1")
                         : (ls.liveKind === "ring" && ls.clockSt.ringing ? (ls.clockSt.ringing.kind === "timer" ? "Done" : ls.clockSt.ringing.time) : ""))
@@ -907,13 +907,13 @@ Item {
                     }
                 }
             }
-            Text {
+            TabularText {
                 id: tL
                 anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
                 text: scrub.fmt(scrub.pos)
                 color: Qt.rgba(1, 1, 1, 0.6); font.family: ls.fam; font.pixelSize: 11 * ls.u; font.features: { "tnum": 1 }
             }
-            Text {
+            TabularText {
                 id: tR
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 text: scrub.len > 0 ? "-" + scrub.fmt(scrub.len - scrub.pos) : "--:--"

@@ -73,7 +73,7 @@ Scope {
 
     FileView {
         id: store
-        path: root.home + "/.config/yukishell/clock.json"
+        path: root.home + "/.config/hypr-yukishell/yukishell/clock.json"
         printErrors: false
         onLoaded: {
             try {
@@ -91,14 +91,14 @@ Scope {
         onLoadFailed: { root.loaded = true; root.refreshTz(); }
     }
     FileView {
-        path: root.home + "/.config/yukishell/components.json"
+        path: root.home + "/.config/hypr-yukishell/yukishell/components.json"
         printErrors: false
         onLoaded: { try { var o = JSON.parse(text()); if (o.clockEnabled !== undefined) root.manualEnabled = !!o.clockEnabled; } catch (e) {} }
     }
     Timer { id: saveLater; interval: 150; onTriggered: root.saveNow() }
     function save() { if (loaded) saveLater.restart(); }
     function saveNow() {
-        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/yukishell\" && printf '%s\\n' \"$1\" > \"$HOME/.config/yukishell/clock.json.tmp\" && mv -f \"$HOME/.config/yukishell/clock.json.tmp\" \"$HOME/.config/yukishell/clock.json\"",
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukishell\" && printf '%s\\n' \"$1\" > \"$HOME/.config/hypr-yukishell/yukishell/clock.json.tmp\" && mv -f \"$HOME/.config/hypr-yukishell/yukishell/clock.json.tmp\" \"$HOME/.config/hypr-yukishell/yukishell/clock.json\"",
             "sh", JSON.stringify({ alarms: alarms, cities: cities, timer: timer, sw: sw, recents: recents, snoozes: snoozes, ringing: ringing }, null, 1)]);
     }
 
@@ -552,6 +552,7 @@ Scope {
         Component {
             id: pWorld
             Flickable {
+                WheelScroll {}
                 contentHeight: grid.height + 48
                 clip: true
                 Flow {
@@ -605,6 +606,7 @@ Scope {
             Item {
             id: alPage
             Flickable {
+                WheelScroll {}
                 anchors.fill: parent
                 contentHeight: alCol.height + 24
                 clip: true
@@ -673,7 +675,7 @@ Scope {
             id: pStopwatch
             Item {
                 readonly property real el: root.swElapsed()
-                Text {
+                TabularText {
                     id: swTxt
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: parent.height * 0.12
@@ -700,6 +702,7 @@ Scope {
                     }
                 }
                 ListView {
+                    WheelScroll {}
                     id: laps
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: swTxt.y + swTxt.height + 130
@@ -722,7 +725,7 @@ Scope {
                         readonly property color c: (index > 0 || !root.swActive) && t === laps.best ? "#30D158" : ((index > 0 || !root.swActive) && t === laps.worst ? "#FF453A" : pal.text)
                         Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: pal.sep }
                         Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Lap ") + (laps.count - parent.index); color: parent.c; font.family: root.fam; font.pixelSize: 15 }
-                        Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: root.fmtSw(parent.t); color: parent.c; font.family: root.fam; font.pixelSize: 15; font.features: { "tnum": 1 } }
+                        TabularText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: root.fmtSw(parent.t); color: parent.c; font.family: root.fam; font.pixelSize: 15; font.features: { "tnum": 1 } }
                     }
                 }
             }
@@ -830,7 +833,7 @@ Scope {
                             anchors.centerIn: parent
                             spacing: 4
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.timer.label || ""; visible: text !== ""; color: pal.text2; font.family: root.fam; font.pixelSize: 15 }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.fmtDur(parent.parent.parent.remain); color: pal.text; font.family: root.fam; font.pixelSize: ring.width / 5; font.weight: Font.Light; font.features: { "tnum": 1 } }
+                            TabularText { anchors.horizontalCenter: parent.horizontalCenter; text: root.fmtDur(parent.parent.parent.remain); color: pal.text; font.family: root.fam; font.pixelSize: ring.width / 5; font.weight: Font.Light; font.features: { "tnum": 1 } }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 readonly property var end: new Date(root.nowMs + parent.parent.parent.remain)
@@ -976,6 +979,7 @@ Scope {
                     }
                 }
                 ListView {
+                    WheelScroll {}
                     x: 6; y: 54; width: parent.width - 12; height: parent.height - 64
                     clip: true
                     model: root.cityChoices.filter(function (c) { return q.text === "" || c[0].toLowerCase().indexOf(q.text.toLowerCase()) >= 0; })

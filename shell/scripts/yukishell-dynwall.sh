@@ -28,8 +28,8 @@ esac
 
 cur=$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -n1)
 if [ "$cur" != "$img" ]; then
-    if [ -f "$HOME/.config/yukishell/wallpaper-video" ] || pgrep -x mpvpaper >/dev/null; then
-        rm -f "$HOME/.config/yukishell/wallpaper-video" "$HOME/.config/yukishell/wallpaper-video-play" "$HOME/.config/yukishell/wallpaper-video-glass"
+    if [ -f "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video" ] || pgrep -x mpvpaper >/dev/null; then
+        rm -f "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-glass"
         pkill -CONT -x mpvpaper 2>/dev/null; pkill -TERM -x mpvpaper 2>/dev/null; sleep 0.4; pkill -KILL -x mpvpaper 2>/dev/null
     fi
     awww img "$img" --transition-type fade --transition-duration 1.5 >/dev/null 2>&1

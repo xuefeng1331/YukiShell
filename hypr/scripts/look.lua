@@ -2,7 +2,8 @@ local c = require("scripts.theme")
 
 local cursorTheme, cursorSize = "Bibata-Modern-Classic", "24"
 do
-    local f = io.open((os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/yukishell/cursor", "r")
+    local confdir = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+    local f = io.open(confdir .. "/hypr-yukishell/yukishell/cursor", "r") or io.open(confdir .. "/yukishell/cursor", "r")
     if f then
         local t, s = f:read("l"), f:read("l")
         f:close()

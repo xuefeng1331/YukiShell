@@ -29,7 +29,7 @@ Scope {
     property var monList: []
     FileView {
         id: dispFile
-        path: Quickshell.env("HOME") + "/.config/yukishell/displays.json"
+        path: Quickshell.env("HOME") + "/.config/hypr-yukishell/yukishell/displays.json"
         printErrors: false
         onLoaded: { try { root.displays = JSON.parse(text()); } catch (e) {} root.applySavedPrimary(); }
     }
@@ -69,7 +69,7 @@ Scope {
         modeT.stop();
         var p = modePending; modePending = null;
         if (!p) return;
-        Quickshell.execDetached(["sh", "-c", 'f="${XDG_CONFIG_HOME:-$HOME/.config}/yukishell/monitor-modes.tsv"; mkdir -p "$(dirname "$f")"; '
+        Quickshell.execDetached(["sh", "-c", 'f="${XDG_CONFIG_HOME:-$HOME/.config}/hypr-yukishell/yukishell/monitor-modes.tsv"; mkdir -p "$(dirname "$f")"; '
             + '{ [ -f "$f" ] && grep -v "^$1$(printf "\\t")" "$f"; printf "%s\\t%s\\n" "$1" "$2"; } > "$f.tmp" && mv -f "$f.tmp" "$f"', "sh", p.name, p.mode]);
     }
     function setPrimary(name) {
@@ -702,7 +702,7 @@ Scope {
         }
         Process {
             id: kbFilesProc
-            command: ["sh", "-c", "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/yukishell/keybinds.tsv\" 2>/dev/null; printf '\\n@@OVERRIDES\\n'; cat \"${XDG_CONFIG_HOME:-$HOME/.config}/yukishell/keybinds.tsv\" 2>/dev/null; true"]
+            command: ["sh", "-c", "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/yukishell/keybinds.tsv\" 2>/dev/null; printf '\\n@@OVERRIDES\\n'; cat \"${XDG_CONFIG_HOME:-$HOME/.config}/hypr-yukishell/yukishell/keybinds.tsv\" 2>/dev/null; true"]
             stdout: StdioCollector { onStreamFinished: { prefsWindow.parseFiles(text); prefsWindow.composeShortcuts(); } }
         }
 
@@ -776,7 +776,7 @@ Scope {
             for (var k in ov) text += k + "\t" + ov[k] + "\n";
             kbOverrides = ov;
             composeShortcuts();
-            kbSaveProc.command = ["sh", "-c", "f=\"${XDG_CONFIG_HOME:-$HOME/.config}/yukishell/keybinds.tsv\"; mkdir -p \"$(dirname \"$f\")\" && printf '%s' \"$1\" > \"$f\" && hyprctl reload >/dev/null 2>&1; sleep 0.3", "sh", text];
+            kbSaveProc.command = ["sh", "-c", "f=\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr-yukishell/yukishell/keybinds.tsv\"; mkdir -p \"$(dirname \"$f\")\" && printf '%s' \"$1\" > \"$f\" && hyprctl reload >/dev/null 2>&1; sleep 0.3", "sh", text];
             kbSaveProc.running = true;
         }
         Process { id: kbSaveProc; onExited: prefsWindow.loadShortcuts() }
@@ -1211,6 +1211,7 @@ Scope {
                     }
                 }
                 Flickable {
+                    WheelScroll {}
                     id: navFlick
                     layer.enabled: true
                     layer.effect: MultiEffect { maskEnabled: true; maskSource: navFeather }
@@ -1415,6 +1416,7 @@ Scope {
                 }
             }
             Flickable {
+                WheelScroll {}
                 id: flick
                 layer.enabled: true
                 layer.effect: MultiEffect { maskEnabled: true; maskSource: flickFeather }
@@ -1551,6 +1553,7 @@ Scope {
                             }
                         }
                         ListView {
+                            WheelScroll {}
                             id: appList
                             y: searchBox.height + 10
                             width: parent.width; height: parent.height - y - 44
@@ -2343,7 +2346,7 @@ Scope {
                 }
                 SLabel {
                     t: pal
-                    text: I18n.tr("The terminal, launcher, files and clipboard commands are in ~/.config/yukibar/settings.json.")
+                    text: I18n.tr("The terminal, launcher, files and clipboard commands are in ~/.config/hypr-yukishell/yukibar/settings.json.")
                 }
             }
         }
@@ -3977,7 +3980,7 @@ Scope {
                         }
                     }
                 }
-                SLabel { t: pal; text: I18n.tr("Kept modes are saved in ~/.config/yukishell/monitor-modes.tsv and applied at every start.") }
+                SLabel { t: pal; text: I18n.tr("Kept modes are saved in ~/.config/hypr-yukishell/yukishell/monitor-modes.tsv and applied at every start.") }
             }
         }
 
@@ -4311,7 +4314,7 @@ Scope {
                     }
                 }
                 SLabel { t: pal; text: I18n.tr("Its own picture stays when the desktop changes. Videos play only with the desktop wallpaper."); }
-                Process { id: slotGet; command: ["sh", "-c", "jq -r '.mediaSlot // \"top\"' \"$HOME/.config/yukilock/settings.json\" 2>/dev/null || echo top"]
+                Process { id: slotGet; command: ["sh", "-c", "jq -r '.mediaSlot // \"top\"' \"$HOME/.config/hypr-yukishell/yukilock/settings.json\" 2>/dev/null || echo top"]
                           stdout: StdioCollector { onStreamFinished: lockPane.slot = text.trim() === "bottom" ? "bottom" : "top" } }
                 SCard {
                     t: pal
@@ -4323,7 +4326,7 @@ Scope {
                             current: lockPane.slot === "bottom" ? 1 : 0
                             onPicked: i => {
                                 lockPane.slot = i === 1 ? "bottom" : "top";
-                                Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/yukilock\" && printf '{\\n  \"mediaSlot\": \"%s\"\\n}\\n' \"$1\" > \"$HOME/.config/yukilock/settings.json\"", "sh", lockPane.slot]);
+                                Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukilock\" && printf '{\\n  \"mediaSlot\": \"%s\"\\n}\\n' \"$1\" > \"$HOME/.config/hypr-yukishell/yukilock/settings.json\"", "sh", lockPane.slot]);
                             }
                         }
                     }
@@ -5184,6 +5187,7 @@ Scope {
                 }
 
                 GridView {
+                    WheelScroll {}
                     id: wpFlow
                     width: parent.width
                     cellWidth: Math.floor((width - 20) / 3)
@@ -5433,11 +5437,11 @@ Scope {
                     SRow {
                         t: pal
                         title: I18n.tr("Shell settings")
-                        subtitle: "~/.config/yukidock"
+                        subtitle: "~/.config/hypr-yukishell"     // every YukiShell setting: bar, Dock, widgets, lock screen, shell
                         SButton {
                             t: pal
                             text: I18n.tr("Open")
-                            onClicked: Quickshell.execDetached(["xdg-open", root.configDir])
+                            onClicked: Quickshell.execDetached(["xdg-open", Quickshell.env("HOME") + "/.config/hypr-yukishell"])
                         }
                     }
                 }
@@ -5513,7 +5517,7 @@ Scope {
     readonly property real magRadius: (iconSize + spacing) * 2.6
     readonly property int menuRoom: 300
     readonly property int windowHeight: Math.ceil(margin + bgHeight + iconSize * (effMag - 1) + 72 + menuRoom)
-    readonly property string configDir: Quickshell.env("HOME") + "/.config/yukidock"
+    readonly property string configDir: Quickshell.env("HOME") + "/.config/hypr-yukishell/yukidock"
 
     property var items: []
     property int appCount: 0
@@ -7532,6 +7536,7 @@ Scope {
                     }
 
                     Flickable {
+                        WheelScroll {}
                         x: 6; y: 6
                         width: parent.width - 12; height: parent.height - 12 - menuFoot.height
                         clip: true

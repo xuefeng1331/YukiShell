@@ -658,7 +658,7 @@ Item {
                 onCanceled: w.seeking = false
             }
         }
-        Text {
+        TabularText {
             id: timeL
             visible: !w.isSmall
             x: w.barL * w.k
@@ -671,7 +671,7 @@ Item {
             font.pixelSize: 13 * w.k
             font.weight: Font.Medium
         }
-        Text {
+        TabularText {
             id: timeR
             visible: !w.isSmall && (w.length > 0 || w.live)
             x: w.barR * w.k - width

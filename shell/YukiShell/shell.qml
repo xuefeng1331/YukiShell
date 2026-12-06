@@ -431,7 +431,16 @@ ShellRoot {
         }
         return null;
     }
-    Component.onCompleted: {
+    // settings from older versions move into ~/.config/hypr-yukishell/ before any part reads them. yuki-start does it too, but a
+    // git pull reloads this file with the shell running, and the parts would otherwise write fresh defaults at the new place first
+    Process {
+        id: moveConfig
+        command: ["sh", String(Quickshell.shellDir).replace(/\/$/, "") + "/../bin/yuki-move-config"]
+        onExited: shellRoot.makeParts()
+    }
+    Component.onCompleted: moveConfig.running = true
+    function makeParts() {
+        if (yukiBar) return;
         yukiBar = makePart("YukiBar", { hub: sharedHub });
         yukiDock = makePart("YukiDock", { hub: sharedHub, bar: yukiBar });
         yukiWidgets = makePart("YukiWidgets", { hub: sharedHub });

@@ -216,7 +216,7 @@ Item {
             color: s.bubbleColor
             border.width: 1; border.color: s.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.10)
         }
-        Text {
+        TabularText {
             id: bt
             anchors.centerIn: parent
             text: s.fmtValue(s.value)

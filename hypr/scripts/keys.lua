@@ -1,7 +1,10 @@
 local M = {}
 
 local home = os.getenv("HOME") or ""
-local conf = (os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")) .. "/yukishell/keybinds.tsv"
+local confdir = os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")
+-- ~/.config/hypr-yukishell/yukishell; the old ~/.config/yukishell only on the first login after updating (yuki-start moves it)
+local conf = confdir .. "/hypr-yukishell/yukishell/keybinds.tsv"
+do local t = io.open(conf, "r"); if t then t:close() else conf = confdir .. "/yukishell/keybinds.tsv" end end
 local cache = (os.getenv("XDG_CACHE_HOME") or (home .. "/.cache")) .. "/yukishell/keybinds.tsv"
 
 local overrides, rows, listed, section = {}, {}, {}, ""

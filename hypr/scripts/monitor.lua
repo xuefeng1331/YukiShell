@@ -1,6 +1,7 @@
 local home = os.getenv("HOME") or ""
 local picked = {}
-local f = io.open((os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")) .. "/yukishell/monitor-modes.tsv", "r")
+local confdir = os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")
+local f = io.open(confdir .. "/hypr-yukishell/yukishell/monitor-modes.tsv", "r") or io.open(confdir .. "/yukishell/monitor-modes.tsv", "r")
 if f then
     for line in f:lines() do
         local out, mode = line:gsub("\r$", ""):match("^([^\t]+)\t(%d+x%d+@[%d.]+)$")

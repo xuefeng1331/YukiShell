@@ -1,0 +1,17 @@
+#!/bin/sh
+# yuki-move-config: all settings live in ~/.config/hypr-yukishell/. Older versions kept these folders straight in ~/.config: move them there (once,
+# before qs reads them) and leave a link at the old place for anything still using it. When both exist, only what the new
+# folder lacks moves over and the old folder stays if anything is left in it.
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+mkdir -p "$CONF/hypr-yukishell" || exit 1
+for d in yukibar yukidock yukilock yukishell yukiwidgets; do
+    old="$CONF/$d"; new="$CONF/hypr-yukishell/$d"
+    [ -d "$old" ] && [ ! -L "$old" ] || continue
+    if [ ! -e "$new" ]; then
+        mv "$old" "$new" || continue
+    else
+        for f in "$old"/* "$old"/.[!.]*; do [ -e "$f" ] && [ ! -e "$new/${f##*/}" ] && mv "$f" "$new/"; done
+        rmdir "$old" 2>/dev/null || { echo "yuki-move-config: left $old in place: it and $new both have files"; continue; }
+    fi
+    ln -s "hypr-yukishell/$d" "$old" && echo "yuki-move-config: moved $old to $new"
+done

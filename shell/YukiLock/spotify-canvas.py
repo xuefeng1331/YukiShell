@@ -55,12 +55,12 @@ def log_err(cache_dir, msg):
         pass
 
 def read_sp_dc():
-    """Optional Spotify web-player cookie (sp_dc). Put it in ~/.config/yukilock/sp_dc or $SP_DC."""
+    """Optional Spotify web-player cookie (sp_dc). Put it in ~/.config/hypr-yukishell/yukilock/sp_dc or $SP_DC."""
     v = os.environ.get("SP_DC", "").strip()
     if v:
         return v
     try:
-        with open(os.path.expanduser("~/.config/yukilock/sp_dc"), "r", encoding="utf-8") as f:
+        with open(os.path.expanduser("~/.config/hypr-yukishell/yukilock/sp_dc"), "r", encoding="utf-8") as f:
             return f.read().strip()
     except OSError:
         return ""

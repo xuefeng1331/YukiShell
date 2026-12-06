@@ -26,6 +26,9 @@ fi
 
 if pgrep -u "$(id -u)" -f "(^|/)(qs|quickshell)( .*)? (-c|--config) $NAME( |\$)" >/dev/null 2>&1; then exit 0; fi
 
+# settings from older versions move into ~/.config/hypr-yukishell/ before qs reads them
+sh "$(dirname "$(readlink -f "$0")")/yuki-move-config" >> "$LOG" 2>&1
+
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
 export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-Hyprland}"
 login_shell=$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)
@@ -65,7 +68,7 @@ if command -v awww-daemon >/dev/null 2>&1 && [ -n "$(ls -A "${XDG_CACHE_HOME:-$H
 fi
 [ -x "$HOME/.local/bin/yuki-greeter-sync" ] && "$HOME/.local/bin/yuki-greeter-sync" >/dev/null 2>&1 </dev/null 9>&- &
 setwall="$CONF/hypr-yukishell/scripts/yukishell-setwall.sh"
-if [ -s "$CONF/yukishell/wallpaper-video" ] && [ -x "$setwall" ] && command -v mpvpaper >/dev/null 2>&1; then
+if [ -s "$CONF/hypr-yukishell/yukishell/wallpaper-video" ] && [ -x "$setwall" ] && command -v mpvpaper >/dev/null 2>&1; then
     "$setwall" --restore >/dev/null 2>&1 </dev/null 9>&- &
 fi
 

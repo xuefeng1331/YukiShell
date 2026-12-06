@@ -3,9 +3,9 @@
 command -v jq >/dev/null || { echo "greeter sync skipped"; exit 0; }
 s=$(cd "$(dirname "$0")/.." && pwd)/shell/bin/yuki-greeter-sync
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-mkdir -p "$t/home/.config/yukibar" "$t/out"
+mkdir -p "$t/home/.config/hypr-yukishell/yukibar" "$t/out"
 printf 'png' > "$t/home/.face"; printf 'jpg' > "$t/wall.jpg"
-printf '{"wallpaperPath":"%s","use24h":false,"language":"vi","lockClockFont":"serif"}' "$t/wall.jpg" > "$t/home/.config/yukibar/settings.json"
+printf '{"wallpaperPath":"%s","use24h":false,"language":"vi","lockClockFont":"serif"}' "$t/wall.jpg" > "$t/home/.config/hypr-yukishell/yukibar/settings.json"
 HOME="$t/home" XDG_CONFIG_HOME= YUKIGREET_DIR="$t/out" sh "$s" || { echo "Error: sync failed"; exit 1; }
 p="$t/out/profile.json"
 [ "$(jq -r '[.user, .avatar, .wallpaper, .use24h, .language, .clock.f] | join(" ")' "$p")" = "$(id -un) avatar wallpaper false vi serif" ] \

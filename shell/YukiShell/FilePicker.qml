@@ -204,6 +204,7 @@ Window {
                 font.family: win.ff(Font.DemiBold); font.pixelSize: 11; font.weight: Font.DemiBold
             }
             ListView {
+                WheelScroll {}
                 id: placeList
                 x: 8; y: 72
                 width: parent.width - 16
@@ -423,6 +424,7 @@ Window {
             readonly property real previewW: (!win.folderMode && win.width >= 960) ? 330 : 0
 
             GridView {
+                WheelScroll {}
                 id: grid
                 x: 10; y: 8
                 width: parent.width - body.previewW - 20

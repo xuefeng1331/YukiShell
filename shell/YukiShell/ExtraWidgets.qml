@@ -1,7 +1,7 @@
 // The widgets YukiShell adds to the desktop widgets: Batteries, Notes, Photos, Reminders, Alarms and Stocks.
 // Their contents and the data they show live here; each one is drawn on a CardWidget (the same card, styles and
 // Liquid Glass as the Calendar) by WidgetVisual.qml. Notes and reminders are plain files you can edit anywhere:
-// ~/.config/yukiwidgets/notes.md and reminders.md.
+// ~/.config/hypr-yukishell/yukiwidgets/notes.md and reminders.md.
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -19,7 +19,7 @@ Item {
     readonly property string fam: host ? host.fontFamily : "Open Runde"
     readonly property bool editing: host ? host.editing : false
     readonly property color accent: hub && hub.dock ? hub.dock.accent : "#0A84FF"
-    readonly property string cfgDir: host ? host.configDir : Quickshell.env("HOME") + "/.config/yukiwidgets"
+    readonly property string cfgDir: host ? host.configDir : Quickshell.env("HOME") + "/.config/hypr-yukishell/yukiwidgets"
     readonly property bool asleep: false
     property var stockSymbols: ["AAPL", "NVDA", "^GSPC", "BTC-USD"]
     function wants(type) { return host ? (host.rev >= 0 && host.count(type) > 0) : false; }
@@ -367,6 +367,7 @@ Item {
             property bool adding: false
             property int editingLine: -1
             Flickable {
+                WheelScroll {}
                 id: remFlick
                 y: rHead.height + 6
                 width: parent.width
@@ -563,7 +564,7 @@ Item {
                         Column {
                             anchors.centerIn: parent
                             spacing: 0
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: ca.ck ? ca.ck.fmtDur(parent.parent.parent.remain) : ""; color: ca.fg; font.family: root.fam; font.pixelSize: tring.width * 0.2; font.weight: Font.Medium; font.features: { "tnum": 1 } }
+                            TabularText { anchors.horizontalCenter: parent.horizontalCenter; text: ca.ck ? ca.ck.fmtDur(parent.parent.parent.remain) : ""; color: ca.fg; font.family: root.fam; font.pixelSize: tring.width * 0.2; font.weight: Font.Medium; font.features: { "tnum": 1 } }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: ca.ck ? (ca.ck.timer.state === "paused" ? I18n.tr("Paused") : (ca.ck.timer.label || I18n.tr("Timer"))) : ""; color: ca.fg2; font.family: root.fam; font.pixelSize: Math.max(10, tring.width * 0.085) }
                         }
                     }
