@@ -6449,6 +6449,7 @@ Scope {
 
             Item {
                 id: ui
+                Connections { target: ui.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } }   // paces window copies (shell.qml)
                 anchors.fill: parent
 
                 property real mxT: 0
@@ -6777,20 +6778,12 @@ Scope {
                                         readonly property bool canRun: root.glassRT
                                             ? !(root.hub && root.hub.captureQuiet) && !(root.bar && root.bar.gaming) && !gw.gone && !gw.closing
                                             : (!root.glassHold && !ui.tucked)
-                                        readonly property bool wanted: sc.canRun && gw.overlap && !ui.tucked
-                                        onWantedChanged: { if (wanted && captureSource !== null && typeof captureFrame === "function") captureFrame(); }
-                                        Timer {
-                                            interval: root.glassRT ? 16 : 66
-                                            repeat: true
-                                            running: sc.wanted && sc.captureSource !== null
-                                            onTriggered: if (typeof sc.captureFrame === "function") sc.captureFrame()
-                                        }
+                                        // paced by our frames (swapAt in shell.qml): a still window by the Dock was copied 60 times a second
+                                        pace: root.hub
+                                        wanted: sc.canRun && gw.overlap && !ui.tucked
+                                        minGap: root.glassRT ? 0 : 66
                                         onCaptureSourceChanged: { if (captureSource !== null && sc.wanted) firstShot.restart(); }
-                                        Timer {
-                                            id: firstShot
-                                            interval: 60
-                                            onTriggered: { if (sc.captureSource !== null && sc.wanted && typeof sc.captureFrame === "function") sc.captureFrame(); }
-                                        }
+                                        Timer { id: firstShot; interval: 60; onTriggered: sc.ask() }
                                     }
                                 }
                             }

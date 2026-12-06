@@ -5279,6 +5279,8 @@ Scope {
 
             Item {
                 id: ui
+                // each glass window reports its frames: window copies for the glass wait until our last frame is on screen (swapAt in shell.qml)
+                Connections { target: ui.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } }   // paces window copies (shell.qml)
                 anchors.fill: parent
 
                 property string pop: ""
@@ -5543,7 +5545,7 @@ Scope {
                     live: false
                     paintCursor: false
                     property real takenAt: 0
-                    function grab() { if (captureSource && typeof captureFrame === "function") { captureFrame(); takenAt = Date.now(); } }
+                    function grab() { if (captureSource && typeof captureFrame === "function") { captureFrame(); takenAt = Date.now(); ui.snapFresh = true; snapStale.restart(); } }
                 }
                 property bool snapFresh: false
                 Timer {
@@ -5569,7 +5571,9 @@ Scope {
                     onHoveredChanged: if (hovered && ui.pop === "") screenSnap.grab()
                 }
                 Timer { interval: 600; repeat: true; running: barHover.hovered && ui.pop === ""; onTriggered: screenSnap.grab() }
-                Timer { interval: 250; repeat: true; running: true; onTriggered: ui.snapFresh = (Date.now() - screenSnap.takenAt) < 3000 || (ui.pop !== "" && ui.snapFresh) }
+                // a still is fresh for 3 s, and for as long as a panel opened meanwhile stays open (this was a 250 ms poll on every screen)
+                Timer { id: snapStale; interval: 3000; onTriggered: if (ui.pop === "") ui.snapFresh = false }
+                Connections { target: ui; function onPopChanged() { if (ui.pop === "" && Date.now() - screenSnap.takenAt >= 3000) ui.snapFresh = false; } }
 
                 ShaderEffectSource {
                     sourceItem: glassBackdrop.item
@@ -5586,6 +5590,9 @@ Scope {
                         opacity: 0
                         property bool hostShown: true
                         property bool onDemand: false
+                        // something is reading this copy: the bar's own popups for the bar's copy, its panel for an on-demand one (Spotlight,
+                        // OSD, switcher, wallpapers). The bar's copy used to capture every window while any of those was open, for nothing
+                        readonly property bool inUse: onDemand ? hostShown : ui.anyVisible
                         property rect region: Qt.rect(0, 0, 0, 0)
                         x: 0; y: 0
                         width: win.modelData ? win.modelData.width : 0
@@ -5629,7 +5636,7 @@ Scope {
                                    ? root.hub.widgets.model : null
                             delegate: Item {
                                 id: mw
-                                visible: ui.anyVisible || levelOsd.visible || spotWin.openish || swWin.visible || wpWin.visible
+                                visible: bd.inUse
                                 required property string wid
                                 required property string wtype
                                 required property string wsrc
@@ -5689,24 +5696,17 @@ Scope {
                                         function onCaptureQuietChanged() { hushT.interval = 20 + Math.random() * 600; hushT.restart(); }
                                     }
                                     Timer { id: hushT; onTriggered: sv.hush = root.captureQuiet }
-                                    readonly property bool glassUp: ui.anyVisible || levelOsd.visible || spotWin.openish || swWin.visible || wpWin.visible
+                                    readonly property bool glassUp: bd.inUse
                                     readonly property bool onBar: root.barGlass && root.liquidActive && gw.y < root.barH + 4
-                                    readonly property bool need: !gw.gone && !root.captureHeld && bd.hostShown && (!sv.hush || gw.onGlass) && (glassUp || onBar)
-                                                                 && (!gw.folderTerm || gw.onGlass)
-                                    onNeedChanged: { if (need && captureSource !== null && typeof captureFrame === "function") captureFrame(); }
-                                    onCaptureSourceChanged: {
-                                        if (captureSource !== null && need) firstShot.restart();
-                                    }
-                                    Timer {
-                                        id: firstShot
-                                        interval: 90
-                                        onTriggered: { if (sv.need && sv.captureSource !== null && typeof sv.captureFrame === "function") sv.captureFrame(); }
-                                    }
-                                    Timer {
-                                        interval: sv.hush ? 150 : ((sv.glassUp && root.glassRealtime) ? 33 : 250); repeat: true
-                                        running: sv.need && sv.captureSource !== null
-                                        onTriggered: { if (typeof sv.captureFrame === "function") sv.captureFrame(); }
-                                    }
+                                    // only windows the glass can show (its panels plus the blur and bend margin) or the bar sits on: a changing window
+                                    // elsewhere (a video beside Control Center) cost a copy and a glass redraw per frame, for nothing on screen
+                                    readonly property bool need: !gw.gone && !root.captureHeld && bd.hostShown && (!sv.hush || gw.onGlass)
+                                                                 && ((glassUp && gw.onGlass) || onBar) && (!gw.folderTerm || gw.onGlass)
+                                    pace: root.hub
+                                    wanted: need
+                                    minGap: sv.hush ? 150 : ((sv.glassUp && root.glassRealtime) ? 33 : 250)
+                                    onCaptureSourceChanged: { if (captureSource !== null && need) firstShot.restart(); }
+                                    Timer { id: firstShot; interval: 90; onTriggered: sv.ask() }
                                 }
                             }
                         }
@@ -9240,6 +9240,7 @@ Scope {
 
             Item {
                 id: osdRoot
+                Connections { target: osdRoot.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } }   // paces window copies (shell.qml)
                 anchors.fill: parent
                 Loader {
                     id: osdBackdrop
@@ -9324,6 +9325,7 @@ Scope {
 
             Item {
                 id: swRoot
+                Connections { target: swRoot.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } }   // paces window copies (shell.qml)
                 anchors.fill: parent
                 focus: true
 
@@ -9489,6 +9491,7 @@ Scope {
 
             Item {
                 id: wpRoot
+                Connections { target: wpRoot.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } }   // paces window copies (shell.qml)
                 anchors.fill: parent
                 focus: true
                 Keys.onEscapePressed: event => { if (root.wpQuery !== "") root.wpQuery = ""; else root.wpOpen = false; event.accepted = true; }
@@ -9908,6 +9911,7 @@ Scope {
 
             Item {
                 id: spotRoot
+                Connections { target: spotRoot.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } }   // paces window copies (shell.qml)
                 anchors.fill: parent
 
                 Loader {

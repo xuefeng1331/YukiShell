@@ -14,11 +14,30 @@ ScreencopyView {
         else if (source !== null && !kicked) kick();
     }
     function kick() { kicked = true; rearm.restart(); }
+
+    // paced frames for the glass (see swapAt in shell.qml): with pace set to the hub, a Capture that is wanted asks for a frame when
+    // our last frame is on screen, and no more often than minGap ms
+    property var pace: null
+    property bool wanted: false
+    property int minGap: 0
+    property real askedAt: 0
+    onWantedChanged: if (wanted) ask()
+    Connections { target: v.wanted ? v.pace : null; function onCopyNow() { v.ask(); } }
+    Timer { id: gapT; onTriggered: v.ask() }
+    function ask() {
+        if (!wanted || captureSource === null) return;
+        var n = Date.now(), left = askedAt + minGap - n;
+        if (left > 0) { gapT.interval = left; gapT.restart(); return; }
+        if (pace && !pace.copyOk()) return;   // the copyNow after our frames settle asks again
+        askedAt = n;
+        captureFrame();
+    }
     Timer { id: rearm; interval: 250; onTriggered: v.kicked = false }
     // a capture that fails before its first frame is dropped without hasContent changing, and stayed dead: the glass then
-    // showed the desktop where that window was. Try again, less often each time (1, 2, 4, then every 8 s)
+    // showed the desktop where that window was. It fails most while a window animates open or resizes, so the first retry is
+    // soon; then less often each time (0.3, 0.6, 1.2 … up to every 9.6 s for one that can't be captured)
     Timer {
-        interval: 1000 * Math.pow(2, Math.min(v.tries, 3))
+        interval: 300 * Math.pow(2, Math.min(v.tries, 5))
         running: v.source !== null && !v.kicked && !v.hasContent
         onTriggered: { v.tries++; v.kick(); }
     }

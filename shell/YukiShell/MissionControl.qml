@@ -86,6 +86,7 @@ Scope {
             readonly property real sh: modelData.height
             readonly property real stripH: Math.round(sh * 0.15)
             ListModel { id: wm }
+            Item { id: mcFrames; Connections { target: mcFrames.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } } }   // paces window copies
             property int sel: -1
             property var moved: ({})      // dropped on another desktop: gone from here before Hyprland's list says so
             property string key: ""
@@ -353,11 +354,10 @@ Scope {
                                 id: cap
                                 anchors.fill: parent
                                 source: (w.visible && root.hub && root.hub.windowCapture) ? (root.hub.tlTick, root.hub.tlFor(wi.addr)) : null
-                                Timer {
-                                    interval: 250; repeat: true
-                                    running: root.shown && cap.captureSource !== null
-                                    onTriggered: if (typeof cap.captureFrame === "function") cap.captureFrame()
-                                }
+                                // paced by our frames (swapAt in shell.qml): a still window was copied 4 times a second while open
+                                pace: root.hub
+                                wanted: root.shown
+                                minGap: 250
                             }
                             Image {   // no picture (yet): the app's icon
                                 anchors.centerIn: parent

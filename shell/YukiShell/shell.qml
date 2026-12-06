@@ -170,6 +170,44 @@ ShellRoot {
         Timer { id: cutDelay; interval: 500; onTriggered: sharedHub.captureCut = true }
         Timer { id: closingForget; interval: 3000; onTriggered: sharedHub.closingWins = ({}) }
         Timer { id: churnRelease; interval: 1200; onTriggered: sharedHub.churn = false }
+
+        // Window copies for the glass are paced by our own frames. Hyprland fills a waiting copy at its next redraw of the screen,
+        // changed or not (it keeps no damage per window yet), and our own redraw is one: a still window under open glass, under the
+        // bar or by the Dock came back unchanged, the glass redrew, the screen redrew, the next copy came back… as often as the glass
+        // asked (30–60 times a second), for nothing. So while the screen is still, a copy is asked for once our last frame is on
+        // screen, and only a window that changes (or anything else on screen) fills it; while we draw frames anyway (an animation),
+        // copies ride along with them. When such a copy comes back at once, the screen is changing (a video behind the glass):
+        // copies then follow every frame for a second, as fast as before, and stillness is waited for again to see if it still is.
+        // The glass windows report their frames (noteSwap); a Capture with pace: hub asks on copyNow.
+        property real swapAt: 0
+        property real copyAt: 0
+        property real liveUntil: 0
+        property int echo: 0
+        property bool probing: false
+        signal copyNow()
+        readonly property real frameMs: {
+            var r = 60;   // the slowest screen: a frame there takes longest to show
+            for (var i = 0; i < monData.length; i++) if (monData[i].refreshRate > 1) r = Math.min(r, monData[i].refreshRate);
+            return 1000 / r;
+        }
+        function noteSwap() {
+            var n = Date.now();
+            swapAt = n;
+            quietT.restart();
+            if (probing) { probing = false; if (n - copyAt < 4 * frameMs) liveUntil = n + 1000; }
+            if (n < liveUntil) { copyAt = n; copyNow(); return; }
+            // a copy's new texture passes through the glass's layers (backdrop, crop, blur) over 2 or 3 of our frames, in an order Qt
+            // doesn't fix: the 4 frames after a copy are its echo. Frames still coming after them are an animation: copies ride along
+            if (echo > 0) echo--;
+            else { copyAt = n; echo = 4; copyNow(); }
+        }
+        // a frame waits up to two refreshes for the screen (one if a page flip is in flight): only then is our last one on it
+        function copyOk() { var n = Date.now(); return n < liveUntil || n - swapAt >= 2 * frameMs + 4 || n - copyAt < 2; }
+        Timer {
+            id: quietT
+            interval: Math.ceil(2 * sharedHub.frameMs) + 4
+            onTriggered: { sharedHub.copyAt = Date.now(); sharedHub.echo = 4; sharedHub.probing = true; sharedHub.copyNow(); }
+        }
         function tlPrune() {
             var ts = Hyprland.toplevels.values, live = {}, k;
             for (var i = 0; i < ts.length; i++) live[ts[i].address] = true;
