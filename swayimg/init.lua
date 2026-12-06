@@ -68,18 +68,39 @@ local function slurp(path)
 end
 local function quote(s) return "'" .. (s:gsub("'", "'\\''")) .. "'" end
 
--- the folder's sort as Dolphin keeps it: an attribute on the folder (a .directory file there in older versions, or one under
--- view_properties when the folder isn't writable), else Dolphin's default; one for all folders with "Use common display style"
+-- the folder's sort, read the way Dolphin 26.08 does (src/views/viewproperties.cpp). A folder's settings: its .directory file
+-- if that has a [Dolphin] or [Settings] section, else an attribute on the folder; kept under view_properties/local for folders
+-- outside home or not writable. No settings: the default every folder starts with, set by "Apply to all folders" and kept on
+-- view_properties/global the same way. The Downloads folder starts newest first instead, and goes back to that when "Apply to
+-- all folders" is newer than its own settings. "Use common display style" makes the default the one for every folder.
+local function settings_of(folder)
+  local file = slurp(folder .. "/.directory")
+  if file and (file:match("%[Dolphin%]") or file:match("%[Settings%]")) then return file end
+  local p = io.popen("getfattr --only-values -n 'user.kde.fm.viewproperties#1' -- " .. quote(folder) .. " 2>/dev/null")
+  local attr = p and p:read("*a") or ""
+  if p then p:close() end
+  return attr ~= "" and attr or nil
+end
+local function stamp(s)   -- Dolphin's "2026,9,1,21,35,15.171" as one comparable number
+  local y, mo, d, h, mi, sec = (s or ""):match("(%d+),(%d+),(%d+),(%d+),(%d+),([%d.]+)")
+  return y and ((((y * 100 + mo) * 100 + d) * 100 + h) * 100 + mi) * 100 + sec or 0
+end
 local function dolphin_sort(dir)
   local home = os.getenv("HOME") or ""
+  local config = os.getenv("XDG_CONFIG_HOME") or home .. "/.config"
   local share = (os.getenv("XDG_DATA_HOME") or home .. "/.local/share") .. "/dolphin/view_properties/"
+  local rc = slurp(config .. "/dolphinrc") or ""
   local props
-  if not (slurp((os.getenv("XDG_CONFIG_HOME") or home .. "/.config") .. "/dolphinrc") or ""):match("GlobalViewProps=true") then
-    local p = io.popen("getfattr --only-values -n 'user.kde.fm.viewproperties#1' -- " .. quote(dir) .. " 2>/dev/null")
-    if p then props = p:read("*a"); p:close() end
-    if not props or props == "" then props = slurp(dir .. "/.directory") or slurp(share .. "local" .. dir .. "/.directory") end
+  if not rc:match("GlobalViewProps=true") then
+    local own = (dir == home or dir:sub(1, #home + 1) == home .. "/") and dir or share .. "local" .. dir
+    props = settings_of(own) or (own == dir and settings_of(share .. "local" .. dir)) or nil
+    local downloads = ((slurp(config .. "/user-dirs.dirs") or ""):match('XDG_DOWNLOAD_DIR="([^"]*)"') or "$HOME/Downloads")
+    if dir == downloads:gsub("%$HOME", home)
+       and (not props or stamp(props:match("Timestamp=([%d,.]+)")) < stamp(rc:match("ViewPropsTimestamp=([%d,.]+)"))) then
+      return "modificationtime", true
+    end
   end
-  props = props or slurp(share .. "global/.directory") or ""
+  props = props or settings_of(share .. "global") or ""
   return props:match("SortRole=(%w+)") or "text", props:match("SortOrder=1") ~= nil
 end
 
@@ -90,8 +111,8 @@ local function kind(path)
   return alias[ext] or ext
 end
 
--- shortcut: rating, tags, image size and the other sorts Dolphin gets from Baloo fall back to names; mtime is whole seconds
--- (Dolphin breaks ties within a second by milliseconds). Upgrade if a folder sorted that way comes up.
+-- shortcut: rating, tags, image size and the other sorts Dolphin gets from Baloo fall back to names, and mtime is whole seconds
+-- (pictures saved within one second go by name). Upgrade if a folder sorted that way comes up.
 local function dolphin_order(dir, entries)
   local role, descending = dolphin_sort(dir)
   local key
