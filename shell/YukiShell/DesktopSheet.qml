@@ -12,6 +12,7 @@ import QtQuick
 Item {
     id: sh
     property bool open: false
+    enabled: open                           // no clicks while it shrinks away: a second click on its button ran the action twice
     property bool ready: true               // the glass's backdrop is in: the sheet only shows (and freezes its glass) then
     property string title: ""
     property var backdrop: null

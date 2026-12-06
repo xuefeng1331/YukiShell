@@ -91,7 +91,13 @@ ShellRoot {
         }
         Greetd.launch(cmd.split(/\s+/), env, true);
     }
-    function power(what) { if (underGreetd) Quickshell.execDetached(["systemctl", what]); }
+    // one press per 10 s: a double-click on Sleep queued a second suspend that fired right after waking
+    property real powerAt: 0
+    function power(what) {
+        if (!underGreetd || Date.now() - powerAt < 10000) return;
+        powerAt = Date.now();
+        Quickshell.execDetached(["systemctl", what]);
+    }
 
     Process {
         running: true

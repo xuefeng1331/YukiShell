@@ -708,6 +708,14 @@ def cmd_stats(args):
         print()
 
 def cmd_update():
+    import fcntl
+    # two updates at once (a double-clicked Update button) would run git and install.sh over each other
+    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "yukishell-update.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("yukishell update: another update is already running.", file=sys.stderr)
+        return 1
     repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
     head = lambda: subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True).stdout
     before = head()

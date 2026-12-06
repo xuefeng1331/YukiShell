@@ -544,7 +544,11 @@ Scope {
         places = m; savePlaces();
     }
     readonly property string folderScript: decodeURIComponent(String(Qt.resolvedUrl("assets/open-folder.sh")).replace(/^file:\/\//, ""))
+    // fast clicking reads as two double-clicks: the same item opened twice in a row only counts once
+    property var lastOpen: ({ path: "", at: 0 })
     function openItem(it) {
+        if (it.path === lastOpen.path && Date.now() - lastOpen.at < 1500) return;
+        lastOpen = { path: it.path, at: Date.now() };
         if (it.isApp) {
             var id = it.name.replace(/\.desktop$/i, "");
             var launchScript = "if command -v dex >/dev/null 2>&1; then dex \"$1\" && exit 0; fi; "
@@ -1141,6 +1145,7 @@ Scope {
                             ev.accepted = true;
                         }
                         function run(k) {
+                            if (!dctx.open) return;   // a second click while it fades out ran New Folder (and the others) again
                             var a = dctx.app, it = dctx.item, sel = a.selectedItems();
                             dctx.close();
                             if (k === "open" && it) { for (var i = 0; i < sel.length; i++) a.openItem(sel[i]); }

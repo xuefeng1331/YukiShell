@@ -44,6 +44,10 @@ Scope {
     }
     Binding { target: root.hub; property: "winBarWantsGeo"; value: root.enabled; when: root.hub !== null }
     function dispatch(d) { Hyprland.dispatch(d + "({ window = \"address:" + activeAddr + "\" })"); }
+    // right after the active window changes, the lights belong to a window you have not seen yet: a fast second click on the red light
+    // would close the next window that slid under the pointer
+    property real activeSince: 0
+    onActiveAddrChanged: activeSince = Date.now()
     function close() { Hyprland.dispatch('hl.dsp.window.close({ window = "address:' + activeAddr + '" })'); }
     function minimize() { Hyprland.dispatch('hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = "address:' + activeAddr + '" })'); }
     function zoom() { Hyprland.dispatch('hl.dsp.window.fullscreen_state({ internal = 2, client = 0, window = "address:' + activeAddr + '" })'); }
@@ -116,6 +120,7 @@ Scope {
                                 hoverEnabled: light.index === 2
                                 onContainsMouseChanged: tileMenu.want(containsMouse)
                                 onClicked: {
+                                    if (Date.now() - root.activeSince < 400) return;
                                     if (light.index === 0) root.close();
                                     else if (light.index === 1) root.minimize();
                                     else { tileMenu.close(); root.zoom(); }

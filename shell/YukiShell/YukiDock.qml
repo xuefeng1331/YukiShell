@@ -1462,6 +1462,7 @@ Scope {
                 anchors.fill: parent
                 z: 61
                 visible: opacity > 0.01
+                enabled: open
                 opacity: open ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
@@ -1715,6 +1716,7 @@ Scope {
                 anchors.fill: parent
                 z: 60
                 visible: opacity > 0.01
+                enabled: open
                 opacity: open ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
@@ -5421,7 +5423,8 @@ Scope {
                         SButton {
                             t: pal
                             text: I18n.tr("Update")
-                            onClicked: Quickshell.execDetached(["sh", "-c", 'exec "$1" -e sh -c "yukishell update; echo; read -p \'Press Enter\' _"', "sh", root.bar ? root.bar.terminal : "kitty"])
+                            property real at: 0     // one terminal per press, not one per click of a burst
+                            onClicked: if (Date.now() - at > 3000) { at = Date.now(); Quickshell.execDetached(["sh", "-c", 'exec "$1" -e sh -c "yukishell update; echo; read -p \'Press Enter\' _"', "sh", root.bar ? root.bar.terminal : "kitty"]) }
                         }
                     }
                     SRow {
@@ -5870,11 +5873,14 @@ Scope {
 
     // bring a window forward; a minimised / hidden one comes back to the desktop first (shell.qml showWindow)
     function showTl(tl) { if (!tl) return; if (!(hub && hub.showToplevel && hub.showToplevel(tl))) tl.activate(); }
+    property real trashOpenedAt: 0
     function activate(item, forceNew, floating) {
         if (item.kind === "win") { showTl(item.tl); return; }
         if (item.key && attention[item.key] !== undefined) setAttention(item.key, false);
         if (item.special === "settings") { root.openPrefs("general"); return; }
         if (item.special === "trash") {
+            if (Date.now() - trashOpenedAt < 2500) return;   // a burst of clicks opened one file manager window per click
+            trashOpenedAt = Date.now();
             // the file manager first (Dolphin understands trash:/ itself); xdg-open only as the last resort
             Quickshell.execDetached(["sh", "-c",
                 "if command -v dolphin >/dev/null 2>&1; then exec dolphin trash:/; fi; "
@@ -5893,6 +5899,8 @@ Scope {
             showTl(shown[(idx + 1) % shown.length]);
             return;
         }
+        // still bouncing from the last click: wait for its window instead of starting another copy (the middle-click / New Window menu still forces one)
+        if (!forceNew && launching[item.key] !== undefined && Date.now() - launching[item.key] < 8000) return;
         if (item.entry || item.key) {
             var L = {};
             for (var k in launching) L[k] = launching[k];
@@ -7462,6 +7470,7 @@ Scope {
                     readonly property bool dk: root.darkMode
                     readonly property color ink: dk ? "#F5F5F7" : "#1D1D1F"
                     visible: opacity > 0
+                    enabled: ui.menuOpen    // a second click while it fades ran the row again (two New Windows)
                     opacity: ui.menuOpen ? 1 : 0
                     scale: ui.menuOpen ? 1 : 0.97
                     transformOrigin: Item.Bottom

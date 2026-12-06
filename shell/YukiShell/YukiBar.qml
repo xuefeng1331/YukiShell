@@ -672,7 +672,11 @@ Scope {
     function lockScreen() {
         sh('sh ~/.config/quickshell/YukiLock/lock-via-ipc.sh');
     }
+    // a second Sleep while the first is on its way would queue another suspend that fires right after you wake the machine
+    property real sleepAskedAt: 0
     function sleepMachine() {
+        if (Date.now() - sleepAskedAt < 10000) return;
+        sleepAskedAt = Date.now();
         sh('sh ~/.config/quickshell/YukiLock/lock-via-ipc.sh; sleep 0.5; systemctl suspend');
     }
     function logOut() {
@@ -1767,7 +1771,7 @@ Scope {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: { root.otpFill(nb.otp); otpBtn.done = true; otpDone.restart(); }
+                        onClicked: { if (otpBtn.done) return; root.otpFill(nb.otp); otpBtn.done = true; otpDone.restart(); }   // typed once, not once per click
                     }
                     Timer { id: otpDone; interval: 2500; onTriggered: otpBtn.done = false }
                 }
@@ -1983,13 +1987,15 @@ Scope {
     PwObjectTracker { objects: [root.micSource] }
     readonly property bool micMuted: (micSource && micSource.audio) ? micSource.audio.muted : true
     property string powerProfile: "balanced"
-    Process { id: ppGetBar; command: ["powerprofilesctl", "get"]; stdout: StdioCollector { onStreamFinished: { var v = text.trim(); if (v !== "") root.powerProfile = v; } } }
+    Process { id: ppGetBar; command: ["powerprofilesctl", "get"]; stdout: StdioCollector { onStreamFinished: { var v = text.trim(); if (v !== "" && !ppApply.running) root.powerProfile = v; } } }
     function refreshPowerProfile() { if (!ppGetBar.running) ppGetBar.running = true; }
     function cyclePowerProfile() {
         var order = ["power-saver", "balanced", "performance"], nx = order[(Math.max(0, order.indexOf(powerProfile)) + 1) % order.length];
         powerProfile = nx;
-        Quickshell.execDetached(["powerprofilesctl", "set", nx]);
+        ppApply.restart();
     }
+    // the tile cycles at once; powerprofilesctl runs once the clicks stop, with the profile you ended on (spam used to race the commands)
+    Timer { id: ppApply; interval: 400; onTriggered: Quickshell.execDetached(["powerprofilesctl", "set", root.powerProfile]) }
     function toggleMicMute() { if (micSource && micSource.audio) micSource.audio.muted = !micSource.audio.muted; }
     readonly property real volLevel: muted || volume <= 0.001 ? 0 : (volume < 0.34 ? 1 : (volume < 0.67 ? 2 : 3))
     readonly property real micVolume: (micSource && micSource.audio) ? micSource.audio.volume : 0
@@ -2109,7 +2115,7 @@ Scope {
             onStreamFinished: {
                 var l = text.split("\n");
                 root.hasWifi = !l.some(function (x) { return x.trim() === "nohw"; });
-                root.wifiOn = root.hasWifi && (l[0] || "").trim() === "enabled";
+                if (!root.radioPending) root.wifiOn = root.hasWifi && (l[0] || "").trim() === "enabled";
                 root.ethernetUp = l.some(function (x) { return x.trim() === "eth"; });
                 var a = (l[1] || "").trim();
                 if (a !== "") {
@@ -2125,8 +2131,28 @@ Scope {
     function toggleWifi() {
         if (!root.hasWifi) return;
         root.wifiOn = !root.wifiOn;
-        Quickshell.execDetached(["nmcli", "radio", "wifi", root.wifiOn ? "on" : "off"]);
-        settleTimer.restart();
+        radioQueue("wifi");
+    }
+    // A radio switch flips at once, but its command runs only when the clicks stop, with the LAST choice, and Wi-Fi, Bluetooth and
+    // Airplane go in one script one after another: spammed clicks used to start a command each, they finished in any order and
+    // could leave the radio opposite to the switch. The refreshes leave the switches alone meanwhile.
+    property var radioWant: ({})
+    readonly property bool radioPending: radioApply.running || settleTimer.running || Object.keys(radioWant).length > 0
+    function radioQueue(what) { var w = {}; for (var k in radioWant) w[k] = true; w[what] = true; radioWant = w; settleTimer.stop(); radioApply.restart(); }
+    Timer {
+        id: radioApply; interval: 350
+        onTriggered: {
+            var w = root.radioWant, s = [];
+            if (w.air) s.push(root.airplane ? "rfkill block all"
+                : "rfkill unblock all; sleep 0.5; rfkill list bluetooth 2>/dev/null | grep -q . && timeout 5 bluetoothctl power on");
+            if (w.wifi && !(w.air && root.airplane)) s.push("nmcli radio wifi " + (root.wifiOn ? "on" : "off"));
+            if (w.bt && !(w.air && root.airplane)) s.push("[ -n \"$(ls /sys/class/bluetooth 2>/dev/null)\" ] && "
+                + (root.btOn ? "{ rfkill unblock bluetooth 2>/dev/null; sleep 0.3; timeout 8 bluetoothctl power on; }" : "timeout 8 bluetoothctl power off"));
+            root.radioWant = ({});
+            if (s.length > 0) Quickshell.execDetached(["sh", "-c", s.join("; ")]);
+            settleTimer.interval = (w.bt || w.air) ? 1500 : 900;
+            settleTimer.restart();
+        }
     }
 
     property var wifiNets: []
@@ -2243,8 +2269,11 @@ Scope {
             }
         }
     }
+    // a connection's up/down takes a moment and its row only changes after the refresh: a second click meanwhile would send the same command again
+    property var connBusyUntil: ({})
     function toggleConnection(c) {
-        if (!c) return;
+        if (!c || Date.now() < (connBusyUntil[c.name] || 0)) return;
+        var b = {}; for (var k in connBusyUntil) b[k] = connBusyUntil[k]; b[c.name] = Date.now() + 2500; connBusyUntil = b;
         var args = c.active ? ["nmcli", "connection", "down", "id", c.name] : ["nmcli", "connection", "up", "id", c.name];
         Quickshell.execDetached(args); connectionRefresh.restart();
     }
@@ -2305,7 +2334,7 @@ Scope {
                     if (isConn) { connCount++; if (!firstConnName) firstConnName = name; }
                     devList.push({ mac: mac, name: name, connected: isConn, paired: isPair, bat: f[3] || "", icon: root.btIconFor(name, f[4]) });
                 }
-                root.btOn = on;
+                if (!root.radioPending) root.btOn = on;
                 devList.sort(function (a, b) {
                     if (a.connected !== b.connected) return a.connected ? -1 : 1;
                     if (a.paired !== b.paired) return a.paired ? -1 : 1;
@@ -2368,12 +2397,7 @@ Scope {
 
     function toggleBt() {
         root.btOn = !root.btOn;
-        Quickshell.execDetached(["sh", "-c",
-            "[ -n \"$(ls /sys/class/bluetooth 2>/dev/null)\" ] || exit 0; "
-            + (root.btOn ? "rfkill unblock bluetooth 2>/dev/null; sleep 0.3; timeout 8 bluetoothctl power on"
-                         : "timeout 8 bluetoothctl power off")]);
-        settleTimer.interval = 1500;
-        settleTimer.restart();
+        radioQueue("bt");
     }
     property bool hasRadios: false
     property bool airplane: false
@@ -2385,18 +2409,16 @@ Scope {
             onStreamFinished: {
                 var rows = text.split("\n").map(function (r) { return r.trim(); }).filter(function (r) { return r !== ""; });
                 root.hasRadios = rows.length > 0;
-                root.airplane = rows.length > 0 && rows.every(function (r) { return /(^|\s)blocked(\s|$)/.test(r); });
+                if (!root.radioPending) root.airplane = rows.length > 0 && rows.every(function (r) { return /(^|\s)blocked(\s|$)/.test(r); });
             }
         }
     }
     function toggleAirplane() {
         if (!hasRadios) return;
         var turnOn = !airplane;
-        sh(turnOn ? "rfkill block all"
-                  : "rfkill unblock all; sleep 0.5; rfkill list bluetooth 2>/dev/null | grep -q . && timeout 5 bluetoothctl power on");
         airplane = turnOn;
         wifiOn = !turnOn && hasWifi; btOn = !turnOn;
-        settleTimer.restart();
+        radioQueue("air");
     }
     Timer { id: settleTimer; interval: 900; onTriggered: { root.refreshWifi(); root.refreshBt(); root.refreshAirplane(); } }
     readonly property bool radioUiOpen: popCount > 0 || (hub && hub.dock && hub.dock.prefsOpen === true)
@@ -2899,7 +2921,7 @@ Scope {
     function liveText() {   // pick a part of the screen, its text goes to the clipboard
         Quickshell.execDetached(["sh", Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-livetext.sh", language === "auto" ? I18n.code() : language]);
     }
-    function pickColor() { sh("c=$(hyprpicker -a) && [ -n \"$c\" ] && notify-send -a yukibar 'Color copied' \"$c\""); }
+    function pickColor() { sh("pgrep -x hyprpicker >/dev/null && exit 0; c=$(hyprpicker -a) && [ -n \"$c\" ] && notify-send -a yukibar 'Color copied' \"$c\""); }   // one picker at a time
     Process {
         id: fileSearchProc
         command: ["sh", Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-findfiles.sh", root.fileQuery]
@@ -6513,6 +6535,7 @@ Scope {
                     y: root.barH + 6
                     opacity: ui.pop === "kb" ? 1 : 0
                     visible: opacity > 0
+                    enabled: ui.pop === "kb"
                     scale: root.barPopupScale * (ui.pop === "kb" ? 1 : 0.96)
                     transformOrigin: Item.Top
                     Behavior on opacity { NumberAnimation { duration: 110 } }
@@ -7240,6 +7263,7 @@ Scope {
                     y: root.barH + 3
                     opacity: shown ? 1 : 0
                     visible: opacity > 0
+                    enabled: shown
                     scale: root.barPopupScale * (shown ? 1 : 0.97)
                     transformOrigin: Item.TopLeft
                     Behavior on opacity { NumberAnimation { duration: 90 } }
@@ -8776,6 +8800,7 @@ Scope {
                         height: wifiPageLoad.height + 24
                         opacity: shown ? 1 : 0
                         visible: opacity > 0.01
+                        enabled: shown
                         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                         GGlass { visible: root.ccStyle !== "macos"; anchors.fill: parent; gx: ccg; cornerR: 26; thickness: 22; shadowAmt: 0.45 }
                         CornerBorder { visible: root.ccStyle !== "macos"; z: 2; anchors.fill: parent; cornerR: 26; dark: ccg.dark; tint: ccg.borderTint; amount: ccg.borderAmount; lineW: 0.8 }
@@ -8797,6 +8822,7 @@ Scope {
                         height: btPageLoad.height + 24
                         opacity: shown ? 1 : 0
                         visible: opacity > 0.01
+                        enabled: shown
                         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                         GGlass { visible: root.ccStyle !== "macos"; anchors.fill: parent; gx: ccg; cornerR: 26; thickness: 22; shadowAmt: 0.45 }
                         CornerBorder { visible: root.ccStyle !== "macos"; z: 2; anchors.fill: parent; cornerR: 26; dark: ccg.dark; tint: ccg.borderTint; amount: ccg.borderAmount; lineW: 0.8 }
@@ -8830,6 +8856,7 @@ Scope {
                         spacing: 10
                         opacity: ui.ccPage === "" ? 1 : 0
                         visible: opacity > 0.01
+                        enabled: ui.ccPage === ""   // no clicks while it fades out: a fast second click landed on the part that was leaving
                         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
                         Item {
@@ -9511,6 +9538,7 @@ Scope {
                     y: Math.round((wpRoot.height - height) / 2)
                     opacity: (root.wpOpen && ui.toastScreen) ? 1 : 0
                     visible: opacity > 0
+                    enabled: root.wpOpen && ui.toastScreen
                     scale: (root.wpOpen && ui.toastScreen) ? 1 : 0.96
                     transformOrigin: Item.Center
                     Behavior on opacity { NumberAnimation { duration: 120 } }
@@ -9870,7 +9898,8 @@ Scope {
             visible: root.spotlightEnabled
             readonly property bool openish: ui.pop === "spot" || spot.vis > 0
             onOpenishChanged: root.popCount += (openish ? 1 : -1)
-            mask: Region { item: spotWin.openish ? spotRoot : spotNoInput }
+            // input only while it is open: a click during the fade-out goes to what is under it (the search button reopens it)
+            mask: Region { item: ui.pop === "spot" ? spotRoot : spotNoInput }
             Item { id: spotNoInput; width: 0; height: 0 }
             function panelRect() {
                 if (ui.pop === "spot") return Qt.rect(perScreen.modelData.x + spot.x, perScreen.modelData.y + spot.y, spot.width, spot.height);
@@ -10447,6 +10476,7 @@ Scope {
                         id: clipPanel
                         opacity: ui.spMode === "clip" ? 1 : 0
                         visible: opacity > 0
+                        enabled: ui.spMode === "clip"
                         scale: ui.spMode === "clip" ? 1 : 0.96
                         transformOrigin: Item.Top
                         Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
@@ -10736,6 +10766,7 @@ Scope {
                         id: emojiPanel
                         opacity: ui.spMode === "emoji" ? 1 : 0
                         visible: opacity > 0
+                        enabled: ui.spMode === "emoji"
                         scale: ui.spMode === "emoji" ? 1 : 0.96
                         transformOrigin: Item.Top
                         Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
@@ -10903,6 +10934,7 @@ Scope {
                         id: appsPanel
                         opacity: ui.spMode === "apps" ? 1 : 0
                         visible: opacity > 0
+                        enabled: ui.spMode === "apps"
                         scale: ui.spMode === "apps" ? 1 : 0.96
                         transformOrigin: Item.Top
                         Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }

@@ -534,7 +534,7 @@ Scope {
                 opacity: win.sheet !== "" ? 1 : 0
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 220 } }
-                MouseArea { anchors.fill: parent; onClicked: win.sheet = "" }
+                MouseArea { anchors.fill: parent; enabled: win.sheet !== ""; onClicked: win.sheet = "" }
             }
             Loader {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -543,6 +543,7 @@ Scope {
                 opacity: win.sheet !== "" ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 220 } }
                 visible: opacity > 0
+                enabled: win.sheet !== ""      // a quick second Save while it fades added the alarm twice
                 active: win.sheet !== "" || opacity > 0
                 sourceComponent: win.sheet === "city" ? sCity : sAlarm
             }
@@ -735,6 +736,7 @@ Scope {
                     anchors.fill: parent
                     opacity: root.timerActive ? 0 : 1
                     visible: opacity > 0
+                    enabled: !root.timerActive
                     Behavior on opacity { NumberAnimation { duration: 260 } }
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -812,6 +814,7 @@ Scope {
                     opacity: root.timerActive ? 1 : 0
                     scale: root.timerActive ? 1 : 0.94
                     visible: opacity > 0
+                    enabled: root.timerActive
                     Behavior on opacity { NumberAnimation { duration: 300 } }
                     Behavior on scale { NumberAnimation { duration: 520; easing.type: Easing.OutQuint } }
                     readonly property real remain: root.timerLeft()
