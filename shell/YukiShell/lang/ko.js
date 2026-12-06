@@ -527,7 +527,6 @@ var strings = {
     "Notes": "메모",
     "Nothing here yet.": "아직 아무것도 없습니다.",
     "Notification": "알림",
-    "Notification system": "알림 시스템",
     "Notifications": "알림",
     "Notifications are working": "알림이 정상적으로 작동합니다",
     "Now Playing": "현재 재생 중",

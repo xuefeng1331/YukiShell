@@ -120,7 +120,7 @@ Scope {
                                 hoverEnabled: light.index === 2
                                 onContainsMouseChanged: tileMenu.want(containsMouse)
                                 onClicked: {
-                                    if (Date.now() - root.activeSince < 400) return;
+                                    if (Date.now() - root.activeSince < 500) return;   // a normal double-click
                                     if (light.index === 0) root.close();
                                     else if (light.index === 1) root.minimize();
                                     else { tileMenu.close(); root.zoom(); }

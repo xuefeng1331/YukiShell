@@ -527,7 +527,6 @@ var strings = {
     "Notes": "メモ",
     "Nothing here yet.": "まだ何もありません。",
     "Notification": "通知",
-    "Notification system": "通知システム",
     "Notifications": "通知",
     "Notifications are working": "通知は正常に動作しています",
     "Now Playing": "再生中",

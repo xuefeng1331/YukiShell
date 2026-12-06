@@ -527,7 +527,6 @@ var strings = {
     "Notes": "Ghi chú",
     "Nothing here yet.": "Chưa có gì ở đây.",
     "Notification": "Thông báo",
-    "Notification system": "Hệ thống thông báo",
     "Notifications": "Thông báo",
     "Notifications are working": "Thông báo đang hoạt động",
     "Now Playing": "Đang phát",

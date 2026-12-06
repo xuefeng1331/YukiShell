@@ -3252,7 +3252,7 @@ Scope {
                         Row {
                             spacing: 6
                             Rectangle { width: 8; height: 8; radius: 4; color: batPane.tempColor(parseInt(batPane.gpu[1])); anchors.verticalCenter: parent.verticalCenter }
-                            Text { text: batPane.gpu[1] + " °C"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text }
+                            Text { text: Math.round(parseFloat(batPane.gpu[1])) + " °C"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text }
                         }
                     }
                     SRow {
@@ -3942,6 +3942,7 @@ Scope {
                         readonly property var resList: {
                             var out = [], sorted = modes.slice().sort(function (a, b) { return b.px - a.px; });
                             for (var i = 0; i < sorted.length; i++) if (out.indexOf(sorted[i].res) < 0) out.push(sorted[i].res);
+                            if (out.length > 0 && out.indexOf(res) < 0) out.unshift(res);   // a custom mode the screen doesn't list: show it, not the first entry
                             return out;
                         }
                         readonly property var hzList: {
@@ -4250,14 +4251,6 @@ Scope {
                         t: pal; title: I18n.tr("Let urgent notifications through")
                         subtitle: I18n.tr("Alarms, low battery and other critical alerts still show a banner")
                         SSwitch { t: pal; checked: root.bar ? root.bar.focusAllowUrgent : true; onToggled: v => { if (root.bar) root.bar.focusAllowUrgent = v; } }
-                    }
-                }
-                SCard {
-                    t: pal
-                    SRow {
-                        t: pal; title: I18n.tr("Keep Awake")
-                        subtitle: I18n.tr("Stop the computer from going to sleep or locking")
-                        SSwitch { t: pal; checked: root.bar ? root.bar.keepAwake : false; onToggled: v => { if (root.bar) root.bar.keepAwake = v; } }
                     }
                 }
             }
@@ -5877,7 +5870,7 @@ Scope {
     function activate(item, forceNew, floating) {
         if (item.kind === "win") { showTl(item.tl); return; }
         if (item.key && attention[item.key] !== undefined) setAttention(item.key, false);
-        if (item.special === "settings") { root.openPrefs("general"); return; }
+        if (item.special === "settings") { if (prefsWindow.visible) prefsWindow.requestActivate(); else root.openPrefs("general"); return; }   // open: bring it forward on the page it is on
         if (item.special === "trash") {
             if (Date.now() - trashOpenedAt < 2500) return;   // a burst of clicks opened one file manager window per click
             trashOpenedAt = Date.now();
@@ -6048,6 +6041,12 @@ Scope {
 
         var extras = [];
         for (var r = 0; r < runOrder.length; r++) if (!seen[runOrder[r].key]) extras.push(runOrder[r]);
+        // the Settings window lights the Settings icon by the Trash instead of adding a second YukiShell icon
+        var settingsIcon = showSettings && settingsEnabled, settingsOpen = false;
+        for (var so = 0; so < tls.length; so++) if (tls[so].title === "YukiShell Settings") settingsOpen = true;
+        if (settingsIcon) extras = extras.filter(function (x) {
+            return !(isShellApp(x.appId) && windowsFor(x.key).every(function (t) { return t.title === "YukiShell Settings"; }));
+        });
         // recents: unpinned apps that were running at the last rebuild and are gone now, newest first, three at most
         var rec = recentApps.slice(), nowRun = {};
         for (var lr in lastExtras) if (!running[lr] && lookup(lastExtras[lr])) rec.unshift(lookup(lastExtras[lr]).id);
@@ -6103,7 +6102,7 @@ Scope {
                         entry: null, running: false, pinned: true, special: "downloads" });
         if (showSettings && settingsEnabled) {
             list.push({ kind: "app", key: "__settings", name: "YukiShell", icon: logoPath,
-                        entry: null, running: false, pinned: true, special: "settings" });
+                        entry: null, running: settingsOpen, pinned: true, special: "settings" });
         }
         if (showTrash)
             list.push({ kind: "app", key: "__trash", name: I18n.tr("Trash"), icon: "user-trash",
@@ -6324,6 +6323,20 @@ Scope {
             WlrLayershell.layer: WlrLayer.Top
 
             mask: Region { item: maskItem }
+
+            // the Dock's window ends a little above the Dock: while its menu is open, a click higher up the screen closes it too
+            PanelWindow {
+                screen: win.modelData
+                visible: win.visible && ui.menuOpen
+                anchors { left: true; right: true; top: true }
+                implicitHeight: Math.max(1, win.modelData.height - root.windowHeight)
+                exclusionMode: ExclusionMode.Ignore
+                color: "transparent"
+                WlrLayershell.namespace: "yukidockcatch"
+                WlrLayershell.layer: WlrLayer.Top
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: ui.menuItem = null }
+            }
 
             PanelWindow {
                 id: tearWin
@@ -7050,7 +7063,9 @@ Scope {
                                 readonly property bool canDrag: !isSep && modelData.pinned === true && !modelData.special
                                 readonly property bool isActiveApp: {
                                     if (isSep || modelData.kind !== "app" || !modelData.running) return false;
-                                    var w = root.windowsFor(modelData.key);
+                                    var w = modelData.special === "settings"
+                                        ? root.windowsFor(root.keyOf("org.quickshell")).filter(function (t) { return t.title === "YukiShell Settings"; })
+                                        : root.windowsFor(modelData.key);
                                     for (var i = 0; i < w.length; i++) if (w[i].activated) return true;
                                     return false;
                                 }

@@ -30,7 +30,7 @@
 //
 // Notifications: the bar is also a notification daemon (org.freedesktop.Notifications). Stop dunst / mako / swaync first,
 // e.g. `systemctl --user disable --now dunst`, otherwise only one of them can own the D-Bus name. Popups appear top right in
-// Liquid Glass; the bell in the bar opens the "Notification system" panel (history, delete, Clear All, Do Not Disturb).
+// Liquid Glass; the bell in the bar opens the "Notification Center" panel (history, delete, Clear All, Do Not Disturb).
 // Test with: notify-send "Fitness" "Move goal achieved"
 //
 // Spotlight (the search icon) is built in and drawn in Liquid Glass. Bind it to a key with:
@@ -3620,7 +3620,7 @@ Scope {
         var cv=conversion(s); if(cv) out.unshift(cv);
         else { var expr=s.replace(/^=\s*/,""); var v=calcValue(expr); if(v!==null && (s.charAt(0)==="=" || /[+*/%xX×÷()]/.test(s))) out.unshift({title:String(Number(v.toPrecision(10))),sub:I18n.tr("Calculator · Return to copy"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",String(v)]);}}); }
         var wins=windowItems(q); for(var j=0;j<wins.length&&out.length<6;j++)out.push(wins[j]);
-        var acts=actionItems(q); for(var k=0;k<acts.length&&out.length<6;k++)if(acts[k].title.toLowerCase().indexOf(s)===0)out.push(acts[k]);
+        var acts=actionItems(q); for(var k=0;k<acts.length&&out.length<6;k++)if((" "+acts[k].title.toLowerCase()).indexOf(" "+s)>=0)out.push(acts[k]);   // any word: "set" finds System Settings
         out=out.slice(0,8);
         if(fileQueryFor(s)!=="") out=out.concat(fileItems(s,5));   // and files, as macOS does
         return out;
@@ -6834,7 +6834,7 @@ Scope {
                         opacity: notifPop.chrome
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: I18n.tr("Notification system")
+                            text: I18n.tr("Notification Center")
                             color: pal.fg
                             font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: 17; font.weight: Font.DemiBold
                         }

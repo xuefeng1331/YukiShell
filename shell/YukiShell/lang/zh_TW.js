@@ -527,7 +527,6 @@ var strings = {
     "Notes": "備忘錄",
     "Nothing here yet.": "這裡還什麼都沒有。",
     "Notification": "通知",
-    "Notification system": "通知系統",
     "Notifications": "通知",
     "Notifications are working": "通知運作正常",
     "Now Playing": "正在播放",

@@ -59,7 +59,7 @@ Scope {
     function swElapsed() { return sw.acc + (sw.running ? nowMs - sw.startAt : 0); }
     function fmtSw(ms) {
         var cs = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000), m = Math.floor(s / 60) % 60, h = Math.floor(s / 3600);
-        return (h > 0 ? h + ":" : "") + pad(m) + ":" + pad(s % 60) + "," + pad(cs);
+        return (h > 0 ? h + ":" : "") + pad(m) + ":" + pad(s % 60) + Qt.locale().decimalPoint + pad(cs);   // 00:00.00 in English, 00:00,00 where a comma is the decimal mark
     }
     function repeatText(days) {
         if (!days || days.length === 0) return "";

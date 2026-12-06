@@ -481,12 +481,13 @@ Scope {
     function hourLabel(iso, first) {
         if (first) return I18n.tr("Now");
         var h = parseInt(iso.substr(11, 2));
+        if (!(hub && hub.bar) || hub.bar.use24h) return (h < 10 ? "0" : "") + h;   // follows the menu bar clock
         return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? "AM" : "PM");
     }
     function dayLabel(iso, i) {
-        if (i === 0) return "Today";
+        if (i === 0) return I18n.tr("Today");
         var d = new Date(parseInt(iso.substr(0, 4)), parseInt(iso.substr(5, 2)) - 1, parseInt(iso.substr(8, 2)));
-        return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()];
+        return I18n.tr(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()]);
     }
 
     function refresh() {
@@ -571,7 +572,7 @@ Scope {
                     var hrs = [], ht = o.hourly.time, cur = String(o.current.time).substring(0, 13), start = 0, i;
                     for (i = 0; i < ht.length; i++) if (ht[i].substring(0, 13) === cur) { start = i; break; }
                     for (i = start; i < ht.length && hrs.length < 24; i++)  // tall and large layouts show as many rows as fit
-                        hrs.push({ h: root.hourLabel(ht[i], hrs.length === 0), t: Math.round(o.hourly.temperature_2m[i]),
+                        hrs.push({ h: root.hourLabel(ht[i], hrs.length === 0), t: hrs.length === 0 ? root.wxTemp : Math.round(o.hourly.temperature_2m[i]),   // "Now" is the big number
                                    k: root.wmo(o.hourly.weather_code[i], o.hourly.is_day[i] === 1).k });
                     var dys = [], dt = o.daily.time;
                     for (i = 0; i < dt.length; i++)
