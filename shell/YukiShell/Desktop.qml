@@ -14,6 +14,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
+import "ColorUtil.js" as ColorUtil
 import "EmojiData.js" as EmojiData
 
 Scope {
@@ -23,6 +24,7 @@ Scope {
     readonly property var bar: hub ? hub.bar : null
     readonly property string fam: dock ? dock.fontFamily : "Open Runde"
     readonly property color accent: dock ? dock.accent : "#0A84FF"
+    readonly property color onAccent: ColorUtil.ink(accent)
     readonly property bool darkMode: dock ? dock.darkMode : true
     readonly property int iconSize: dock ? Math.max(32, Math.min(128, Math.round(dock.desktopIconSize || 48))) : 48
     readonly property string home: Quickshell.env("HOME")
@@ -1227,7 +1229,7 @@ Scope {
                                         visible: !mrow.sep && !mrow.colors
                                         x: 11 * dctx.k; anchors.verticalCenter: parent.verticalCenter
                                         text: I18n.tr(mrow.modelData.t)
-                                        color: dctx.hot === mrow.index ? "white"
+                                        color: dctx.hot === mrow.index ? ColorUtil.ink(dctx.app.accent)
                                                : (mrow.modelData.danger ? "#FF453A" : (dctx.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.86)))
                                         font.family: dctx.app.fam; font.pixelSize: Math.max(9, Math.round(13 * dctx.k))
                                     }
@@ -1333,7 +1335,7 @@ Scope {
                                     anchors.fill: parent; anchors.leftMargin: Math.round(12 * renameSheet.k); anchors.rightMargin: Math.round(12 * renameSheet.k)
                                     verticalAlignment: TextInput.AlignVCenter
                                     color: root.darkMode ? "white" : "#1d1d1f"
-                                    selectionColor: root.accent
+                                    selectionColor: root.accent; selectedTextColor: root.onAccent
                                     font.family: root.fam; font.pixelSize: Math.max(10, Math.round(14 * renameSheet.k))
                                     selectByMouse: true
                                     clip: true
@@ -1803,7 +1805,7 @@ Scope {
                                     anchors.fill: parent; anchors.leftMargin: Math.round(16 * emojiSheet.k); anchors.rightMargin: Math.round(16 * emojiSheet.k)
                                     verticalAlignment: TextInput.AlignVCenter
                                     color: root.darkMode ? "white" : "#1d1d1f"
-                                    selectionColor: root.accent
+                                    selectionColor: root.accent; selectedTextColor: root.onAccent
                                     font.family: root.fam; font.pixelSize: Math.max(10, Math.round(14 * emojiSheet.k))
                                     selectByMouse: true
                                     clip: true
@@ -1945,7 +1947,7 @@ Scope {
                                 Text {
                                     anchors.centerIn: parent
                                     text: I18n.tr("Done")
-                                    color: "white"
+                                    color: root.onAccent
                                     font.family: root.fam; font.weight: Font.DemiBold; font.pixelSize: Math.max(10, Math.round(13 * emojiSheet.k))
                                 }
                                 MouseArea { id: dnMa; anchors.fill: parent; onClicked: emojiSheet.open = false }
@@ -2009,7 +2011,7 @@ Scope {
                                     anchors.fill: parent; anchors.leftMargin: Math.round(12 * linkSheet.k); anchors.rightMargin: Math.round(12 * linkSheet.k)
                                     verticalAlignment: TextInput.AlignVCenter
                                     color: root.darkMode ? "white" : "#1d1d1f"
-                                    selectionColor: root.accent
+                                    selectionColor: root.accent; selectedTextColor: root.onAccent
                                     font.family: root.fam; font.pixelSize: Math.max(10, Math.round(14 * linkSheet.k))
                                     selectByMouse: true
                                     clip: true
@@ -2057,7 +2059,7 @@ Scope {
                                 Text {
                                     anchors.centerIn: parent
                                     text: I18n.tr("Add")
-                                    color: "white"
+                                    color: root.onAccent
                                     font.family: root.fam; font.weight: Font.DemiBold; font.pixelSize: Math.max(10, Math.round(13 * linkSheet.k))
                                 }
                                 MouseArea { id: addMa; anchors.fill: parent; onClicked: linkSheet.commit() }

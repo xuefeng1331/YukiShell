@@ -321,6 +321,7 @@ Item {
         font.family: Fonts.forWeight(Font.Bold, w.fam)
         font.pixelSize: 13 * w.s
         font.weight: Font.Bold
+        font.letterSpacing: 0.6 * w.s     // capitals need a little air
     }
 
     Rectangle {
@@ -340,6 +341,7 @@ Item {
         font.family: Fonts.forWeight(Font.Bold, w.fam)
         font.pixelSize: 13 * w.s
         font.weight: Font.Bold
+        font.letterSpacing: 0.6 * w.s     // capitals need a little air
     }
     Text {
         visible: !w.alt && (w.isMedium)

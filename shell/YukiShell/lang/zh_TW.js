@@ -509,6 +509,7 @@ var strings = {
     "No Notifications": "沒有通知",
     "No output devices": "沒有輸出裝置",
     "No recently used emoji": "沒有最近使用的表情符號",
+    "Filter": "篩選",
     "No Results": "無結果",
     "No wallpaper": "無桌面圖片",
     "No wallpapers match “": "沒有符合的桌面圖片：「",

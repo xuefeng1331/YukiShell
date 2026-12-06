@@ -219,6 +219,7 @@ var strings = {
     "Screenshots": "Снимки экрана",
 
     "Search": "Поиск",
+    "Filter": "Фильтр",
     "No Results": "Ничего не найдено",
     "Local Account": "Локальная учётная запись",
     "Wi-Fi": "Wi-Fi",

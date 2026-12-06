@@ -509,6 +509,7 @@ var strings = {
     "No Notifications": "没有通知",
     "No output devices": "没有输出设备",
     "No recently used emoji": "没有最近使用的表情符号",
+    "Filter": "筛选",
     "No Results": "无结果",
     "No wallpaper": "无墙纸",
     "No wallpapers match “": "没有匹配的墙纸：“",

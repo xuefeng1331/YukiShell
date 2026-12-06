@@ -509,6 +509,7 @@ var strings = {
     "No Notifications": "Không có thông báo",
     "No output devices": "Không có thiết bị đầu ra",
     "No recently used emoji": "Không có emoji dùng gần đây",
+    "Filter": "Lọc",
     "No Results": "Không có kết quả",
     "No wallpaper": "Không có hình nền",
     "No wallpapers match “": "Không có hình nền khớp với “",

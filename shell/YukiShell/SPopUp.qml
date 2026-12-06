@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
 import "Fonts.js" as Fonts
+import "I18n.js" as I18n
 
 Item {
     id: pu
@@ -42,11 +43,19 @@ Item {
     Popup {
         id: menu
         readonly property real rowH: 28
+        // a long list (a monitor's resolutions) gets a field on top: typing narrows it, Return takes the first match
+        readonly property bool filterable: pu.model.length > 12
+        property string query: ""
+        function matches(s) { return query === "" || String(s).toLowerCase().indexOf(query.toLowerCase()) >= 0; }
+        readonly property var shown: { var r = []; for (var i = 0; i < pu.model.length; i++) if (matches(pu.model[i])) r.push(i); return r; }
+        readonly property real filterH: filterable ? rowH + 6 : 0
         width: Math.max(pu.width + 16, 192)
         x: pu.width + 8 - width
         margins: 8
-        height: pu.model.length * rowH + 8
-        y: -(4 + pu.current * rowH)
+        height: filterH + Math.max(1, shown.length) * rowH + 8
+        y: -(4 + filterH + pu.current * rowH)
+        onAboutToShow: query = ""
+        onOpened: if (filterable) filterIn.forceActiveFocus()
         padding: 4
         modal: false; focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
@@ -63,7 +72,31 @@ Item {
             }
         }
         background: MenuGlass { t: pu.t; from: pu; open: menu.visible; cornerR: 12 }
-        contentItem: Flickable {
+        contentItem: Item {
+        Item {
+            visible: menu.filterable
+            width: parent.width; height: menu.rowH
+            Rectangle { anchors.fill: parent; radius: 7; color: pu.t.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05) }
+            TextInput {
+                id: filterIn
+                x: 9; width: parent.width - 18; anchors.verticalCenter: parent.verticalCenter
+                text: menu.query; onTextEdited: menu.query = text
+                color: pu.t.text; font.family: pu.t.fam; font.pixelSize: 13; clip: true
+                selectionColor: pu.t.accent; selectedTextColor: pu.t.onAccent
+                Keys.onReturnPressed: if (menu.shown.length > 0) { var i = menu.shown[0]; menu.close(); if (i !== pu.current) pu.picked(i); }
+                Text { visible: filterIn.text === ""; text: I18n.tr("Filter"); color: pu.t.text3; font: filterIn.font }
+            }
+        }
+        Text {
+            visible: menu.shown.length === 0
+            y: menu.filterH; width: parent.width; height: menu.rowH
+            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+            text: I18n.tr("No Results"); color: pu.t.text2; font.family: pu.t.fam; font.pixelSize: 13
+        }
+        Flickable {
+            WheelScroll {}
+            y: menu.filterH
+            width: parent.width; height: parent.height - menu.filterH
             clip: true
             contentHeight: menuCol.height
             boundsBehavior: Flickable.StopAtBounds
@@ -76,19 +109,20 @@ Item {
                     id: row
                     required property var modelData
                     required property int index
-                    width: menu.width - 8; height: menu.rowH; radius: 8
+                    visible: menu.matches(row.modelData)
+                    width: menu.width - 8; height: visible ? menu.rowH : 0; radius: 8
                     color: rowMa.containsMouse ? pu.t.accent : "transparent"
                     Behavior on color { ColorAnimation { duration: 90 } }
                     Text {
                         x: 8; y: Math.round((parent.height - height) / 2)
                         text: "\u2713"; visible: row.index === pu.current
-                        color: rowMa.containsMouse ? "white" : pu.t.text; font.family: Fonts.forWeight(Font.Bold, pu.t.fam); font.pixelSize: 12; font.bold: true
+                        color: rowMa.containsMouse ? pu.t.onAccent : pu.t.text; font.family: Fonts.forWeight(Font.Bold, pu.t.fam); font.pixelSize: 12; font.bold: true
                     }
                     Text {
                         x: 28; y: Math.round((parent.height - height) / 2)
                         width: parent.width - 36; elide: Text.ElideRight
                         text: row.modelData
-                        color: rowMa.containsMouse ? "white" : pu.t.text; font.family: pu.t.fam; font.pixelSize: 14
+                        color: rowMa.containsMouse ? pu.t.onAccent : pu.t.text; font.family: pu.t.fam; font.pixelSize: 14
                     }
                     MouseArea {
                         id: rowMa; anchors.fill: parent; hoverEnabled: true
@@ -96,6 +130,7 @@ Item {
                     }
                 }
             }
+        }
         }
         }
     }

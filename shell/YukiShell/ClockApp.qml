@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
+import "ColorUtil.js" as ColorUtil
 
 Scope {
     id: root
@@ -19,6 +20,7 @@ Scope {
     readonly property bool darkMode: dock ? dock.darkMode : true
     readonly property string fam: dock ? dock.fontFamily : "Open Runde"
     readonly property color accent: dock ? dock.accent : "#0A84FF"
+    readonly property color onAccent: ColorUtil.ink(accent)
     readonly property bool use24h: bar ? bar.use24h : true
     readonly property string home: Quickshell.env("HOME")
     readonly property string soundDir: home + "/.local/share/sounds/yukishell"
@@ -587,7 +589,7 @@ Scope {
                                 opacity: cma.containsMouse ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: 160 } }
                                 Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "−"; color: "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 16; font.bold: true }
-                                MouseArea { anchors.fill: parent; enabled: parent.opacity > 0.5; onClicked: root.removeCity(cc.index) }
+                                MouseArea { anchors.fill: parent; anchors.margins: -5; enabled: parent.opacity > 0.5; onClicked: root.removeCity(cc.index) }
                             }
                             MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
                         }
@@ -941,7 +943,7 @@ Scope {
                             required property string modelData
                             width: 84; height: 28; radius: 7
                             color: modelData === "Save" ? root.accent : pal.ctrl
-                            Text { anchors.centerIn: parent; text: I18n.tr(parent.modelData); color: parent.modelData === "Save" ? "white" : pal.text; font.family: root.fam; font.pixelSize: 13 }
+                            Text { anchors.centerIn: parent; text: I18n.tr(parent.modelData); color: parent.modelData === "Save" ? root.onAccent : pal.text; font.family: root.fam; font.pixelSize: 13 }
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
@@ -987,7 +989,7 @@ Scope {
                         required property var modelData
                         width: ListView.view.width; height: 32; radius: 6
                         color: cma2.containsMouse ? root.accent : "transparent"
-                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr(parent.modelData[0]); color: cma2.containsMouse ? "white" : pal.text; font.family: root.fam; font.pixelSize: 13 }
+                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr(parent.modelData[0]); color: cma2.containsMouse ? root.onAccent : pal.text; font.family: root.fam; font.pixelSize: 13 }
                         MouseArea { id: cma2; anchors.fill: parent; hoverEnabled: true; onClicked: { root.addCity(parent.modelData[0], parent.modelData[1]); win.sheet = ""; } }
                     }
                 }

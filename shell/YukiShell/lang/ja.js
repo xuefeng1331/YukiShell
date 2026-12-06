@@ -509,6 +509,7 @@ var strings = {
     "No Notifications": "通知なし",
     "No output devices": "出力デバイスがありません",
     "No recently used emoji": "最近使った絵文字はありません",
+    "Filter": "絞り込み",
     "No Results": "結果なし",
     "No wallpaper": "壁紙なし",
     "No wallpapers match “": "一致する壁紙がありません：“",

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
+import "ColorUtil.js" as ColorUtil
 
 Window {
     id: win
@@ -363,7 +364,7 @@ Window {
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true; selectByMouse: true
                     color: win.cText
-                    selectionColor: win.accent
+                    selectionColor: win.accent; selectedTextColor: ColorUtil.ink(win.accent)
                     font.family: win.ff(Font.Normal); font.pixelSize: 13
                     onActiveFocusChanged: if (!activeFocus) pathEdit.editing = false
                     onAccepted: { dirCheck.want = text.trim().replace(/^~(?=\/|$)/, win.home); dirCheck.running = true; }
@@ -393,7 +394,7 @@ Window {
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true; selectByMouse: true
                     color: win.cText
-                    selectionColor: win.accent
+                    selectionColor: win.accent; selectedTextColor: ColorUtil.ink(win.accent)
                     font.family: win.ff(Font.Normal); font.pixelSize: 13
                     onTextChanged: { win.query = text; grid.currentIndex = -1; }
                     Keys.onDownPressed: { grid.forceActiveFocus(); if (fm.count > 0) grid.currentIndex = 0; }

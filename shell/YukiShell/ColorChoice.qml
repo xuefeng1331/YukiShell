@@ -155,7 +155,7 @@ Item {
                         selectByMouse: true
                         maximumLength: 40
                         color: cc.t.text
-                        selectionColor: cc.t.accent
+                        selectionColor: cc.t.accent; selectedTextColor: ColorUtil.ink(cc.t.accent)
                         font.family: cc.t.fam; font.pixelSize: 12
                         function commit() {
                             var h = ColorUtil.parse(text);

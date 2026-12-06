@@ -12,6 +12,7 @@ import "I18n.js" as I18n
 import "Version.js" as Version
 import "Launch.js" as Launch
 import "Fonts.js" as Fonts
+import "ColorUtil.js" as ColorUtil
 
 Scope {
     id: root
@@ -141,11 +142,12 @@ Scope {
         { name: "Green",    c: "#30d158" }, { name: "Graphite", c: "#8e8e93" }
     ]
     property color accent: "#eeacbe"
+    readonly property color onAccent: ColorUtil.ink(accent)          // text on an accent fill: dark on light accents, white on dark ones
     readonly property bool prefsOpen: prefsWindow.visible
     property bool accentUi: false
     readonly property vector4d accentTintVec: Qt.vector4d(accent.r, accent.g, accent.b, accentUi ? 1 : 0)
     function accentWash(c, k, dark) {
-        if (!accentUi) return c;
+        if (!accentUi) k *= 0.2;   // the full wash is a choice; a faint hint stays so the greys look chosen, not default
         var a = accent, t = dark ? Qt.rgba(a.r * 0.40, a.g * 0.40, a.b * 0.40, 1) : Qt.rgba(a.r + (1 - a.r) * 0.70, a.g + (1 - a.g) * 0.70, a.b + (1 - a.b) * 0.70, 1);
         return Qt.rgba(c.r + (t.r - c.r) * k, c.g + (t.g - c.g) * k, c.b + (t.b - c.b) * k, c.a);
     }
@@ -226,9 +228,10 @@ Scope {
             }
             Text {
                 visible: r.subtitle !== ""
-                width: parent.width
-                text: r.subtitle
+                width: Math.min(parent.width, r.t.fs.desc * 36)    // about 65 characters a line at most: longer lines are hard to follow
+                text: r.subtitle.replace(/ (\S+)$/, "\u00a0$1")      // the last two words stay together: no lone word on the last line
                 wrapMode: Text.WordWrap
+                lineHeight: 1.1
                 color: r.t.text2
                 font.family: root.fontForWeight(r.t.fw.desc, r.t.fam)
                 font.pixelSize: r.t.fs.desc
@@ -265,7 +268,8 @@ Scope {
     component SLabel: Text {
         required property var t
         property bool header: false
-        width: parent ? parent.width : 0
+        width: parent ? (header ? parent.width : Math.min(parent.width, t.fs.desc * 36 + 32)) : 0   // explanations: about 65 characters a line
+        lineHeight: header ? 1 : 1.1
         leftPadding: 16
         rightPadding: 16
         topPadding: header ? 12 : -4
@@ -384,7 +388,7 @@ Scope {
             visible: b.glyph === ""
             anchors.centerIn: parent
             text: b.text
-            color: b.prominent ? "white" : (b.destructive ? b.t.danger : b.t.text)
+            color: b.prominent ? b.t.onAccent : (b.destructive ? b.t.danger : b.t.text)
             font.family: root.fontForWeight(b.prominent ? Font.DemiBold : b.t.fw.control, b.t.fam)
             font.weight: b.prominent ? Font.DemiBold : b.t.fw.control
             font.pixelSize: b.t.fs.control
@@ -906,6 +910,7 @@ Scope {
             readonly property bool dark: root.darkMode
             readonly property string fam: root.fontFamily
             readonly property color accent: root.accent
+            readonly property color onAccent: root.onAccent
             readonly property bool glass: root.liquidActive
             readonly property bool glassReady: root.settingsGlass
             readonly property url shaderUrl: root.glassShaderUrl
@@ -1131,7 +1136,7 @@ Scope {
                         clip: true
                         selectByMouse: true
                         color: pal.text
-                        selectionColor: pal.accent
+                        selectionColor: pal.accent; selectedTextColor: pal.onAccent
                         font.family: root.fontForWeight(Font.Normal, pal.fam)
                         font.pixelSize: pal.fs.text
                         onTextChanged: prefsWindow.query = text
@@ -1157,7 +1162,7 @@ Scope {
                             font.family: Fonts.forWeight(Font.Bold, pal.fam); font.pixelSize: 12
                             font.bold: true
                         }
-                        MouseArea { anchors.fill: parent; onClicked: searchInput.text = "" }
+                        MouseArea { anchors.fill: parent; anchors.margins: -6; anchors.leftMargin: -2; onClicked: searchInput.text = "" }
                     }
                 }
 
@@ -1540,7 +1545,7 @@ Scope {
                                 anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                                 verticalAlignment: TextInput.AlignVCenter
                                 clip: true; selectByMouse: true
-                                color: pal.text; selectionColor: pal.accent
+                                color: pal.text; selectionColor: pal.accent; selectedTextColor: pal.onAccent
                                 font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text
                                 text: appSheet.query
                                 onTextChanged: appSheet.query = text
@@ -1617,7 +1622,7 @@ Scope {
                                     anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                                     verticalAlignment: TextInput.AlignVCenter
                                     clip: true; selectByMouse: true; maximumLength: 60
-                                    color: pal.text; selectionColor: pal.accent
+                                    color: pal.text; selectionColor: pal.accent; selectedTextColor: pal.onAccent
                                     font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text
                                     text: appSheet.cName
                                     onTextChanged: appSheet.cName = text
@@ -1637,7 +1642,7 @@ Scope {
                                     anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                                     verticalAlignment: TextInput.AlignVCenter
                                     clip: true; selectByMouse: true; maximumLength: 400
-                                    color: pal.text; selectionColor: pal.accent
+                                    color: pal.text; selectionColor: pal.accent; selectedTextColor: pal.onAccent
                                     font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text
                                     text: appSheet.cCmd
                                     onTextChanged: appSheet.cCmd = text
@@ -1672,7 +1677,7 @@ Scope {
                                         anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                                         verticalAlignment: TextInput.AlignVCenter
                                         clip: true; selectByMouse: true; maximumLength: 400
-                                        color: pal.text; selectionColor: pal.accent
+                                        color: pal.text; selectionColor: pal.accent; selectedTextColor: pal.onAccent
                                         font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text
                                         text: appSheet.cIcon
                                         onTextChanged: appSheet.cIcon = text
@@ -2026,7 +2031,7 @@ Scope {
                                     clip: true
                                     selectByMouse: true
                                     color: pal.text
-                                    selectionColor: pal.accent
+                                    selectionColor: pal.accent; selectedTextColor: pal.onAccent
                                     font.family: root.fontForWeight(Font.Normal, pal.fam)
                                     font.pixelSize: pal.fs.text
                                     text: root.bar ? root.bar.barCustomLogoPath : ""
@@ -2287,7 +2292,7 @@ Scope {
                                     clip: true
                                     selectByMouse: true
                                     color: pal.text
-                                    selectionColor: pal.accent
+                                    selectionColor: pal.accent; selectedTextColor: pal.onAccent
                                     font.family: root.fontForWeight(Font.Normal, pal.fam)
                                     font.pixelSize: pal.fs.text
                                     text: root.bar ? root.bar.screenshotDir : ""
@@ -3864,7 +3869,7 @@ Scope {
                                 clip: true
                                 selectByMouse: true
                                 color: pal.text
-                                selectionColor: pal.accent
+                                selectionColor: pal.accent; selectedTextColor: pal.onAccent
                                 font.family: root.fontForWeight(Font.Normal, pal.fam)
                                 font.pixelSize: pal.fs.text
                                 text: wgPane.wdg ? wgPane.wdg.cityName : ""
@@ -5153,7 +5158,7 @@ Scope {
                                 anchors.fill: parent
                                 verticalAlignment: TextInput.AlignVCenter
                                 color: pal.text
-                                selectionColor: pal.accent
+                                selectionColor: pal.accent; selectedTextColor: pal.onAccent
                                 font.family: root.fontForWeight(Font.Normal, pal.fam)
                                 font.pixelSize: pal.fs.text
                                 clip: true
@@ -7599,7 +7604,7 @@ Scope {
                                     width: parent.width - x - 12
                                     elide: Text.ElideMiddle
                                     text: mi.isSep ? "" : (mi.armedNow ? I18n.tr("Click again to confirm") : (mi.modelData.raw ? mi.modelData.label : I18n.tr(mi.modelData.label)))
-                                    color: mi.hot ? "white" : menu.ink
+                                    color: mi.hot ? (mi.armedNow ? "white" : root.onAccent) : menu.ink
                                     opacity: mi.off ? 0.4 : 1
                                     font.pixelSize: 14
                                     font.family: root.fontForWeight(Font.Normal, root.fontFamily)

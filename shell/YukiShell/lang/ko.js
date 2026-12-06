@@ -509,6 +509,7 @@ var strings = {
     "No Notifications": "알림 없음",
     "No output devices": "출력 기기 없음",
     "No recently used emoji": "최근에 사용한 이모지 없음",
+    "Filter": "필터",
     "No Results": "결과 없음",
     "No wallpaper": "배경화면 없음",
     "No wallpapers match “": "일치하는 배경화면 없음: “",
