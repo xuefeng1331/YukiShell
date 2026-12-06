@@ -47,9 +47,9 @@ What you get:
 
 Mauve and pink accents, a lot of glass, and an animated wallpaper if you want one.
 
-The current version is **v2.2**: a Trash in the Dock, a login screen where you pick the account and session, a Liquid Glass lock
-screen, desktop icons and widgets on one grid, minimised windows that come back the Mac way, and *Fill Code* for one-time codes in
-notifications. See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.2).
+The current version is **v2.3**: Liquid Glass that does less work, every setting in one folder,
+colours picked by how light they look (OKLCH), buttons you can spam, numbers that hold still, and pictures in Dolphin's order.
+See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.3).
 
 ## Contents
 
