@@ -84,7 +84,7 @@ hl.layer_rule({ name = "yukibarbg", match = { namespace = "^yukibarbg$" }, blur 
 hl.layer_rule({ name = "yukicursor", match = { namespace = "^yukicursor$" }, no_anim = true })   -- shake to find: the big cursor
 hl.layer_rule({ name = "yukishell-clock-alert", match = { namespace = "^yukishell-clock-alert$" }, blur = true, ignore_alpha = 0.45 })
 
--- Steam games keep out of the 900x560 floating size (a game can set itself up at the size it first gets and break): they open as
+-- Games keep out of the 900x560 floating size (a game can set itself up at the size it first gets and break): they open as
 -- Hyprland would open them. Steam starts every game, native or Proton, with SteamAppId / SteamGameId in its environment; Proton
 -- windows are also steam_app_<id>. A rule can't see that, and a tag dispatched now lands after the rules ran, so the float rule is
 -- switched off from the moment the game's window gets its class until the rules have run for it.
@@ -97,6 +97,13 @@ local function isSteamGame(w)
     f:close()
     return env:find("\0SteamAppId=", 1, true) ~= nil or env:find("\0SteamGameId=", 1, true) ~= nil
 end
+-- games outside Steam with their own window class: Roblox through Sober, Minecraft, osu!, Wine games
+local gameClasses = { "^org%.vinegarhq%.sober$", "^sober$", "^robloxplayer", "^minecraft", "^com%.mojang", "^osu!?$", "%.exe$" }
+local function isGame(w)
+    local cls = (w.class or ""):lower()
+    for _, p in ipairs(gameClasses) do if cls:match(p) then return true end end
+    return isSteamGame(w)
+end
 local function releaseGame(addr)
     if not gameHeld[addr] then return end
     gameHeld[addr] = nil
@@ -105,7 +112,7 @@ end
 hl.on("window.class", function(w)
     if w.mapped or gameHeld[w.address] then return end
     if next(gameHeld) == nil and not FLOAT_NEW_RULE:is_enabled() then return end   -- "Open windows floating" is off
-    if not isSteamGame(w) then return end
+    if not isGame(w) then return end
     gameHeld[w.address] = true
     FLOAT_NEW_RULE:set_enabled(false)
     hl.timer(function() releaseGame(w.address) end, { timeout = 1000, type = "oneshot" })   -- a window that never shows (Wine makes hidden ones)
