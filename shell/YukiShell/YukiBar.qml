@@ -4175,15 +4175,19 @@ Scope {
 
     readonly property string gamingScript: Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-gaming.sh"
     property bool gamingApplied: false
+    property bool gamingClick: false   // only a switch you made clicks: a game going fullscreen and back stays quiet
     onGamingChanged: gamingApply.restart()
+    onGamingModeChanged: { gamingClick = true; gamingApply.restart(); }
     Timer {
         id: gamingApply
         interval: 150
         onTriggered: {
+            var click = root.gamingClick;
+            root.gamingClick = false;
             if (!root.settingsReady || root.gaming === root.gamingApplied) return;
             root.gamingApplied = root.gaming;
             Quickshell.execDetached([root.gamingScript, root.gaming ? "on" : "off"]);
-            if (root.uiSounds) Quickshell.execDetached(["pw-play", "--volume=0.6", root.soundDir + "/tink.wav"]);
+            if (root.uiSounds && click) Quickshell.execDetached(["pw-play", "--volume=0.6", root.soundDir + "/tink.wav"]);
         }
     }
     Timer { interval: 1500; running: true; onTriggered: { if (!root.gaming) Quickshell.execDetached([root.gamingScript, "off"]); else gamingApply.restart(); } }
