@@ -10164,7 +10164,9 @@ Scope {
                     active: root.liquidBase
                     sourceComponent: backdropComp
                     onLoaded: { item.onDemand = true; item.hostShown = Qt.binding(function () { return !root.gaming && spotWin.openish; });
-                                item.region = Qt.binding(function () { return Qt.rect(spot.x - 128, spot.y - 128, spot.width + 256, spot.height + 256); }); }
+                                // its whole column, whichever section is open: following its size, a section change brought new windows
+                                // into the copy only then, and the glass showed bare wallpaper behind them (light, then dark) for a moment
+                                item.region = Qt.binding(function () { return Qt.rect(spot.x - 128, 0, spot.width + 256, spotRoot.height); }); }
                 }
 
                 Item {
@@ -10238,10 +10240,10 @@ Scope {
                     onPressed: ui.pop = ""
                 }
 
-                readonly property rect spCapLocal: Qt.rect(spot.x - 128, spot.y - 128, spot.width + 256, 684)
+                readonly property rect spCapLocal: Qt.rect(spot.x - 128, spot.y - 128, spot.width + 256, spot.spotMaxH + 256)
                 readonly property real spCapS: root.barPopupScale
                 readonly property rect spCapScreen: {
-                    var cx = spot.x + spot.width / 2, cy = spot.y + spot.height / 2, k = spCapS, l = spCapLocal;
+                    var cx = spot.x + spot.width / 2, cy = spot.y, k = spCapS, l = spCapLocal;   // spot scales from its top centre
                     return Qt.rect(cx + (l.x - cx) * k, cy + (l.y - cy) * k, l.width * k, l.height * k);
                 }
                 ShaderEffectSource {
@@ -10295,16 +10297,19 @@ Scope {
                     z: 10
                     width: 640
                     readonly property var curPanel: ui.spMode === "apps" ? appsPanel : (ui.spMode === "clip" ? clipPanel : emojiPanel)
-                    height: ui.spFull ? curPanel.height : (resPanel.visible ? resPanel.y + resPanel.height : spRow.height)
+                    // the search row stays put and the open section hangs below it in one glass box (secBox): the row used to jump to
+                    // re-centre each section, and two section panels cross-fading showed two glass panes over each other
+                    height: secBox.visible ? secBox.y + secBox.height : spRow.height
                     x: Math.round((spotRoot.width - width) / 2)
-                    y: Math.round(spotRoot.height * 0.4 - (ui.spFull ? curPanel.height / 2 : 24))
-                    Behavior on y { enabled: spot.vis > 0.99; NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
+                    y: Math.round(Math.max(24, Math.min(spotRoot.height * 0.4 - 24, spotRoot.height - spotMaxH - 40)))
+                    readonly property int secMaxH: 520
+                    readonly property int spotMaxH: 48 + 10 + secMaxH
                     property real vis: 0
                     opacity: vis
                     visible: vis > 0.001
                     readonly property real uiS: root.barPopupScale
                     scale: uiS * (ui.spCalm ? 0.98 : 0.93)
-                    transformOrigin: Item.Center
+                    transformOrigin: Item.Top
                     states: State {
                         name: "open"
                         when: ui.pop === "spot"
@@ -10315,7 +10320,7 @@ Scope {
                             from: ""; to: "open"
                             ParallelAnimation {
                                 NumberAnimation { property: "vis"; duration: root.reduceMotion ? 0 : 260; easing.type: Easing.OutQuint }
-                                NumberAnimation { property: "scale"; duration: root.reduceMotion ? 0 : 420; easing.type: Easing.OutBack; easing.overshoot: 1.05 }
+                                NumberAnimation { property: "scale"; duration: root.reduceMotion ? 0 : 320; easing.type: Easing.OutQuint }
                             }
                         },
                         Transition {
@@ -10331,15 +10336,12 @@ Scope {
                     Timer {
                         id: spFocusTimer
                         interval: 60
-                        onTriggered: (ui.spMode === "apps" ? appsInput : (ui.spMode === "clip" ? clipInput : (ui.spMode === "emoji" ? emojiInput : spInput))).forceActiveFocus()
+                        onTriggered: spInput.forceActiveFocus()
                     }
 
                     Row {
                         id: spRow
                         spacing: 12
-                        opacity: !ui.spFull ? 1 : 0
-                        visible: opacity > 0
-                        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
                         Item {
                             id: spPill
@@ -10362,7 +10364,7 @@ Scope {
                                 animateWidth: false
                                 duration: 460
                                 blurMax: 48
-                                text: ui.spHoverLabel !== "" ? ui.spHoverLabel : I18n.tr("Search")
+                                text: ui.spHoverLabel !== "" ? ui.spHoverLabel : (ui.spModeLabel !== "" ? ui.spModeLabel : I18n.tr("Search"))
                                 color: spotPal.fg2
                                 font.family: root.fontForWeight(Font.Normal, spotPal.fam); font.pixelSize: 17
                                 elide: Text.ElideRight
@@ -10378,7 +10380,11 @@ Scope {
                                 selectedTextColor: "white"
                                 font.family: root.fontForWeight(Font.Normal, spotPal.fam); font.pixelSize: 17
                                 horizontalAlignment: /[\u0590-\u08ff]/.test(text) ? Text.AlignRight : Text.AlignLeft
-                                onTextChanged: { if (!ui.spFull) { ui.spQuery = text; ui.spSel = 0; ui.armed = ""; var fq = root.fileQueryFor(text); if (fq !== "" && fq !== root.fileQuery) root.updateFileSearch(fq); } }
+                                onTextChanged: {   // the one search field, for every section
+                                    ui.spQuery = text; ui.spSel = 0; ui.armed = "";
+                                    var fq = ui.spMode === "files" ? text.trim().toLowerCase() : (ui.spMode === "home" ? root.fileQueryFor(text) : "");
+                                    if (fq !== "" && fq !== root.fileQuery) root.updateFileSearch(fq);
+                                }
                                 Keys.onPressed: event => ui.spKey(event)
                             }
                             Item {
@@ -10386,7 +10392,7 @@ Scope {
                                 anchors.right: parent.right; anchors.rightMargin: 14
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 22; height: 22
-                                opacity: spInput.text !== "" && !ui.spFull ? 1 : 0
+                                opacity: spInput.text !== "" ? 1 : 0
                                 visible: opacity > 0
                                 scale: 0.8 + 0.2 * opacity
                                 Behavior on opacity { NumberAnimation { duration: root.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
@@ -10433,6 +10439,7 @@ Scope {
                                     function onPopChanged() { if (ui.pop === "spot" && !root.reduceMotion && !ui.spCalm) navEnter.restart(); }
                                 }
                                 bounce: true
+                                bounceOvershoot: 0
                                 shadow: 0.18
                                 kind: modelData.k
                                 on: ui.spMode === modelData.id
@@ -10444,27 +10451,33 @@ Scope {
                                     }
                                 }
                                 ContourGlow { cornerR: 24; hovered: btnHover.hovered; at: btnHover.point.position; glowColor: spotPal.dark ? "white" : root.accent }
-                                onClicked: {
-                                    if (modelData.id === "apps") ui.spSetMode(ui.spMode === "apps" ? "home" : "apps");
-                                    else if (modelData.id === "actions") ui.spSetMode(ui.spMode === "actions" ? "home" : "actions");
-                                    else if (modelData.id === "files") {
-                                        if (ui.spMode !== "home") ui.spSetMode("home");
-                                        if (/^(file|find)\s/i.test(spInput.text)) { spInput.text = ""; }
-                                        else { spInput.text = "file "; spInput.cursorPosition = spInput.text.length; }
-                                        spInput.forceActiveFocus();
-                                    }
-                                    else if (modelData.id === "clip") ui.spSetMode(ui.spMode === "clip" ? "home" : "clip");
-                                    else ui.spSetMode(ui.spMode === "emoji" ? "home" : "emoji");
-                                }
+                                onClicked: ui.spSetMode(ui.spMode === modelData.id ? "home" : modelData.id)
                             }
                         }
                     }
 
                     Item {
+                        id: secBox
+                        y: spRow.height + 10
+                        width: spot.width
+                        readonly property bool shown: ui.spFull || resPanel.live
+                        height: Math.min(ui.spFull ? spot.curPanel.natH : resPanel.natH, spot.secMaxH)
+                        Behavior on height { enabled: !ui.spSnap; NumberAnimation { duration: root.reduceMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+                        opacity: shown ? 1 : 0
+                        visible: opacity > 0
+                        Behavior on opacity { enabled: !ui.spSnap; NumberAnimation { duration: root.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
+                        GGlass { anchors.fill: parent; gx: spg; cornerR: 26; thickness: 26; strengthMul: 1.0; shadowAmt: 0.12 }
+                        MenuBorder { amount: 0.5; anchors.fill: parent; cornerR: 26; dark: spotPal.dark; tint: root.menuBorderColor }
+                        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }   // a click on bare glass would reach the backdrop and close Spotlight
+                    }
+                    Item {
                         id: resPanel
                         y: spRow.height + 10
                         width: spot.width
-                        readonly property var items: ui.spFull ? [] : ui.spResults
+                        readonly property bool live: !ui.spFull && ui.spResults.length > 0
+                        property var items: []
+                        Binding on items { when: resPanel.live && !ui.spSwitching; value: ui.spResults; restoreMode: Binding.RestoreNone }
+                        enabled: live
                         property int keep: 1
                         onItemsChanged: if (items.length > 0) keep = items.length
                         readonly property color selInk: ColorUtil.ink(resSelFill.color)   // red while a confirm waits, else the accent
@@ -10475,14 +10488,22 @@ Scope {
                             else if (top + 46 > resFlick.contentY + vh) resFlick.contentY = top + 46 - vh;
                         }
                         readonly property int selIdx: Math.max(0, Math.min(ui.spSel, items.length - 1))
-                        opacity: (!ui.spFull && items.length > 0) ? 1 : 0
+                        property real swapT: 1
+                        NumberAnimation { id: resSwapA; target: resPanel; property: "swapT"; from: 0; to: 1; duration: root.reduceMotion ? 0 : 220; easing.type: Easing.OutCubic }
+                        Connections {
+                            target: ui
+                            function onSpModeChanged() { if (!ui.spFull && !ui.spSnap && resPanel.opacity > 0.5) resSwapA.restart(); }
+                        }
+                        opacity: live ? 1 : 0
                         visible: opacity > 0
-                        Behavior on opacity { NumberAnimation { duration: root.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
-                        readonly property int maxRows: /^(file|find)\s+/i.test(ui.spQuery) ? 7 : 99
+                        Behavior on opacity { enabled: !ui.spSnap; NumberAnimation { duration: root.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
+                        readonly property int maxRows: (ui.spMode === "files" || /^(file|find)\s+/i.test(ui.spQuery)) ? 7 : 99
                         readonly property var selItem: items[selIdx] || null
                         readonly property bool hasFiles: items.some(function (it) { return it && it.file; })
                         readonly property int qlW: 250
-                        height: Math.max(Math.min(items.length > 0 ? items.length : keep, maxRows) * 46 + 16, hasFiles ? 340 : 0)
+                        readonly property real natH: Math.max(Math.min(items.length > 0 ? items.length : keep, maxRows) * 46 + 16, hasFiles ? 340 : 0)
+                        height: secBox.height
+                        clip: true
                         // Quick Look: facts and a picture of the selected file, from yukishell-quicklook.sh
                         readonly property string qlPath: hasFiles && selItem && selItem.file ? selItem.file : ""
                         property var ql: null
@@ -10500,11 +10521,9 @@ Scope {
                             } }
                             onExited: if (qlProc.target !== resPanel.qlPath) qlTimer.restart()
                         }
-                        Behavior on height { NumberAnimation { duration: root.reduceMotion ? 0 : 220; easing.type: Easing.OutCubic } }
-                        GGlass { anchors.fill: parent; gx: spg; cornerR: 26; thickness: 26; strengthMul: 1.0; shadowAmt: 0.10 }
-                        MenuBorder { amount: 0.5; anchors.fill: parent; cornerR: 26; dark: spotPal.dark; tint: root.menuBorderColor }
                         Item {
-                            x: 8; y: 8
+                            x: 8; y: 8 + 6 * (1 - resPanel.swapT)
+                            opacity: resPanel.swapT
                             width: parent.width - 16 - (resPanel.hasFiles ? resPanel.qlW + 8 : 0)
                             height: parent.height - 16
                             clip: true
@@ -10612,6 +10631,7 @@ Scope {
                         Item {
                             id: qlPane
                             visible: resPanel.hasFiles
+                            opacity: resPanel.swapT
                             x: parent.width - resPanel.qlW - 8; y: 8
                             width: resPanel.qlW; height: parent.height - 16
                             readonly property var it: resPanel.selItem   // an app or window: just its icon and name
@@ -10626,7 +10646,9 @@ Scope {
                                 Image {
                                     id: qlImg
                                     anchors.fill: parent
-                                    visible: status === Image.Ready
+                                    opacity: status === Image.Ready ? 1 : 0
+                                    visible: opacity > 0
+                                    Behavior on opacity { NumberAnimation { duration: root.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
                                     source: qlPane.q && qlPane.q.thumb ? root.fileUrl(qlPane.q.thumb) : ""
                                     sourceSize: Qt.size(480, 340)
                                     fillMode: Image.PreserveAspectFit
@@ -10651,7 +10673,8 @@ Scope {
                                 Image {
                                     anchors.centerIn: parent
                                     width: 96; height: 96
-                                    visible: !qlImg.visible && !(qlPane.q && qlPane.q.kind === "text") && source != ""
+                                    visible: !(qlPane.q && qlPane.q.kind === "text") && source != ""
+                                    opacity: 1 - qlImg.opacity
                                     source: qlPane.it && qlPane.it.icon ? qlPane.it.icon : ""
                                     sourceSize: Qt.size(192, 192)
                                     asynchronous: true
@@ -10659,7 +10682,8 @@ Scope {
                                 Glyph {
                                     anchors.centerIn: parent
                                     width: 56; height: 56
-                                    visible: !!(qlPane.it && !qlPane.it.icon && qlPane.it.glyph)
+                                    visible: !!(qlPane.it && !qlPane.it.icon && qlPane.it.glyph) && !(qlPane.q && qlPane.q.kind === "text")
+                                    opacity: 1 - qlImg.opacity
                                     kind: qlPane.it && qlPane.it.glyph ? qlPane.it.glyph : ""
                                     color: spotPal.fg2
                                 }
@@ -10714,10 +10738,13 @@ Scope {
                         enabled: ui.spMode === "clip"
                         scale: ui.spMode === "clip" ? 1 : 0.96
                         transformOrigin: Item.Top
-                        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                        Behavior on opacity { enabled: !ui.spSnap; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                        Behavior on scale { enabled: !ui.spSnap; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                         width: spot.width
-                        readonly property var items: ui.spMode === "clip" ? ui.spResults : []
+                        y: spRow.height + 10
+                        clip: true
+                        property var items: []
+                        Binding on items { when: ui.spMode === "clip" && !ui.spSwitching; value: ui.spResults; restoreMode: Binding.RestoreNone }
                         readonly property int rowH: 56
                         readonly property int shown: Math.min(items.length, 7)
                         readonly property string emptyTitle: root.clipState === "missing" ? I18n.tr("Clipboard history isn't set up")
@@ -10727,47 +10754,24 @@ Scope {
                         readonly property string emptySub: root.clipState === "missing" ? I18n.tr("Install cliphist and wl-clipboard, then open this tab again")
                             : (!root.clipHistory ? I18n.tr("Turn it on in System Settings \u2192 Menu Bar")
                             : (ui.spQuery.trim() === "" && !root.clipLoading ? I18n.tr("Copy some text or an image and it will show up here") : ""))
-                        height: 64 + (items.length > 0 ? shown * rowH + 14 : 118)
-                        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                        GGlass { anchors.fill: parent; gx: spg; cornerR: 32; thickness: 34; strengthMul: 1.0; shadowAmt: 0.22 }
-                        MenuBorder { amount: 0.5; anchors.fill: parent; cornerR: 32; dark: spotPal.dark; tint: root.menuBorderColor }
+                        // tall enough for its "⋯" menu: the section is clipped to the glass box
+                        readonly property real natH: Math.max(44 + (items.length > 0 ? shown * rowH + 8 : 118), ui.clipMenu ? 40 + clipMenuPop.height + 12 : 0)
+                        height: secBox.height
 
                         Item {
                             id: clipHeader
                             x: 20
                             width: parent.width - 40
-                            height: 64
-                            Rectangle {
-                                id: clipChip
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 34; height: 34; radius: 10
-                                color: root.accent
-                                Glyph { anchors.centerIn: parent; width: 20; height: 20; kind: "clipboard"; color: "white" }
-                            }
+                            height: 44
                             Text {
-                                id: clipLabel
-                                x: 46
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: I18n.tr("Clipboard")
                                 color: spotPal.fg
-                                font.family: root.fontForWeight(Font.Medium, spotPal.fam); font.pixelSize: 24; font.weight: Font.Medium
-                            }
-                            TextInput {
-                                id: clipInput
-                                x: clipLabel.x + clipLabel.width + 14
-                                width: parent.width - x - 48
-                                anchors.verticalCenter: parent.verticalCenter
-                                clip: true
-                                color: spotPal.fg
-                                selectionColor: root.accent
-                                selectedTextColor: "white"
-                                font.family: root.fontForWeight(Font.Normal, spotPal.fam); font.pixelSize: 24
-                                onTextChanged: { if (ui.spMode === "clip") { ui.spQuery = text; ui.spSel = 0; } }
-                                Keys.onPressed: event => ui.spKey(event)
+                                font.family: root.fontForWeight(Font.Bold, spotPal.fam); font.pixelSize: 13; font.weight: Font.Bold
                             }
                             CCBtn {
                                 t: pal; gx: spg
-                                d: 34
+                                d: 30
                                 bounce: true
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
@@ -10780,7 +10784,7 @@ Scope {
                         ListView {
                             WheelScroll {}
                             id: clipListView
-                            x: 8; y: 64
+                            x: 8; y: 44
                             width: parent.width - 16
                             height: clipPanel.shown * clipPanel.rowH
                             visible: clipPanel.items.length > 0
@@ -10912,7 +10916,7 @@ Scope {
 
                         Column {
                             visible: clipPanel.items.length === 0
-                            x: 20; y: 64
+                            x: 20; y: 44
                             width: parent.width - 40
                             height: 118
                             spacing: 6
@@ -10940,7 +10944,7 @@ Scope {
                             z: 5
                             visible: ui.clipMenu
                             x: parent.width - width - 20
-                            y: 58
+                            y: 40
                             width: 250
                             height: 3 * 40 + 12
                             GGlass { anchors.fill: parent; gx: spg; cornerR: 20; thickness: 26; strengthMul: 1.0; shadowAmt: 0.26 }
@@ -11005,53 +11009,21 @@ Scope {
                         enabled: ui.spMode === "emoji"
                         scale: ui.spMode === "emoji" ? 1 : 0.96
                         transformOrigin: Item.Top
-                        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                        Behavior on opacity { enabled: !ui.spSnap; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                        Behavior on scale { enabled: !ui.spSnap; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                         width: spot.width
+                        y: spRow.height + 10
+                        clip: true
                         readonly property int cell: 50
                         readonly property int gridRows: 6
-                        readonly property var items: ui.spMode === "emoji" ? ui.spResults : []
+                        property var items: []
+                        Binding on items { when: ui.spMode === "emoji" && !ui.spSwitching; value: ui.spResults; restoreMode: Binding.RestoreNone }
                         readonly property var cur: items[Math.min(ui.spSel, items.length - 1)]
-                        height: 64 + 42 + gridRows * cell + 46
-                        GGlass { anchors.fill: parent; gx: spg; cornerR: 32; thickness: 34; strengthMul: 1.0; shadowAmt: 0.22 }
-                        MenuBorder { amount: 0.5; anchors.fill: parent; cornerR: 32; dark: spotPal.dark; tint: root.menuBorderColor }
-
-                        Item {
-                            x: 20
-                            width: parent.width - 40
-                            height: 64
-                            Rectangle {
-                                id: emojiChip
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 34; height: 34; radius: 10
-                                color: root.accent
-                                Glyph { anchors.centerIn: parent; width: 20; height: 20; kind: "smile"; color: "white" }
-                            }
-                            Text {
-                                id: emojiLabel
-                                x: 46
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: I18n.tr("Emoji")
-                                color: spotPal.fg
-                                font.family: root.fontForWeight(Font.Medium, spotPal.fam); font.pixelSize: 24; font.weight: Font.Medium
-                            }
-                            TextInput {
-                                id: emojiInput
-                                x: emojiLabel.x + emojiLabel.width + 14
-                                width: parent.width - x
-                                anchors.verticalCenter: parent.verticalCenter
-                                clip: true
-                                color: spotPal.fg
-                                selectionColor: root.accent
-                                selectedTextColor: "white"
-                                font.family: root.fontForWeight(Font.Normal, spotPal.fam); font.pixelSize: 24
-                                onTextChanged: { if (ui.spMode === "emoji") { ui.spQuery = text; ui.spSel = 0; } }
-                                Keys.onPressed: event => ui.spKey(event)
-                            }
-                        }
+                        readonly property real natH: 10 + 42 + gridRows * cell + 46
+                        height: secBox.height
 
                         Row {
-                            x: 20; y: 64
+                            x: 20; y: 10
                             opacity: ui.spQuery.trim() === "" ? 1 : 0.35
                             Repeater {
                                 model: ["\uD83D\uDD58", "\uD83D\uDE00", "\uD83E\uDDD1", "\uD83D\uDC3B", "\uD83C\uDF54", "\u2708\uFE0F", "\u26BD", "\uD83D\uDCA1", "\uD83D\uDD23", "\uD83C\uDFF3\uFE0F"]
@@ -11077,9 +11049,9 @@ Scope {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         onClicked: {
-                                            emojiInput.text = "";
+                                            spInput.text = "";
                                             ui.emCat = tab.index; ui.spSel = 0;
-                                            emojiInput.forceActiveFocus();
+                                            spInput.forceActiveFocus();
                                         }
                                     }
                                 }
@@ -11089,7 +11061,7 @@ Scope {
                         GridView {
                             WheelScroll {}
                             id: emojiGrid
-                            x: 20; y: 64 + 42
+                            x: 20; y: 10 + 42
                             width: ui.emCols * emojiPanel.cell
                             height: emojiPanel.gridRows * emojiPanel.cell
                             cellWidth: emojiPanel.cell
@@ -11133,7 +11105,7 @@ Scope {
                         }
                         Text {
                             visible: emojiPanel.items.length === 0
-                            x: 20; y: 64 + 42
+                            x: 20; y: 10 + 42
                             width: parent.width - 40
                             height: emojiPanel.gridRows * emojiPanel.cell
                             horizontalAlignment: Text.AlignHCenter
@@ -11174,61 +11146,21 @@ Scope {
                         enabled: ui.spMode === "apps"
                         scale: ui.spMode === "apps" ? 1 : 0.96
                         transformOrigin: Item.Top
-                        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                        Behavior on opacity { enabled: !ui.spSnap; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                        Behavior on scale { enabled: !ui.spSnap; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                         width: spot.width
-                        height: Math.min(64 + appsCol.height + 14, 520)
-                        GGlass { anchors.fill: parent; gx: spg; cornerR: 32; thickness: 34; strengthMul: 1.0; shadowAmt: 0.22 }
-                        MenuBorder { amount: 0.5; anchors.fill: parent; cornerR: 32; dark: spotPal.dark; tint: root.menuBorderColor }
+                        y: spRow.height + 10
+                        clip: true
+                        readonly property real natH: appsCol.height + 20
+                        height: secBox.height
 
-                        Item {
-                            id: appsHeader
-                            x: 24
-                            width: parent.width - 48
-                            height: 64
-                            Glyph {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 24; height: 24
-                                kind: "appstore"; color: spotPal.fg2
-                            }
-                            Text {
-                                x: 40 + 3
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: appsInput.text === ""
-                                text: I18n.tr("Applications")
-                                color: spotPal.fg3
-                                font.family: root.fontForWeight(Font.Normal, spotPal.fam); font.pixelSize: 24
-                            }
-                            TextInput {
-                                id: appsInput
-                                x: 40
-                                width: parent.width - 40 - 48
-                                anchors.verticalCenter: parent.verticalCenter
-                                clip: true
-                                color: spotPal.fg
-                                selectionColor: root.accent
-                                selectedTextColor: "white"
-                                font.family: root.fontForWeight(Font.Normal, spotPal.fam); font.pixelSize: 24
-                                onTextChanged: { if (ui.spMode === "apps") { ui.spQuery = text; ui.spSel = 0; } }
-                                Keys.onPressed: event => ui.spKey(event)
-                            }
-                            CCBtn {
-                                t: pal; gx: spg
-                                d: 34
-                                bounce: true
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                kind: "dots"
-                                onClicked: ui.spSetMode("home")
-                            }
-                        }
 
                         Flickable {
                             WheelScroll {}
                             id: appsFlick
-                            y: 64
+                            y: 6
                             width: parent.width
-                            height: parent.height - 64 - 6
+                            height: parent.height - 12
                             contentWidth: width
                             contentHeight: appsCol.height + 8
                             clip: true
@@ -11245,12 +11177,13 @@ Scope {
                                     delegate: Column {
                                         id: sec
                                         required property var modelData
+                                        required property int index
                                         readonly property bool searching: ui.spQuery.trim() !== ""
                                         readonly property bool expanded: searching || ui.spExpanded[modelData.name] === true
                                         readonly property int shown: expanded ? modelData.apps.length : Math.min(5, modelData.apps.length)
                                         width: appsCol.width
 
-                                        Rectangle { width: parent.width; height: 1; color: spotPal.sep }
+                                        Rectangle { visible: sec.index > 0; width: parent.width; height: 1; color: spotPal.sep }
                                         Item {
                                             width: parent.width
                                             height: 38
