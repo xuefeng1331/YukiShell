@@ -307,7 +307,7 @@ Scope {
         offColor: t.switchOff
         knobColor: t.dark ? "#DCDDDA" : "white"
         dark: t.dark
-        baseColor: t.dark ? "#2B2B2D" : "#FFFFFF"
+        baseColor: t.card   // the card they sit on, so the glass doesn't show a darker patch
         glass: root.settingsGlass
         shaderUrl: root.glassShaderUrl
         glassLiquid: root.glassLiquid
@@ -330,7 +330,7 @@ Scope {
         fontFamily: t.fam
         labelSize: t.fs.caption
         dark: t.dark
-        baseColor: t.dark ? "#2B2B2D" : "#FFFFFF"
+        baseColor: t.card   // the card they sit on, so the glass doesn't show a darker patch
         glass: root.settingsGlass
         shaderUrl: root.glassShaderUrl
         glassLiquid: root.glassLiquid
@@ -375,7 +375,7 @@ Scope {
         fontSize: t.fs.control
         trackColor: t.ctrl
         pillColor: t.ctrlSel
-        baseColor: t.dark ? "#2B2B2D" : "#FFFFFF"
+        baseColor: t.card   // the card they sit on, so the glass doesn't show a darker patch
         glass: root.settingsGlass
         shaderUrl: root.glassShaderUrl
         glassLiquid: root.glassLiquid

@@ -179,18 +179,18 @@ Item {
                     rim: s.glassRim
                     grain: s.glassGrain
                     tint: s.glassTint
-                    shadowAmt: 0.5
+                    tintMul: 0
+                    shadowAmt: 0
                     flatInner: 1
                     onFailed: s.glassFailed()
                 }
-                CornerBorder { z: 2; anchors.fill: parent; cornerR: knob.rad; dark: s.dark; tint: s.borderTint; amount: 1; lineW: 0.8 }
+                // the lens keeps the knob's own light (half-clear) so it never turns into a dark hole while it moves
                 Rectangle {
                     anchors.fill: parent
                     radius: knob.rad
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, s.dark ? 0.12 : 0.2) }
-                        GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.02) }
-                        GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, s.dark ? 0.04 : 0.08) }
+                        GradientStop { position: 0.0; color: Qt.rgba(s.knobColor.r, s.knobColor.g, s.knobColor.b, 0.62) }
+                        GradientStop { position: 1.0; color: Qt.rgba(s.knobColor.r, s.knobColor.g, s.knobColor.b, 0.42) }
                     }
                 }
             }

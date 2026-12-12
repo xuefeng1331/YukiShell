@@ -29,6 +29,30 @@ Item {
     property real glassTint: 0.42
     property color borderTint: "#8A9AB5"
     property real lensStrength: 0.2
+    component PillFace: Item {
+        id: pf
+        readonly property real rad: height / 2
+        property real fill: 1
+        Rectangle {
+            anchors.fill: parent
+            radius: pf.rad
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: g.dark ? Qt.rgba(1, 1, 1, 0.30 * pf.fill) : Qt.rgba(1, 1, 1, 0.98 * pf.fill) }
+                GradientStop { position: 1.0; color: g.dark ? Qt.rgba(1, 1, 1, 0.12 * pf.fill) : Qt.rgba(1, 1, 1, 0.74 * pf.fill) }
+            }
+            border.width: 1; border.color: g.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.10)
+        }
+        Rectangle {
+            x: 1; y: 1
+            width: parent.width - 2; height: parent.height * 0.5
+            radius: Math.max(0, pf.rad - 1)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, g.dark ? 0.26 : 0.6) }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
+            }
+        }
+        CornerBorder { anchors.fill: parent; cornerR: pf.rad; dark: g.dark; tint: g.borderTint; amount: 1; lineW: 0.9 }
+    }
 
     height: 28
     width: segRow.width + 2 * inset
@@ -138,29 +162,10 @@ Item {
             color: g.pillColor
             border.width: 1; border.color: g.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.10)
         }
-        Item {
+        PillFace {
             anchors.fill: parent
             visible: g.glass
             opacity: pill.plainOp
-            Rectangle {
-                anchors.fill: parent
-                radius: pill.rad
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: g.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.98) }
-                    GradientStop { position: 1.0; color: g.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.74) }
-                }
-                border.width: 1; border.color: g.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.10)
-            }
-            Rectangle {
-                x: 1; y: 1
-                width: parent.width - 2; height: parent.height * 0.5
-                radius: Math.max(0, pill.rad - 1)
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, g.dark ? 0.26 : 0.6) }
-                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
-                }
-            }
-            CornerBorder { anchors.fill: parent; cornerR: pill.rad; dark: g.dark; tint: g.borderTint; amount: 1; lineW: 0.9 }
         }
     }
 
@@ -248,21 +253,13 @@ Item {
                     rim: g.glassRim
                     grain: g.glassGrain
                     tint: g.glassTint
-                    shadowAmt: 0.5
+                    tintMul: 0   // no dark tint or shadow ring: the lens is the same pill, made of glass
+                    shadowAmt: 0
                     flatInner: 1
                     blurPx: 0
                     onFailed: g.glassFailed()
                 }
-                CornerBorder { z: 2; anchors.fill: parent; cornerR: lens.height / 2; dark: g.dark; tint: g.borderTint; amount: 1; lineW: 0.9 }
-                Rectangle {
-                    anchors.fill: parent
-                    radius: lens.height / 2
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, g.dark ? 0.12 : 0.2) }
-                        GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.02) }
-                        GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, g.dark ? 0.04 : 0.08) }
-                    }
-                }
+                PillFace { z: 2; anchors.fill: parent; fill: g.dark ? 0.8 : 0.25 }   // light: keep the dark labels under it readable
             }
         }
     }
