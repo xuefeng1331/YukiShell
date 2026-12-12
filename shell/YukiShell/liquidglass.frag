@@ -141,6 +141,11 @@ void main()
     col = mix(col, accTint, accentTint.a * 0.08);
     float lt = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col *= mix(1.0, min(1.0, 0.42 / max(lt, 1e-3)), 0.85 * dark * accentTint.a);
+    // dark glass stays dark enough for white text over a bright wallpaper (the text is always white): light above a knee is
+    // eased toward a ceiling (~4.4:1 for white). Clear glass (tintMix 0: switch knobs, lenses) is left alone
+    float lb = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    float lc = lb <= 0.32 ? lb : 0.32 + 0.12 * (1.0 - exp(-(lb - 0.32) / 0.12));
+    col *= mix(1.0, lc / max(lb, 1e-3), dark * step(0.001, tintMix));
     col += mix(0.055, 0.020, dark);
 
     float ty = clamp((q.y + hs.y) / glassSize.y, 0.0, 1.0);
