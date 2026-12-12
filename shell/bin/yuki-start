@@ -35,6 +35,9 @@ login_shell=$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)
 [ -n "$login_shell" ] && [ -x "$login_shell" ] && export SHELL="$login_shell"
 export XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:-Hyprland}"
 export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
+# Without rtkit the realtime portal grants a zero budget: PipeWire then sets RLIMIT_RTTIME=0 in qs and every app started from the
+# shell inherits it (Sober quits before its window shows; MacShell #61). With no rtkit there is no realtime to lose, so don't ask.
+[ -e /usr/share/dbus-1/system-services/org.freedesktop.RealtimeKit1.service ] || export DISABLE_RTKIT=1
 export QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yukishell/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 if [ -f "$AUTO" ]; then set -a; . "$AUTO"; set +a; fi
 if [ -f "$CONF/hypr-yukishell/env" ]; then set -a; . "$CONF/hypr-yukishell/env"; set +a
