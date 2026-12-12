@@ -50,8 +50,24 @@ bind(mod .. " + SHIFT + Page_Down", hl.dsp.window.move({ workspace = "+1" }), "M
 bind(mod .. " + SHIFT + Page_Up",   hl.dsp.window.move({ workspace = "-1" }), "Move Window to Previous Workspace")
 bind(mod .. " + SHIFT + O",      hl.dsp.window.move({ monitor = "+1" }), "Move Window to Next Monitor")
 bind(mod .. " + Tab", toWorkspace("previous"), "Previous Workspace")
-bind(mod .. " + mouse_down", toWorkspace("e+1"), "Switch Workspace with the Scroll Wheel", { fixed = true })
-bind(mod .. " + mouse_up",   toWorkspace("e-1"), "Switch Workspace with the Scroll Wheel", { fixed = true })
+-- Hyprland passes every wheel event within binds:scroll_event_delay of a wheel bind on to the window under the pointer
+-- (the page scrolled while Super + wheel switched workspaces), so the bind takes them all and keeps that pace itself:
+-- one switch, then none until the wheel has rested 300 ms
+hl.config({ binds = { scroll_event_delay = 0 } })
+local wheelGen, wheelBusy = 0, false
+local function wheelWorkspace(ws)
+    local go = toWorkspace(ws)
+    return function()
+        wheelGen = wheelGen + 1
+        local g = wheelGen
+        hl.timer(function() if g == wheelGen then wheelBusy = false end end, { timeout = 300, type = "oneshot" })
+        if wheelBusy then return end
+        wheelBusy = true
+        go()
+    end
+end
+bind(mod .. " + mouse_down", wheelWorkspace("e+1"), "Switch Workspace with the Scroll Wheel", { fixed = true })
+bind(mod .. " + mouse_up",   wheelWorkspace("e-1"), "Switch Workspace with the Scroll Wheel", { fixed = true })
 
 section("Windows")
 -- minimised windows come back onto this workspace, as on a Mac (opening special:minimized would show them in an overlay)

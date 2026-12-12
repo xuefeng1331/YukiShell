@@ -1433,6 +1433,7 @@ Scope {
         property real shadow: 0
         signal clicked()
         property bool bounce: false
+        property real bounceOvershoot: 3.2
         property bool glass: true
         property bool matchMenuBorder: false
         property bool plain: false
@@ -1440,7 +1441,7 @@ Scope {
         readonly property bool circleBtn: plain && parent && parent.width <= 110
         width: circleBtn ? 21 : d; height: width
         scale: (bounce && bma.pressed) ? 0.88 : 1
-        Behavior on scale { NumberAnimation { duration: 230; easing.type: Easing.OutBack; easing.overshoot: 3.2 } }
+        Behavior on scale { NumberAnimation { duration: 230; easing.type: Easing.OutBack; easing.overshoot: b.bounceOvershoot } }
         GGlass { visible: !b.plain && b.glass; anchors.fill: parent; gx: b.gx; cornerR: b.d / 2; thickness: 14; strengthMul: 0.6; shadowAmt: 0; flatInner: 1 }
         CornerBorder { visible: !b.plain && b.glass && !b.matchMenuBorder; z: 2; anchors.fill: parent; cornerR: b.d / 2; dark: b.gx.dark; tint: b.gx.borderTint; amount: b.gx.borderAmount; lineW: 0.8 }
         MenuBorder { visible: !b.plain && b.glass && b.matchMenuBorder; z: 2; anchors.fill: parent; cornerR: b.d / 2; dark: root.panelDarkMode; tint: root.menuBorderColor; amount: 0.5 }
@@ -2987,6 +2988,24 @@ Scope {
         if (/^(file|find)\s+/.test(s)) return s.replace(/^(file|find)\s+/, "").trim();
         return s.length >= 2 && !/^[=\d\s.+\-*\/%()xX×÷^]+$/.test(s) ? s : "";
     }
+    // Spotlight's Files section: the files opened lately, or the names matching what is typed
+    function filesModeItems(q) {
+        var s = (q || "").trim().toLowerCase();
+        if (s === "") return fileItems("", 40, recentFiles);
+        var out = fileItems(s);
+        if (out.length === 0) out.push({ title: fileSearchPending ? I18n.tr("Searching files…") : I18n.tr("No matching files"), sub: I18n.tr("Files"), glyph: "folder", run: function () {} });
+        return out;
+    }
+    property var recentFiles: []
+    Process {
+        id: recentProc
+        command: ["sh", Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-recentfiles.sh"]
+        stdout: StdioCollector { onStreamFinished: {
+            var a = text.split("\n").filter(function (x) { return x !== ""; });
+            if (a.join("\n") !== root.recentFiles.join("\n")) root.recentFiles = a;   // the same list again would rebuild every row
+        } }
+    }
+    function recentRefresh() { if (!recentProc.running) recentProc.running = true; }
     function updateFileSearch(q) { fileQuery=q; fileSearchPending=true; fileDebounce.restart(); }   // old hits stay until new ones come: no blinking
     function revealFile(path) {   // the file manager, with the file selected
         var uri = "file://" + path.split("/").map(encodeURIComponent).join("/");
@@ -5414,12 +5433,21 @@ Scope {
                 property var spResults: spMode === "actions" ? root.actionItems(spQuery)
                                         : (spMode === "clip" ? root.clipFiltered(spQuery)
                                         : (spMode === "emoji" ? root.emojiItems(spQuery, emCat)
-                                        : (spQuery.trim() === "" ? [] : root.homeItems(spQuery))))
+                                        : (spMode === "files" ? root.filesModeItems(spQuery)
+                                        : (spQuery.trim() === "" ? [] : root.homeItems(spQuery)))))
+                readonly property string spModeLabel: spMode === "apps" ? I18n.tr("Apps") : (spMode === "files" ? I18n.tr("Files")
+                                        : (spMode === "actions" ? I18n.tr("Actions") : (spMode === "clip" ? I18n.tr("Clipboard")
+                                        : (spMode === "emoji" ? I18n.tr("Emoji") : ""))))
 
+                property bool spSwitching: false
+                property bool spSnap: false   // set while Spotlight resets to its main view on opening: the sections snap, no fades
                 function spSetMode(m) {
+                    spSwitching = true;
                     spMode = m; spQuery = ""; spHoverLabel = ""; spSel = 0; armed = ""; clipMenu = false;
-                    spInput.text = ""; appsInput.text = ""; clipInput.text = ""; emojiInput.text = "";
+                    spInput.text = "";
                     if (m === "clip") root.clipRefresh();
+                    if (m === "files") root.recentRefresh();
+                    spSwitching = false;
                     if (m === "emoji") emCat = root.emojiRecent.length > 0 ? 0 : 1;
                     spFocusTimer.restart();
                 }
