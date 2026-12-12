@@ -39,7 +39,7 @@ Scope {
     Process {
         id: monListProc
         command: ["hyprctl", "-j", "monitors"]
-        stdout: StdioCollector { onStreamFinished: { try { root.monList = JSON.parse(text); } catch (e) {} } }
+        stdout: StdioCollector { onStreamFinished: { try { root.monList = JSON.parse(text); } catch (e) {} root.saveKept(); } }
     }
     function applySavedPrimary() {
         if (displays.primary) root.monitorPrimary = displays.primary;
@@ -48,30 +48,50 @@ Scope {
     property string monitorPrimary: ""
     property var modePending: null
     property int modeLeft: 0
-    function evalMode(name, mode, pos, scale) {
-        Quickshell.execDetached(["hyprctl", "eval", 'hl.monitor({ output = "' + name + '", mode = "' + mode + '", position = "' + pos + '", scale = ' + scale + ' })']);
+    // a screen's mode, scale and rotation (Hyprland's transform: 0 standard, 1 90°, 2 180°, 3 270°)
+    function monState(m) { return { mode: m.width + "x" + m.height + "@" + Number(m.refreshRate).toFixed(2), scale: m.scale, transform: m.transform || 0 }; }
+    function evalMode(name, st, pos) {
+        Quickshell.execDetached(["hyprctl", "eval", 'hl.monitor({ output = "' + name + '", mode = "' + st.mode + '", position = "' + pos
+            + '", scale = ' + st.scale + ', transform = ' + st.transform + ' })']);
         monRefreshT.restart();
     }
-    Timer { id: monRefreshT; interval: 800; onTriggered: root.refreshMons() }
-    function setMode(m, mode) {
-        var prev = (modePending && modePending.name === m.name) ? modePending.prev : m.width + "x" + m.height + "@" + Number(m.refreshRate).toFixed(2);
-        modePending = { name: m.name, mode: mode, prev: prev, pos: m.x + "x" + m.y, scale: m.scale };
+    // after a screen change Settings is centred again: a rotated or rescaled screen left it hanging off the edge, Keep out of reach
+    Timer { id: monRefreshT; interval: 800; onTriggered: { root.refreshMons(); if (prefsWindow.visible) { prefsWindow.floatTries = 0; floatTimer.restart(); } } }
+    function setMon(m, change) {
+        if (modePending && modePending.name !== m.name) keepMode();   // moving on to another screen keeps the first one's change
+        var cur = monState(m), prev = modePending ? modePending.prev : cur;
+        var next = { mode: change.mode || cur.mode, scale: change.scale !== undefined ? change.scale : cur.scale,
+                     transform: change.transform !== undefined ? change.transform : cur.transform };
+        modePending = { name: m.name, prev: prev, pos: m.x + "x" + m.y };
         modeLeft = 15;
         modeT.restart();
-        evalMode(m.name, mode, m.x + "x" + m.y, m.scale);
+        evalMode(m.name, next, modePending.pos);
     }
     Timer { id: modeT; interval: 1000; repeat: true; onTriggered: { root.modeLeft--; if (root.modeLeft <= 0) root.revertMode(); } }
     function revertMode() {
         modeT.stop();
         var p = modePending; modePending = null;
-        if (p) evalMode(p.name, p.prev, p.pos, p.scale);
+        if (p) evalMode(p.name, p.prev, p.pos);
     }
     function keepMode() {
         modeT.stop();
         var p = modePending; modePending = null;
         if (!p) return;
+        keptMon = p.name;   // saved once the screens are read again (saveKept)
+        monRefreshT.stop();
+        refreshMons();
+    }
+    // save what Hyprland really applied: it rounds a scale that doesn't divide the screen evenly (175% on 1080p becomes 166.67%)
+    property string keptMon: ""
+    function saveKept() {
+        var name = keptMon, m = null;
+        keptMon = "";
+        for (var i = 0; i < monList.length; i++) if (monList[i].name === name) m = monList[i];
+        if (!m) return;
+        var st = monState(m);
         Quickshell.execDetached(["sh", "-c", 'f="${XDG_CONFIG_HOME:-$HOME/.config}/hypr-yukishell/yukishell/monitor-modes.tsv"; mkdir -p "$(dirname "$f")"; '
-            + '{ [ -f "$f" ] && grep -v "^$1$(printf "\\t")" "$f"; printf "%s\\t%s\\n" "$1" "$2"; } > "$f.tmp" && mv -f "$f.tmp" "$f"', "sh", p.name, p.mode]);
+            + '{ [ -f "$f" ] && grep -v "^$1$(printf "\\t")" "$f"; printf "%s\\t%s\\t%s\\t%s\\n" "$1" "$2" "$3" "$4"; } > "$f.tmp" && mv -f "$f.tmp" "$f"',
+            "sh", name, st.mode, String(st.scale), String(st.transform)]);
     }
     function setPrimary(name) {
         var d = displays;
@@ -3961,7 +3981,7 @@ Scope {
                         SRow {
                             t: pal
                             title: (modelData.description || modelData.name).replace(/\s*\(.*\)$/, "")
-                            subtitle: modelData.name + " · " + modelData.width + " × " + modelData.height + " @ " + dispPane.hzText(modelData.refreshRate) + I18n.tr(" Hz · Scale ") + modelData.scale
+                            subtitle: modelData.name + " · " + modelData.width + " × " + modelData.height + " @ " + dispPane.hzText(modelData.refreshRate) + I18n.tr(" Hz · Scale ") + Math.round(modelData.scale * 100) + "%"
                         }
                         SRow {
                             t: pal; title: I18n.tr("Resolution"); visible: monCard.resList.length > 0
@@ -3969,7 +3989,7 @@ Scope {
                                 t: pal
                                 model: monCard.resList.map(function (r) { return r.replace("x", " × "); })
                                 current: Math.max(0, monCard.resList.indexOf(monCard.res))
-                                onPicked: i => { var r = monCard.resList[i]; if (r !== monCard.res) root.setMode(monCard.modelData, r + "@" + monCard.bestHz(r).toFixed(2)); }
+                                onPicked: i => { var r = monCard.resList[i]; if (r !== monCard.res) root.setMon(monCard.modelData, { mode: r + "@" + monCard.bestHz(r).toFixed(2) }); }
                             }
                         }
                         SRow {
@@ -3979,7 +3999,43 @@ Scope {
                                 t: pal
                                 model: monCard.hzList.map(function (h) { return dispPane.hzText(h) + " Hz"; })
                                 current: { var c = 0, d = 1e9; for (var i = 0; i < monCard.hzList.length; i++) { var x = Math.abs(monCard.hzList[i] - monCard.modelData.refreshRate); if (x < d) { d = x; c = i; } } return c; }
-                                onPicked: i => root.setMode(monCard.modelData, monCard.res + "@" + monCard.hzList[i].toFixed(2))
+                                onPicked: i => root.setMon(monCard.modelData, { mode: monCard.res + "@" + monCard.hzList[i].toFixed(2) })
+                            }
+                        }
+                        SRow {
+                            t: pal; title: I18n.tr("Scale")
+                            SPopUp {
+                                t: pal
+                                readonly property real now: monCard.modelData.scale
+                                function pct(x) { return Math.round(x * 100); }
+                                // Hyprland only takes a scale that divides the screen into whole pixels and swaps any other for its own pick
+                                // (with a warning). So each choice becomes the nearest such scale and shows what you really get (175% on 1080p is 167%)
+                                readonly property var opts: {
+                                    var w = monCard.modelData.width, h = monCard.modelData.height, out = [];
+                                    function ok(x) { return x >= 0.5 && Math.abs(w / x - Math.round(w / x)) < 0.001 && Math.abs(h / x - Math.round(h / x)) < 0.001; }
+                                    [1, 1.25, 1.5, 1.75, 2, now].forEach(function (want) {
+                                        for (var k = 0; k <= 120; k++) {
+                                            var hit = ok(want + k / 120) ? want + k / 120 : (ok(want - k / 120) ? want - k / 120 : 0);
+                                            if (!hit) continue;
+                                            if (!out.some(function (o) { return pct(o) === pct(hit); })) out.push(hit);
+                                            break;
+                                        }
+                                    });
+                                    return out.sort(function (a, b) { return a - b; });
+                                }
+                                model: opts.map(function (x) { return pct(x) + "%"; })
+                                current: { for (var i = 0; i < opts.length; i++) if (pct(opts[i]) === pct(now)) return i; return -1; }
+                                onPicked: i => { if (pct(opts[i]) !== pct(now)) root.setMon(monCard.modelData, { scale: opts[i] }); }
+                            }
+                        }
+                        SRow {
+                            t: pal; title: I18n.tr("Rotation")
+                            SPopUp {
+                                t: pal
+                                readonly property int now: (monCard.modelData.transform || 0) % 4   // 4-7 are the flipped ones
+                                model: [I18n.tr("Standard"), "90°", "180°", "270°"]
+                                current: now
+                                onPicked: i => { if (i !== now) root.setMon(monCard.modelData, { transform: i }); }
                             }
                         }
                     }
