@@ -1485,7 +1485,10 @@ Scope {
         property real rightLevel: 3
         property var gx: null
         property real glassMul: 1.0
+        property bool leftMutes: false   // the left icon mutes (Sound, Microphone): no separate button, so every bar is as long
+        property bool leftFlag: false
         signal moved(real v)
+        signal leftClicked()
         height: 28
         property bool tileHover: false
         readonly property bool hovering: sma.containsMouse || sma.pressed || tileHover
@@ -1511,11 +1514,21 @@ Scope {
             jigIdle.restart();
         }
         Timer { id: jigIdle; interval: 70; onTriggered: { s.vel = 0; s.jig = 0; } }
+        Rectangle {
+            visible: s.leftMutes
+            x: 0; width: 24; height: 24; radius: 12
+            anchors.verticalCenter: parent.verticalCenter
+            color: s.t.hover
+            opacity: lma.containsMouse ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 120 } }
+        }
         Glyph {
             x: 4; anchors.verticalCenter: parent.verticalCenter
             width: 16; height: 16
-            kind: s.leftKind; level: s.leftLevel
+            kind: s.leftKind; level: s.leftLevel; flag: s.leftFlag
             color: s.t.ink
+            scale: lma.pressed ? 0.86 : 1
+            Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack; easing.overshoot: 3 } }
         }
         Rectangle {
             x: s.trackX; width: s.trackW; height: 4; radius: 2
@@ -1563,7 +1576,8 @@ Scope {
                 active: s.gx !== null && s.pressT > 0.02
                 opacity: Math.min(1, s.pressT * 1.6)
                 sourceComponent: Item {
-                    GGlass { anchors.fill: parent; gx: s.gx; cornerR: knob.rad; thickness: 16; strengthMul: s.glassMul * 0.85; shadowAmt: 0.5 }
+                    // clear (no tint, no shadow ring, no outline) and keeping the knob's light: it turned into a dark blob while dragged
+                    GGlass { anchors.fill: parent; gx: s.gx; cornerR: knob.rad; thickness: 16; strengthMul: s.glassMul * 0.85; tintMul: 0; shadowAmt: 0 }
                     Item {
                         anchors.fill: parent
                         clip: true
@@ -1580,14 +1594,12 @@ Scope {
                             color: Qt.rgba(s.t.fg.r, s.t.fg.g, s.t.fg.b, 0.9)
                         }
                     }
-                    CornerBorder { z: 2; anchors.fill: parent; cornerR: knob.rad; dark: s.gx.dark; tint: s.gx.borderTint; amount: s.gx.borderAmount; lineW: 0.8 }
                     Rectangle {
                         anchors.fill: parent
                         radius: knob.rad
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, s.t.dark ? 0.12 : 0.2) }
-                            GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.02) }
-                            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, s.t.dark ? 0.04 : 0.08) }
+                            GradientStop { position: 0.0; color: Qt.rgba(s.t.fg.r, s.t.fg.g, s.t.fg.b, 0.62) }
+                            GradientStop { position: 1.0; color: Qt.rgba(s.t.fg.r, s.t.fg.g, s.t.fg.b, 0.42) }
                         }
                     }
                 }
@@ -1601,6 +1613,14 @@ Scope {
             function setFrom(mx) { s.moved(Math.max(0, Math.min(1, (mx - s.trackX) / s.trackW))); }
             onPressed: mouse => setFrom(mouse.x)
             onPositionChanged: mouse => { if (pressed) setFrom(mouse.x); }
+        }
+        MouseArea {
+            id: lma
+            visible: s.leftMutes
+            x: 0; width: s.trackX - 4; height: parent.height
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: s.leftClicked()
         }
         SliderWheel { value: s.value; onMoved: v => s.moved(v) }
     }
@@ -2538,12 +2558,13 @@ Scope {
         return w.replace(/[^A-Za-z]/g, "").substring(0, 2).toUpperCase() || w.substring(0, 1);
     }
     property string fcitxIM: ""
-    readonly property bool imTrayShown: {
-        if (!barEnabled || !showTray) return false;
+    readonly property var imTrayItem: {
+        if (!barEnabled || !showTray) return null;
         var v = SystemTray.items.values;
-        for (var k = 0; k < v.length; k++) if (String(v[k].id).toLowerCase() === "fcitx") return true;
-        return false;
+        for (var k = 0; k < v.length; k++) if (String(v[k].id).toLowerCase() === "fcitx") return v[k];
+        return null;
     }
+    readonly property bool imTrayShown: imTrayItem !== null
     readonly property string imWatchScript: decodeURIComponent(String(Qt.resolvedUrl("assets/imwatch.py")).replace(/^file:\/\//, ""))
     OwnedProcess {
         id: imWatch
@@ -5319,8 +5340,8 @@ Scope {
                     if (pop === "tray" && trayItem === item) { pop = ""; return; }
                     trayStack = [];
                     trayItem = item;
-                    menuX = x;
                     pop = "tray";
+                    menuX = x;   // after pop: the popup that is closing has stopped following menuX by now
                 }
 
                 function wifiPick(n) {
@@ -5506,11 +5527,11 @@ Scope {
                 function openPop(name, x) {
                     if (pop === name) { pop = ""; return; }
                     if (name === "spot") { spCalm = spReqCalm; spReqCalm = false; }
-                    menuX = x;
                     if (["apple", "app", "file", "edit", "view", "window", "help"].indexOf(name) >= 0) root.refreshActive();
                     if (["apple", "app", "file", "edit", "view", "window", "help"].indexOf(name) >= 0) menuModel = root.menuModelFor(name);
                     if (name === "cal") { var d = new Date(); calYear = d.getFullYear(); calMonth = d.getMonth(); }
                     pop = name;
+                    menuX = x;   // after pop: the popup that is closing has stopped following menuX by now
                 }
                 function hoverPop(name, x) {
                     if (!isMenu || name === pop) return;
@@ -6110,39 +6131,59 @@ Scope {
                         scale: root.barWidgetScale
                         spacing: 0
 
-                        Repeater {
+                        // left to right, fixed: other apps' tray icons (they come and go without moving the rest), live wallpaper, input method,
+                        // volume, Bluetooth, Wi-Fi, battery, notifications, Spotlight, Control Center, clock
+                        // a list, not a Repeater: an icon whose app quits fades out in its place, then its slot shrinks to nothing (a new
+                        // one opens its slot, then fades in). The row is anchored right, so the list narrows with the slot and the other
+                        // icons stay still
+                        ListView {
+                            id: trayList
                             model: root.showTray ? SystemTray.items : null
+                            orientation: ListView.Horizontal
+                            interactive: false
+                            clip: true
+                            height: 28
+                            width: Math.max(0, contentWidth)
                             delegate: Item {
                                 id: tray
                                 required property var modelData
-                                width: 26; height: 28
-                                BarHover { glass: ui.barTileGlass; id: trHl; dark: bpal.dark; area: trMa; hot: trMa.containsMouse; pressed: trMa.pressed; open: ui.pop === "tray" && ui.trayItem === tray.modelData }
-                                readonly property bool isIM: String(modelData.id).toLowerCase() === "fcitx"
-                                readonly property string imLabel: !isIM ? ""
-                                    : root.fcitxIM !== "" ? root.imLabelFor(root.fcitxIM, "")
-                                    : root.imLabelFor(String(modelData.icon), String(modelData.tooltipTitle))
-                                Glyph {
-                                    visible: tray.isIM && tray.imLabel === ""
-                                    anchors.centerIn: parent
-                                    scale: trHl.lift
-                                    width: 17; height: 17
-                                    kind: "keyboard"
-                                    color: bpal.fg
+                                property real slot: 1
+                                width: isIM ? 0 : 26 * slot; height: 28
+                                BarHover { glass: ui.barTileGlass; id: trHl; dark: bpal.dark; area: trMa; hot: trMa.containsMouse; pressed: trMa.pressed; open: ui.pop === "tray" && !!tray.modelData && ui.trayItem === tray.modelData }
+                                // the input method has its own place next to the volume (imBtn), wherever it registered
+                                readonly property bool isIM: !!tray.modelData && tray.modelData === root.imTrayItem
+                                visible: !isIM
+                                // its icon outlives the app: it is still shown while the icon fades out
+                                property string iconSrc: ""
+                                Binding on iconSrc { when: !!tray.modelData && !tray.isIM; value: String(tray.modelData.icon); restoreMode: Binding.RestoreNone }
+                                // held until it has gone: a remove Transition lost the item ~60 ms in, when its app's tray object went
+                                ListView.onRemove: if (!root.reduceMotion && !tray.isIM) { trayIn.stop(); trayOut.start(); }
+                                ListView.onAdd: if (!root.reduceMotion && !tray.isIM) trayIn.start()
+                                SequentialAnimation {
+                                    id: trayOut
+                                    PropertyAction { target: tray; property: "ListView.delayRemove"; value: true }
+                                    ParallelAnimation {
+                                        NumberAnimation { target: tray; property: "opacity"; to: 0; duration: 180; easing.type: Easing.OutCubic }
+                                        NumberAnimation { target: tray; property: "scale"; to: 0.6; duration: 180; easing.type: Easing.OutCubic }
+                                    }
+                                    NumberAnimation { target: tray; property: "slot"; to: 0; duration: 220; easing.type: Easing.InOutCubic }
+                                    PropertyAction { target: tray; property: "ListView.delayRemove"; value: false }
                                 }
-                                Text {
-                                    visible: tray.isIM && tray.imLabel !== ""
-                                    anchors.centerIn: parent
-                                    scale: trHl.lift
-                                    text: tray.imLabel
-                                    color: bpal.fg
-                                    font.family: root.fontForWeight(Font.DemiBold, bpal.fam); font.pixelSize: 12; font.weight: Font.DemiBold
+                                SequentialAnimation {
+                                    id: trayIn
+                                    PropertyAction { target: tray; property: "opacity"; value: 0 }
+                                    PropertyAction { target: tray; property: "slot"; value: 0 }
+                                    NumberAnimation { target: tray; property: "slot"; to: 1; duration: 220; easing.type: Easing.InOutCubic }
+                                    ParallelAnimation {
+                                        NumberAnimation { target: tray; property: "opacity"; to: 1; duration: 200; easing.type: Easing.OutCubic }
+                                        NumberAnimation { target: tray; property: "scale"; from: 0.6; to: 1; duration: 200; easing.type: Easing.OutCubic }
+                                    }
                                 }
                                 Image {
-                                    visible: !tray.isIM
                                     anchors.centerIn: parent
                                     scale: trHl.lift
                                     width: 16; height: 16
-                                    source: tray.isIM ? "" : tray.modelData.icon
+                                    source: tray.iconSrc
                                     sourceSize: Qt.size(32, 32)
                                     fillMode: Image.PreserveAspectFit
                                     smooth: true
@@ -6150,6 +6191,7 @@ Scope {
                                 MouseArea {
                                     id: trMa
                                     anchors.fill: parent
+                                    enabled: !!tray.modelData
                                     hoverEnabled: true
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                     onClicked: mouse => {
@@ -6176,25 +6218,42 @@ Scope {
                             MouseArea { id: wallMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.wallUserPaused = !root.wallUserPaused }
                         }
                         Item {
-                            id: btBtn
-                            visible: root.barWidgetEnabled("bluetooth") && root.hasBt
-                            width: (root.barWidgetEnabled("bluetooth") && root.hasBt) ? 26 : 0; height: 28
-                            BarHover { glass: ui.barTileGlass; id: btHl; dark: bpal.dark; area: btMa; hot: btMa.containsMouse; pressed: btMa.pressed; open: ui.pop === "bt" }
-                            Glyph { anchors.centerIn: parent; scale: btHl.lift; width: 15; height: 15; kind: "bluetooth"; color: root.btOn && root.btConnected > 0 ? bpal.fg : bpal.fg2 }
-                            MouseArea { id: btMa; anchors.fill: parent; hoverEnabled: true; onClicked: ui.openPop("bt", btBtn.mapToItem(ui, 0, 0).x) }
-                        }
-                        Item {
-                            id: volBtn
-                            visible: root.barWidgetEnabled("volume")
-                            width: root.barWidgetEnabled("volume") ? 28 : 0; height: 28
-                            BarHover { glass: ui.barTileGlass; id: volHl; dark: bpal.dark; area: volMa; hot: volMa.containsMouse; pressed: volMa.pressed; open: ui.pop === "vol" }
-                            Glyph { anchors.centerIn: parent; scale: volHl.lift; width: 16; height: 16; kind: "speaker"; level: root.volLevel; color: bpal.fg }
+                            id: imBtn
+                            readonly property var item: root.imTrayItem
+                            readonly property string imLabel: !item ? ""
+                                : root.fcitxIM !== "" ? root.imLabelFor(root.fcitxIM, "")
+                                : root.imLabelFor(String(item.icon), String(item.tooltipTitle))
+                            visible: item !== null
+                            width: visible ? 26 : 0; height: 28
+                            BarHover { glass: ui.barTileGlass; id: imHl; dark: bpal.dark; area: imMa; hot: imMa.containsMouse; pressed: imMa.pressed; open: ui.pop === "tray" && ui.trayItem === imBtn.item }
+                            Glyph {
+                                visible: imBtn.imLabel === ""
+                                anchors.centerIn: parent
+                                scale: imHl.lift
+                                width: 17; height: 17
+                                kind: "keyboard"
+                                color: bpal.fg
+                            }
+                            Text {
+                                visible: imBtn.imLabel !== ""
+                                anchors.centerIn: parent
+                                scale: imHl.lift
+                                text: imBtn.imLabel
+                                color: bpal.fg
+                                font.family: root.fontForWeight(Font.DemiBold, bpal.fam); font.pixelSize: 12; font.weight: Font.DemiBold
+                            }
                             MouseArea {
-                                id: volMa
+                                id: imMa
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                onClicked: ui.openPop("vol", volBtn.mapToItem(ui, 0, 0).x + volBtn.width / 2)
-                                onWheel: wheel => root.setVolume(root.volume + (wheel.angleDelta.y > 0 ? 0.03 : -0.03))
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                                onClicked: mouse => {
+                                    var it = imBtn.item;
+                                    if (!it) return;
+                                    if (mouse.button === Qt.RightButton || (mouse.button === Qt.LeftButton && it.onlyMenu)) ui.openTray(it, imBtn.mapToItem(ui, 0, 0).x);
+                                    else if (mouse.button === Qt.MiddleButton) it.secondaryActivate();
+                                    else it.activate();
+                                }
                             }
                         }
                         Item {
@@ -6220,6 +6279,36 @@ Scope {
                                 }
                                 onWheel: wheel => root.cycleKeyboardLayout(wheel.angleDelta.y > 0 ? -1 : 1)
                             }
+                        }
+                        Item {
+                            id: volBtn
+                            visible: root.barWidgetEnabled("volume")
+                            width: root.barWidgetEnabled("volume") ? 28 : 0; height: 28
+                            BarHover { glass: ui.barTileGlass; id: volHl; dark: bpal.dark; area: volMa; hot: volMa.containsMouse; pressed: volMa.pressed; open: ui.pop === "vol" }
+                            Glyph { anchors.centerIn: parent; scale: volHl.lift; width: 16; height: 16; kind: "speaker"; level: root.volLevel; color: bpal.fg }
+                            MouseArea {
+                                id: volMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: ui.openPop("vol", volBtn.mapToItem(ui, 0, 0).x + volBtn.width / 2)
+                                onWheel: wheel => root.setVolume(root.volume + (wheel.angleDelta.y > 0 ? 0.03 : -0.03))
+                            }
+                        }
+                        Item {
+                            id: btBtn
+                            visible: root.barWidgetEnabled("bluetooth") && root.hasBt
+                            width: (root.barWidgetEnabled("bluetooth") && root.hasBt) ? 26 : 0; height: 28
+                            BarHover { glass: ui.barTileGlass; id: btHl; dark: bpal.dark; area: btMa; hot: btMa.containsMouse; pressed: btMa.pressed; open: ui.pop === "bt" }
+                            Glyph { anchors.centerIn: parent; scale: btHl.lift; width: 15; height: 15; kind: "bluetooth"; color: root.btOn && root.btConnected > 0 ? bpal.fg : bpal.fg2 }
+                            MouseArea { id: btMa; anchors.fill: parent; hoverEnabled: true; onClicked: ui.openPop("bt", btBtn.mapToItem(ui, 0, 0).x) }
+                        }
+                        Item {
+                            id: wifiBtn
+                            visible: root.barWidgetEnabled("wifi")
+                            width: root.barWidgetEnabled("wifi") ? 28 : 0; height: 28
+                            BarHover { glass: ui.barTileGlass; id: wifiHl; dark: bpal.dark; area: wifiMa; hot: wifiMa.containsMouse; pressed: wifiMa.pressed; open: ui.pop === "wifi" }
+                            Glyph { anchors.centerIn: parent; scale: wifiHl.lift; width: 16; height: 16; kind: root.showEthernet ? "ethernet" : "wifi"; level: root.wifiOn ? (root.wifiLevel || 1) : 3; flag: !root.wifiOn && !root.showEthernet; color: (root.wifiOn || root.showEthernet) ? bpal.fg : bpal.fg2 }
+                            MouseArea { id: wifiMa; anchors.fill: parent; hoverEnabled: true; onClicked: ui.openPop("wifi", wifiBtn.mapToItem(ui, 0, 0).x) }
                         }
                         Item {
                             visible: root.hasBattery
@@ -6279,14 +6368,6 @@ Scope {
                                 color: "#FF453A"
                             }
                             MouseArea { id: bellMa; anchors.fill: parent; hoverEnabled: true; onClicked: ui.openPop("notif", bellBtn.mapToItem(ui, 0, 0).x) }
-                        }
-                        Item {
-                            id: wifiBtn
-                            visible: root.barWidgetEnabled("wifi")
-                            width: root.barWidgetEnabled("wifi") ? 28 : 0; height: 28
-                            BarHover { glass: ui.barTileGlass; id: wifiHl; dark: bpal.dark; area: wifiMa; hot: wifiMa.containsMouse; pressed: wifiMa.pressed; open: ui.pop === "wifi" }
-                            Glyph { anchors.centerIn: parent; scale: wifiHl.lift; width: 16; height: 16; kind: root.showEthernet ? "ethernet" : "wifi"; level: root.wifiOn ? (root.wifiLevel || 1) : 3; flag: !root.wifiOn && !root.showEthernet; color: (root.wifiOn || root.showEthernet) ? bpal.fg : bpal.fg2 }
-                            MouseArea { id: wifiMa; anchors.fill: parent; hoverEnabled: true; onClicked: ui.openPop("wifi", wifiBtn.mapToItem(ui, 0, 0).x) }
                         }
                         Item {
                             visible: root.showSearch
@@ -6352,15 +6433,18 @@ Scope {
 
                 Item {
                     id: volPop
+                    // where it opened, kept while it closes (with ui.menuX it jumped to the next popup, to x 0 for the Control Center)
+                    property real ax: 0
+                    Binding { target: volPop; property: "ax"; when: ui.pop === "vol"; value: ui.menuX; restoreMode: Binding.RestoreNone }
                     z: 10
     readonly property real ps: root.barPopupScale
                     readonly property real fullW: 330
                     readonly property real fullH: Math.min(volCol.height + 28, ui.height - root.barH - 40)
                     readonly property real srcW: 26
                     readonly property real srcH: 22
-                    readonly property real srcX: ui.menuX - 13
+                    readonly property real srcX: ax - 13
                     readonly property real srcY: Math.max(0, (root.barH - srcH) / 2)
-                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 8, ui.menuX - fullW * ps / 2))
+                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 8, ax - fullW * ps / 2))
                     readonly property real dstY: root.barH + 6
 
                     readonly property bool opening: ui.pop === "vol"
@@ -6437,9 +6521,10 @@ Scope {
                                     value: root.muted ? 0 : root.volume
                                     leftKind: "speaker"; leftLevel: root.volLevel
                                     rightKind: "speaker"; rightLevel: 3
+                                    leftMutes: true
+                                    onLeftClicked: root.toggleMute()
                                     onMoved: v => root.setVolume(v)
                                 }
-                                MouseArea { width: 28; height: parent.height; onClicked: root.toggleMute() }
                             }
                             Repeater {
                                 model: root.audioOutputs
@@ -6512,6 +6597,8 @@ Scope {
                                     width: parent.width
                                     value: root.micMuted ? 0 : root.micVolume
                                     leftKind: "mic"; rightKind: "mic"
+                                    leftMutes: true; leftFlag: root.micMuted
+                                    onLeftClicked: root.toggleMicMute()
                                     onMoved: v => root.setMicVolume(v)
                                 }
                             }
@@ -6537,18 +6624,50 @@ Scope {
 
                 Item {
                     id: kbPop
+                    // where it opened, kept while it closes (with ui.menuX it jumped to the next popup, to x 0 for the Control Center)
+                    property real ax: 0
+                    Binding { target: kbPop; property: "ax"; when: ui.pop === "kb"; value: ui.menuX; restoreMode: Binding.RestoreNone }
                     z: 10
-                    width: 250
-                    height: kbCol.height + 16
-                    x: Math.max(6, Math.min(ui.width - width * root.barPopupScale - 8, ui.menuX - width / 2))
-                    y: root.barH + 6
-                    opacity: ui.pop === "kb" ? 1 : 0
-                    visible: opacity > 0
+                    // grows out of its bar icon like the other popups (it only faded in 90 ms: "no animation")
+                    readonly property real ps: root.barPopupScale
+                    readonly property real fullW: 250
+                    readonly property real fullH: kbCol.height + 16
+                    readonly property real srcW: 26
+                    readonly property real srcH: 22
+                    readonly property real srcX: ax - 13
+                    readonly property real srcY: Math.max(0, (root.barH - srcH) / 2)
+                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 8, ax - fullW * ps / 2))
+                    readonly property real dstY: root.barH + 6
+                    property real openT: ui.pop === "kb" ? 1 : 0
+                    Behavior on openT {
+                        id: kbPopOpenB
+                        NumberAnimation {
+                            duration: root.reduceMotion ? 0 : (kbPopOpenB.targetValue > 0.5 ? 520 : 220)
+                            easing.type: kbPopOpenB.targetValue > 0.5 ? Easing.OutBack : Easing.InOutCubic
+                            easing.overshoot: 0.7
+                        }
+                    }
+                    readonly property real t: Math.max(0, Math.min(1, openT))
+                    readonly property real contentT: Math.max(0, Math.min(1, (openT - 0.28) / 0.55))
+                    width: (srcW + (fullW * ps - srcW) * openT) / ps
+                    height: (srcH + (fullH * ps - srcH) * openT) / ps
+                    x: srcX + (dstX - srcX) * openT
+                    y: srcY + (dstY - srcY) * openT
+                    opacity: Math.min(1, t * 4)
+                    visible: openT > 0.002
                     enabled: ui.pop === "kb"
-                    scale: root.barPopupScale * (ui.pop === "kb" ? 1 : 0.96)
-                    transformOrigin: Item.Top
-                    Behavior on opacity { NumberAnimation { duration: 110 } }
-                    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    scale: ps
+                    transformOrigin: Item.TopLeft
+                    readonly property bool morphing: openT > 0.002 && Math.abs(openT - 1) > 0.002
+                    clip: morphing
+                    layer.enabled: morphing
+                    layer.smooth: true
+                    layer.effect: MultiEffect {
+                        blurEnabled: true
+                        blurMax: 48
+                        blur: Math.pow(1 - kbPop.t, 1.3) * 0.9
+                        autoPaddingEnabled: true
+                    }
                     LGlass {
                         anchors.fill: parent
                         backdrop: ui.glassSrc
@@ -6578,8 +6697,9 @@ Scope {
                     MouseArea { anchors.fill: parent }
                     Column {
                         id: kbCol
-                        x: 8; y: 8
-                        width: parent.width - 16
+                        x: 8; y: 8 + 8 * (1 - kbPop.contentT)
+                        width: kbPop.fullW - 16
+                        opacity: kbPop.contentT
                         Repeater {
                             model: root.kbLayouts
                             delegate: Item {
@@ -6760,6 +6880,9 @@ Scope {
 
                 Item {
                     id: notifPop
+                    // where it opened, kept while it closes (with ui.menuX it jumped to the next popup, to x 0 for the Control Center)
+                    property real ax: 0
+                    Binding { target: notifPop; property: "ax"; when: ui.pop === "notif"; value: ui.menuX; restoreMode: Binding.RestoreNone }
                     z: 10
                     property real fullH: 92 + (notifHist.count === 0 ? 70 : (root.notifClearing ? Math.max(70, nfl.height) : nfl.height)) + 14
                     Behavior on fullH { enabled: !root.notifClearing; NumberAnimation { duration: 560; easing.type: Easing.OutQuint } }
@@ -6767,7 +6890,7 @@ Scope {
                     readonly property real fullW: 380
                     readonly property real srcW: 26
                     readonly property real srcH: 22
-                    readonly property real srcX: Math.max(0, Math.min(ui.width - srcW, ui.menuX + 1))
+                    readonly property real srcX: Math.max(0, Math.min(ui.width - srcW, ax + 1))
                     readonly property real srcY: Math.max(0, (root.barH - srcH) / 2)
                     readonly property real dstX: Math.max(6, ui.width - fullW * ps - 8)
                     readonly property real dstY: root.barH + 6
@@ -7078,6 +7201,9 @@ Scope {
 
                 Item {
                     id: menuPop
+                    // where it opened, kept while it closes (with ui.menuX it jumped to the next popup, to x 0 for the Control Center)
+                    property real ax: 0
+                    Binding { target: menuPop; property: "ax"; when: ui.isMenu; value: ui.menuX; restoreMode: Binding.RestoreNone }
                     z: 10
                     // grows out of the menu title like the right-hand popups (volPop, wifiPop)
                     readonly property real ps: root.barPopupScale
@@ -7089,9 +7215,9 @@ Scope {
                     readonly property real fullH: menuCol.height + 14
                     readonly property real srcW: 26
                     readonly property real srcH: 22
-                    readonly property real srcX: ui.menuX + 1
+                    readonly property real srcX: ax + 1
                     readonly property real srcY: Math.max(0, (root.barH - srcH) / 2)
-                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 6, ui.menuX - 4))
+                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 6, ax - 4))
                     readonly property real dstY: root.barH + 3
 
                     property real openT: ui.isMenu ? 1 : 0
@@ -7258,6 +7384,18 @@ Scope {
 
                 Item {
                     id: trayPop
+                    // where it opened, kept while it closes (with ui.menuX it jumped to the next popup, to x 0 for the Control Center)
+                    property real ax: 0
+                    Binding { target: trayPop; property: "ax"; when: ui.pop === "tray"; value: ui.menuX; restoreMode: Binding.RestoreNone }
+                    // from one app's menu straight to another's (or into a submenu) while open: it glides to the new icon, takes the
+                    // new height and fades the new items in, instead of jumping there with them already drawn
+                    readonly property bool settled: shown && openT > 0.99
+                    Behavior on ax { enabled: trayPop.settled && !root.reduceMotion; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                    property real gh: fullH
+                    Behavior on gh { enabled: trayPop.settled && !root.reduceMotion; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                    property real swapT: 1
+                    NumberAnimation { id: traySwapA; target: trayPop; property: "swapT"; from: 0; to: 1; duration: root.reduceMotion ? 0 : 260; easing.type: Easing.OutCubic }
+                    Connections { target: ui; function onTrayItemChanged() { if (trayPop.settled) traySwapA.restart(); } }
                     z: 10
                     readonly property bool shown: ui.pop === "tray"
                     readonly property var cur: ui.trayStack.length > 0 ? ui.trayStack[ui.trayStack.length - 1]
@@ -7271,17 +7409,46 @@ Scope {
                     function clean(t) {
                         return (t || "").replace(/__/g, "\u0001").replace(/_/g, "").replace(/\u0001/g, "_");
                     }
-                    width: 260
-                    height: Math.min(trayCol.height + 14, root.popRoom - 20)
-                    x: Math.max(6, Math.min(ui.width - width * root.barPopupScale - 6, ui.menuX - 4))
-                    y: root.barH + 3
-                    opacity: shown ? 1 : 0
-                    visible: opacity > 0
+                    // grows out of its bar icon like the other popups (it only faded in 90 ms: "no animation")
+                    readonly property real ps: root.barPopupScale
+                    readonly property real fullW: 260
+                    readonly property real fullH: Math.min(trayCol.height + 14, root.popRoom - 20)
+                    readonly property real srcW: 26
+                    readonly property real srcH: 22
+                    readonly property real srcX: ax + 1
+                    readonly property real srcY: Math.max(0, (root.barH - srcH) / 2)
+                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 6, ax - 4))
+                    readonly property real dstY: root.barH + 3
+                    property real openT: shown ? 1 : 0
+                    Behavior on openT {
+                        id: trayPopOpenB
+                        NumberAnimation {
+                            duration: root.reduceMotion ? 0 : (trayPopOpenB.targetValue > 0.5 ? 520 : 220)
+                            easing.type: trayPopOpenB.targetValue > 0.5 ? Easing.OutBack : Easing.InOutCubic
+                            easing.overshoot: 0.7
+                        }
+                    }
+                    readonly property real t: Math.max(0, Math.min(1, openT))
+                    readonly property real contentT: Math.max(0, Math.min(1, (openT - 0.28) / 0.55))
+                    width: (srcW + (fullW * ps - srcW) * openT) / ps
+                    height: (srcH + (gh * ps - srcH) * openT) / ps
+                    x: srcX + (dstX - srcX) * openT
+                    y: srcY + (dstY - srcY) * openT
+                    opacity: Math.min(1, t * 4)
+                    visible: openT > 0.002
                     enabled: shown
-                    scale: root.barPopupScale * (shown ? 1 : 0.97)
+                    scale: ps
                     transformOrigin: Item.TopLeft
-                    Behavior on opacity { NumberAnimation { duration: 90 } }
-                    Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                    readonly property bool morphing: openT > 0.002 && Math.abs(openT - 1) > 0.002
+                    clip: morphing || Math.abs(gh - fullH) > 0.5
+                    layer.enabled: morphing
+                    layer.smooth: true
+                    layer.effect: MultiEffect {
+                        blurEnabled: true
+                        blurMax: 48
+                        blur: Math.pow(1 - trayPop.t, 1.3) * 0.9
+                        autoPaddingEnabled: true
+                    }
 
                     QsMenuOpener { id: trayOpener; menu: trayPop.cur }
 
@@ -7319,9 +7486,10 @@ Scope {
                     Flickable {
                         WheelScroll {}
                         id: trayFlick
-                        x: 6; y: 7
-                        width: parent.width - 12
-                        height: parent.height - 14
+                        x: 6; y: 7 + 8 * (1 - trayPop.contentT) + 6 * (1 - trayPop.swapT)
+                        width: trayPop.fullW - 12
+                        height: trayPop.fullH - 14
+                        opacity: trayPop.contentT * trayPop.swapT
                         contentWidth: width
                         contentHeight: trayCol.height
                         clip: true
@@ -7732,16 +7900,19 @@ Scope {
 
                 Item {
                     id: wifiPop
+                    // where it opened, kept while it closes (with ui.menuX it jumped to the next popup, to x 0 for the Control Center)
+                    property real ax: 0
+                    Binding { target: wifiPop; property: "ax"; when: ui.pop === "wifi"; value: ui.menuX; restoreMode: Binding.RestoreNone }
                     z: 10
                     readonly property real ps: root.barPopupScale
                     readonly property real fullW: 320
                     readonly property real fullH: (wifiLoad.item ? wifiLoad.item.height : 120) + 24
-                    readonly property bool fromCC: ui.menuX >= ui.width - 1
+                    readonly property bool fromCC: ax >= ui.width - 1
                     readonly property real srcW: fromCC ? 44 : 26
                     readonly property real srcH: fromCC ? 30 : 22
-                    readonly property real srcX: fromCC ? ui.width - 64 : ui.menuX + 1
+                    readonly property real srcX: fromCC ? ui.width - 64 : ax + 1
                     readonly property real srcY: fromCC ? root.barH + 36 : Math.max(0, (root.barH - 22) / 2)
-                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 8, ui.menuX + 14 - fullW * ps / 2))
+                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 8, ax + 14 - fullW * ps / 2))
                     readonly property real dstY: root.barH + 6
 
                     readonly property bool opening: ui.pop === "wifi"
@@ -8024,15 +8195,18 @@ Scope {
 
                 Item {
                     id: btPop
+                    // where it opened, kept while it closes (with ui.menuX it jumped to the next popup, to x 0 for the Control Center)
+                    property real ax: 0
+                    Binding { target: btPop; property: "ax"; when: ui.pop === "bt"; value: ui.menuX; restoreMode: Binding.RestoreNone }
                     z: 10
     readonly property real ps: root.barPopupScale
                     readonly property real fullW: 320
                     readonly property real fullH: (btLoad.item ? btLoad.item.height : 120) + 24
                     readonly property real srcW: 26
                     readonly property real srcH: 22
-                    readonly property real srcX: ui.menuX + 1
+                    readonly property real srcX: ax + 1
                     readonly property real srcY: Math.max(0, (root.barH - srcH) / 2)
-                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 8, ui.menuX + 14 - fullW * ps / 2))
+                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 8, ax + 14 - fullW * ps / 2))
                     readonly property real dstY: root.barH + 6
 
                     readonly property bool opening: ui.pop === "bt"
@@ -8089,13 +8263,16 @@ Scope {
 
                 Item {
                     id: cal
+                    // where it opened, kept while it closes (with ui.menuX it jumped to the next popup, to x 0 for the Control Center)
+                    property real ax: 0
+                    Binding { target: cal; property: "ax"; when: ui.pop === "cal"; value: ui.menuX; restoreMode: Binding.RestoreNone }
                     z: 10
                     readonly property real ps: root.barPopupScale
                     readonly property real fullW: 310
                     readonly property real fullH: calCol.height + 28
                     readonly property real srcW: Math.max(26, ui.calSrcW)
                     readonly property real srcH: 22
-                    readonly property real srcX: Math.min(ui.menuX, ui.width - srcW)
+                    readonly property real srcX: Math.min(ax, ui.width - srcW)
                     readonly property real srcY: Math.max(0, (root.barH - 22) / 2)
                     readonly property real dstX: Math.max(6, ui.width - fullW * ps - 8)
                     readonly property real dstY: root.barH + 6
@@ -8569,19 +8746,12 @@ Scope {
                                 t: ccPal
                                 gx: ccg; glassMul: root.ccStyle === "macos" ? 3 : 1
                                 x: 12; y: 28
-                                width: parent.width - 24 - 36
+                                width: parent.width - 24
                                 value: root.micMuted ? 0 : root.micVolume
                                 leftKind: "mic"; rightKind: "mic"
+                                leftMutes: true; leftFlag: root.micMuted
+                                onLeftClicked: root.toggleMicMute()
                                 onMoved: v => root.setMicVolume(v)
-                            }
-                            CCBtn {
-                                t: ccPal; gx: ccg
-                                d: 28
-                                glass: false
-                                x: parent.width - 12 - 28; y: 28
-                                kind: "mic"; flag: root.micMuted
-                                on: root.micMuted
-                                onClicked: root.toggleMicMute()
                             }
                         }
                     }
@@ -8751,20 +8921,13 @@ Scope {
                                 t: ccPal
                                 gx: ccg; glassMul: root.ccStyle === "macos" ? 3 : 1
                                 x: 12; y: 28
-                                width: parent.width - 24 - 36
+                                width: parent.width - 24
                                 value: root.muted ? 0 : root.volume
-                                leftKind: "speaker"; leftLevel: 1
+                                leftKind: "speaker"; leftLevel: root.muted ? 0 : 1
                                 rightKind: "speaker"; rightLevel: 3
+                                leftMutes: true
+                                onLeftClicked: root.toggleMute()
                                 onMoved: v => root.setVolume(v)
-                            }
-                            CCBtn {
-                                t: ccPal; gx: ccg
-                                d: 28
-                                glass: false
-                                x: parent.width - 12 - 28; y: 28
-                                kind: "speaker"; level: root.muted ? 0 : 3
-                                on: root.muted
-                                onClicked: root.toggleMute()
                             }
                         }
                     }
@@ -9889,8 +10052,12 @@ Scope {
             visible: root.spotlightEnabled
             readonly property bool openish: ui.pop === "spot" || spot.vis > 0
             onOpenishChanged: root.popCount += (openish ? 1 : -1)
-            // input only while it is open: a click during the fade-out goes to what is under it (the search button reopens it)
-            mask: Region { item: ui.pop === "spot" ? spotRoot : spotNoInput }
+            // input only while it is open: a click during the fade-out goes to what is under it (the search button reopens it).
+            // Never over the menu bar: a click on a bar button (Control Center, Wi-Fi…) switches straight to it instead of only closing Spotlight
+            mask: Region {
+                item: ui.pop === "spot" ? spotRoot : spotNoInput
+                regions: [ Region { x: 0; y: 0; width: spotRoot.width; height: root.barEnabled ? root.barH : 0; intersection: Intersection.Subtract } ]
+            }
             Item { id: spotNoInput; width: 0; height: 0 }
             function panelRect() {
                 if (ui.pop === "spot") return Qt.rect(perScreen.modelData.x + spot.x, perScreen.modelData.y + spot.y, spot.width, spot.height);
