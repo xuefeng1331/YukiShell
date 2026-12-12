@@ -1982,15 +1982,14 @@ Scope {
                         subtitle: I18n.tr("Your own multiplier, applied on top of automatic scaling (") + Math.round((root.bar ? root.bar.uiScale : 1) * 100) + "%)"
                         SSlider {
                             id: scaleSlider
-                            property real pend: 1
+                            property real pend: root.bar ? root.bar.uiScaleManual : 1
                             t: pal; from: 0.5; to: 1.25; stepSize: 0.05
                             resetValue: 1.0
                             value: pressed ? pend : (root.bar ? root.bar.uiScaleManual : 1)
                             leftLabel: I18n.tr("Smaller"); rightLabel: I18n.tr("Larger")
                             onMoved: v => {
-                                var r = Math.round(v * 100) / 100;
-                                if (pressed) pend = r;
-                                else if (root.bar) root.bar.uiScaleManual = r;
+                                pend = Math.round(v * 100) / 100;
+                                if (!pressed && root.bar) root.bar.uiScaleManual = pend;
                             }
                             onReleased: { if (root.bar) root.bar.uiScaleManual = Math.round(pend * 100) / 100; }
                         }

@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
 import "ColorUtil.js" as ColorUtil
@@ -199,7 +200,17 @@ Window {
             }
 
             Text {
-                x: 18; y: 50
+                id: headTxt
+                x: 18; y: 44
+                width: parent.width - 36
+                text: win.heading
+                color: win.cText
+                wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                font.family: win.ff(Font.DemiBold); font.pixelSize: 16; font.weight: Font.DemiBold
+            }
+            Text {
+                id: placesTxt
+                x: 18; y: headTxt.y + headTxt.height + 20
                 text: I18n.tr("Places")
                 color: win.cText3
                 font.family: win.ff(Font.DemiBold); font.pixelSize: 11; font.weight: Font.DemiBold
@@ -207,9 +218,9 @@ Window {
             ListView {
                 WheelScroll {}
                 id: placeList
-                x: 8; y: 72
+                x: 8; y: placesTxt.y + 22
                 width: parent.width - 16
-                height: parent.height - 72 - 12
+                height: parent.height - y - 12
                 spacing: 2
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -425,7 +436,7 @@ Window {
             readonly property real previewW: (!win.folderMode && win.width >= 960) ? 330 : 0
 
             GridView {
-                WheelScroll {}
+                WheelScroll { step: grid.cellHeight / 2 }
                 id: grid
                 x: 10; y: 8
                 width: parent.width - body.previewW - 20
@@ -476,29 +487,32 @@ Window {
                         radius: 14
                         dark: win.dark
                         hot: cellMa.containsMouse && !cell.isCur
-                        open: cell.isCur
+                        open: cell.isCur && cell.fileIsDir
                         pressed: cellMa.pressed
                         area: cellMa
                     }
-                    Item {
+                    Rectangle {
+                        visible: cell.isCur && !cell.fileIsDir
+                        x: tile.x - 5; y: tile.y - 5
+                        width: tile.width + 10; height: tile.height + 10
+                        radius: 15
+                        color: "transparent"
+                        border.width: 3; border.color: win.accent
+                    }
+                    ClippingRectangle {
                         id: tile
                         x: 9; y: 8
                         width: cell.tileW; height: cell.tileH
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 10
-                            visible: !cell.fileIsDir
-                            color: win.cTile
-                        }
+                        radius: 10
+                        color: cell.fileIsDir ? "transparent" : win.cTile
                         Image {
                             id: thumb
                             anchors.fill: parent
-                            anchors.margins: 3
                             visible: !cell.fileIsDir
                             source: cell.fileIsDir ? "" : win.toUrl(cell.filePath)
                             sourceSize.width: Math.round(win.thumbSize * 1.5)
                             sourceSize.height: Math.round(win.thumbSize * 1.2)
-                            fillMode: Image.PreserveAspectFit
+                            fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             smooth: true
                             opacity: status === Image.Ready ? 1 : 0
@@ -518,14 +532,28 @@ Window {
                             font.family: win.ff(Font.Normal); font.pixelSize: 11
                         }
                     }
-                    Text {
-                        x: 9; y: tile.y + tile.height + 8
-                        width: cell.tileW
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideMiddle
-                        text: cell.fileName
-                        color: cell.isCur ? win.cText : win.cText2
-                        font.family: win.ff(cell.isCur ? Font.DemiBold : Font.Normal); font.pixelSize: 12; font.weight: cell.isCur ? Font.DemiBold : Font.Normal
+                    // hairline, so white pictures keep their edge
+                    Rectangle {
+                        visible: !cell.fileIsDir
+                        anchors.fill: tile
+                        radius: 10
+                        color: "transparent"
+                        border.width: 1; border.color: win.cLine
+                    }
+                    Rectangle {
+                        anchors.horizontalCenter: tile.horizontalCenter
+                        y: tile.y + tile.height + 9
+                        width: nameTxt.width + 14; height: 21; radius: 7
+                        color: cell.isCur ? win.accent : "transparent"
+                        Text {
+                            id: nameTxt
+                            anchors.centerIn: parent
+                            width: Math.min(implicitWidth, cell.tileW - 14)
+                            elide: Text.ElideMiddle
+                            text: cell.fileName
+                            color: cell.isCur ? ColorUtil.ink(win.accent) : win.cText2
+                            font.family: win.ff(cell.isCur ? Font.DemiBold : Font.Normal); font.pixelSize: 12; font.weight: cell.isCur ? Font.DemiBold : Font.Normal
+                        }
                     }
                     MouseArea {
                         id: cellMa
@@ -551,46 +579,66 @@ Window {
                 }
             }
 
-            Rectangle {
+            Item {
+                id: prev
                 visible: body.previewW > 0
                 x: parent.width - body.previewW; y: 8
-                width: body.previewW - 12; height: parent.height - 16
-                radius: 12
-                color: win.cTile
-                border.width: 1; border.color: win.cLine
-                Image {
-                    id: bigPic
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    anchors.bottomMargin: 74
-                    source: (win.prevPath !== "" && !win.prevIsDir) ? win.toUrl(win.prevPath) : ""
-                    sourceSize.width: 900
-                    sourceSize.height: 900
-                    fillMode: Image.PreserveAspectFit
-                    asynchronous: true; smooth: true
-                    opacity: status === Image.Ready ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                width: body.previewW - 14; height: parent.height - 16
+                readonly property real areaH: Math.round(width * 0.66)
+                readonly property bool hasPic: win.prevPath !== "" && !win.prevIsDir
+                Rectangle {
+                    visible: !prev.hasPic || bigPic.status !== Image.Ready
+                    width: parent.width; height: prev.areaH
+                    radius: 12
+                    color: win.cTile
+                    border.width: 1; border.color: win.cLine
+                    Text {
+                        visible: !prev.hasPic
+                        anchors.centerIn: parent
+                        width: parent.width - 40
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: win.prevIsDir ? I18n.tr("Double-click to open the folder") : I18n.tr("Point at a picture to see it big")
+                        color: win.cText3
+                        font.family: win.ff(Font.Normal); font.pixelSize: 13
+                    }
                 }
-                Text {
-                    visible: win.prevPath === "" || win.prevIsDir
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: (parent.height - 74) / 2 - height / 2
-                    width: parent.width - 40
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    text: win.prevIsDir ? I18n.tr("Double-click to open the folder") : I18n.tr("Point at a picture to see it big")
-                    color: win.cText3
-                    font.family: win.ff(Font.Normal); font.pixelSize: 13
+                ClippingRectangle {
+                    id: bigFrame
+                    visible: prev.hasPic
+                    readonly property real ar: bigPic.implicitHeight > 0 ? bigPic.implicitWidth / bigPic.implicitHeight : 1.6
+                    width: Math.min(prev.width, prev.areaH * ar); height: width / ar
+                    x: (prev.width - width) / 2; y: (prev.areaH - height) / 2
+                    radius: 12
+                    color: "transparent"
+                    Image {
+                        id: bigPic
+                        anchors.fill: parent
+                        source: prev.hasPic ? win.toUrl(win.prevPath) : ""
+                        sourceSize.width: 900
+                        sourceSize.height: 900
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true; smooth: true
+                        opacity: status === Image.Ready ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 150 } }
+                    }
+                }
+                Rectangle {
+                    visible: prev.hasPic && bigPic.status === Image.Ready
+                    anchors.fill: bigFrame
+                    radius: 12
+                    color: "transparent"
+                    border.width: 1; border.color: win.cLine
                 }
                 Column {
-                    x: 14; y: parent.height - 66
-                    width: parent.width - 28
-                    spacing: 3
+                    x: 4; y: prev.areaH + 16
+                    width: parent.width - 8
+                    spacing: 4
                     Text {
                         width: parent.width; elide: Text.ElideMiddle
                         text: win.prevPath === "" ? "" : win.shortName(win.prevPath)
                         color: win.cText
-                        font.family: win.ff(Font.DemiBold); font.pixelSize: 13; font.weight: Font.DemiBold
+                        font.family: win.ff(Font.DemiBold); font.pixelSize: 15; font.weight: Font.DemiBold
                     }
                     Text {
                         width: parent.width; elide: Text.ElideRight
@@ -619,6 +667,10 @@ Window {
                 x: 18; anchors.verticalCenter: parent.verticalCenter
                 width: 190; height: 30
                 visible: !win.folderMode
+                SliderWheel {
+                    value: win.thumbSize; from: 110; to: 340; step: 10
+                    onMoved: v => { win.thumbSize = v; win.thumbSizeEdited(v); }
+                }
                 Rectangle { x: 0; y: 11; width: 9; height: 8; radius: 2; color: win.cText3 }
                 Rectangle { x: parent.width - 16; y: 6; width: 16; height: 16; radius: 3; color: win.cText3 }
                 Rectangle {

@@ -1602,6 +1602,7 @@ Scope {
             onPressed: mouse => setFrom(mouse.x)
             onPositionChanged: mouse => { if (pressed) setFrom(mouse.x); }
         }
+        SliderWheel { value: s.value; onMoved: v => s.moved(v) }
     }
 
     component AudioRow: Item {

@@ -12,7 +12,7 @@ Item {
     property string rightLabel: ""
     signal moved(real v)
     signal released()
-    readonly property bool pressed: sma.pressed
+    readonly property bool pressed: sma.pressed || sw.busy
     signal glassFailed()
 
     property color fg: "white"
@@ -242,5 +242,13 @@ Item {
         onPositionChanged: mouse => { if (pressed) setFrom(mouse.x); }
         onReleased: s.released()
         onCanceled: s.released()
+    }
+    SliderWheel {
+        id: sw
+        value: s.value; from: s.from; to: s.to
+        step: s.stepSize > 0 ? Math.max(1, Math.round((s.to - s.from) * 0.03 / s.stepSize)) * s.stepSize : (s.to - s.from) * 0.03
+        snap: s.stepSize
+        onMoved: v => { var k = Math.pow(10, s.decimals); s.moved(Math.round(v * k) / k); }
+        onDone: s.released()
     }
 }

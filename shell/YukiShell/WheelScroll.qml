@@ -9,6 +9,7 @@ WheelHandler {
     target: null
     enabled: !!flick && flick.interactive
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+    property real step: 64   // pixels per wheel notch
 
     function outer(it, self) {
         var p = self ? it : (it ? it.parent : null);
@@ -23,7 +24,8 @@ WheelHandler {
         return true;
     }
     onWheel: e => {
-        var d = e.pixelDelta.y !== 0 ? e.pixelDelta.y : e.angleDelta.y / 120 * 64;
+        // Qt on Wayland gives a wheel notch a 15 px pixelDelta too: only a touchpad (it has a scroll phase) follows its pixels
+        var d = e.phase !== Qt.NoScrollPhase && e.pixelDelta.y !== 0 ? e.pixelDelta.y : e.angleDelta.y / 120 * step;
         if (d === 0) return;
         for (var f = flick; f; f = outer(f, false))
             if (f.interactive && scroll(f, d)) return;
