@@ -51,8 +51,10 @@ Scope {
     // a screen's mode, scale and rotation (Hyprland's transform: 0 standard, 1 90°, 2 180°, 3 270°)
     function monState(m) { return { mode: m.width + "x" + m.height + "@" + Number(m.refreshRate).toFixed(2), scale: m.scale, transform: m.transform || 0 }; }
     function evalMode(name, st, pos) {
+        // a rule without it would drop the menu bar's strip that Hyprland keeps for this screen (monitor.lua)
+        var top = root.bar && root.bar.barReserved(name) ? root.bar.barReserve.top : 0;
         Quickshell.execDetached(["hyprctl", "eval", 'hl.monitor({ output = "' + name + '", mode = "' + st.mode + '", position = "' + pos
-            + '", scale = ' + st.scale + ', transform = ' + st.transform + ' })']);
+            + '", scale = ' + st.scale + ', transform = ' + st.transform + (top > 0 ? ', reserved = { top = ' + top + ' }' : '') + ' })']);
         monRefreshT.restart();
     }
     // after a screen change Settings is centred again: a rotated or rescaled screen left it hanging off the edge, Keep out of reach
@@ -90,8 +92,10 @@ Scope {
         if (!m) return;
         var st = monState(m);
         Quickshell.execDetached(["sh", "-c", 'f="${XDG_CONFIG_HOME:-$HOME/.config}/hypr-yukishell/yukishell/monitor-modes.tsv"; mkdir -p "$(dirname "$f")"; '
-            + '{ [ -f "$f" ] && grep -v "^$1$(printf "\\t")" "$f"; printf "%s\\t%s\\t%s\\t%s\\n" "$1" "$2" "$3" "$4"; } > "$f.tmp" && mv -f "$f.tmp" "$f"',
-            "sh", name, st.mode, String(st.scale), String(st.transform)]);
+            + '{ [ -f "$f" ] && grep -v "^$1$(printf "\\t")" "$f"; printf "%s\\t%s\\t%s\\t%s\\n" "$1" "$2" "$3" "$4"; } > "$f.tmp" && mv -f "$f.tmp" "$f"'
+            // a screen kept for the first time gets a rule now: Hyprland can keep the menu bar's strip on it too
+            + ' && hyprctl eval "if YUKI_BAR_RESERVE then YUKI_BAR_RESERVE($5) end" >/dev/null',
+            "sh", name, st.mode, String(st.scale), String(st.transform), String(root.bar ? root.bar.barWantTop : 0)]);
     }
     function setPrimary(name) {
         var d = displays;

@@ -130,6 +130,29 @@ Scope {
     }
     readonly property real uiScale: Math.max(0.5, Math.min(1.25, (uiScaleAuto ? autoUiScale : 1) * uiScaleManual))
     readonly property int barH: Math.max(14, Math.round(barHeight * uiScale))
+    // Hyprland keeps the bar's strip in the monitor rule (hypr/scripts/monitor.lua) where it can: a restart of the shell then
+    // leaves the windows alone (the bar's own exclusive zone went away with it, every window grew and shrank back)
+    readonly property int barWantTop: barEnabled ? barH : 0
+    FileView {
+        id: barReserveFile
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/hypr/" + Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") + "/yukishell-bar"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: { var f = text().trim().split("\t"); root.barReserve = { top: parseInt(f[0]) || 0, names: f.slice(1) }; root.barReserveKnown = true; barReserveT.restart(); }
+        onLoadFailed: root.barReserveKnown = true
+    }
+    property var barReserve: ({ top: 0, names: [] })   // what monitor.lua reserved, on which screens; none with an older monitor.lua
+    // until the file is read the bar takes no strip of its own: on a restart it would stack on Hyprland's and resize every window
+    property bool barReserveKnown: false
+    function barReserved(name) { return !barReserveKnown || barReserve.names.indexOf(name) >= 0; }
+    onBarWantTopChanged: barReserveT.restart()
+    Timer {
+        id: barReserveT
+        interval: 150
+        onTriggered: if (root.settingsReady && barReserveFile.loaded && root.barReserve.top !== root.barWantTop)
+            Quickshell.execDetached(["hyprctl", "eval", "if YUKI_BAR_RESERVE then YUKI_BAR_RESERVE(" + root.barWantTop + ") end"])
+    }
     signal barRelayout()
     onBarHeightChanged: { if (settingsReady) barRelayoutT.restart(); }
     Timer {
@@ -3250,7 +3273,7 @@ Scope {
         if (clipHistory && barEnabled && settingsReady) clipProbe.running = true;
         else { clipWatchText.running = false; clipWatchImg.running = false; }
     }
-    onSettingsReadyChanged: { clipStart(); emojiEnsure(); }
+    onSettingsReadyChanged: { clipStart(); emojiEnsure(); barReserveT.restart(); }
     onClipHistoryChanged: clipStart()
     Process {
         id: clipProbe
@@ -3620,10 +3643,10 @@ Scope {
         while (b >= 1000 && i < 4) { b /= 1000; i++; }
         return (i === 0 ? b : b.toFixed(b < 10 ? 1 : 0)) + " " + u[i];
     }
-    function fileItems(q, max) {
-        var out = [], home = Quickshell.env("HOME") || "", s = (q || "").toLowerCase();
-        for (var i = 0; i < fileHits.length && out.length < (max || 60); i++) {
-            var raw = fileHits[i], dir = raw.charAt(raw.length - 1) === "/", path = dir ? raw.slice(0, -1) : raw;
+    function fileItems(q, max, hits) {
+        var out = [], home = Quickshell.env("HOME") || "", s = (q || "").toLowerCase(), list = hits || fileHits;
+        for (var i = 0; i < list.length && out.length < (max || 60); i++) {
+            var raw = list[i], dir = raw.charAt(raw.length - 1) === "/", path = dir ? raw.slice(0, -1) : raw;
             var name = path.substring(path.lastIndexOf("/") + 1) || path;
             if (s !== "" && name.toLowerCase().indexOf(s) < 0) continue;   // a hit from the query before this one
             var where = path.substring(0, path.lastIndexOf("/"));
@@ -5294,8 +5317,10 @@ Scope {
             implicitHeight: root.barH + root.popRoom
             color: "transparent"
 
-            exclusionMode: ExclusionMode.Normal
-            exclusiveZone: root.barEnabled ? root.barH : 0
+            // where Hyprland reserves the strip the bar only lies over it; Normal with a zone would sit below that strip. Never
+            // written there: Quickshell sets Normal on every exclusiveZone write, and a reload of the shell writes it again
+            exclusionMode: root.barReserved(perScreen.modelData.name) ? ExclusionMode.Ignore : ExclusionMode.Normal
+            Binding on exclusiveZone { when: !root.barReserved(perScreen.modelData.name); value: root.barEnabled ? root.barH : 0; restoreMode: Binding.RestoreNone }
 
             WlrLayershell.namespace: "yukibar"
             WlrLayershell.layer: WlrLayer.Top
@@ -5400,7 +5425,7 @@ Scope {
                 }
                 function spEscape() {
                     if (clipMenu) clipMenu = false;
-                    else if (spQuery !== "") { spInput.text = ""; appsInput.text = ""; clipInput.text = ""; emojiInput.text = ""; spQuery = ""; }
+                    else if (spQuery !== "") { spInput.text = ""; spQuery = ""; }
                     else if (spMode !== "home") spSetMode("home");
                     else pop = "";
                 }
@@ -5495,8 +5520,11 @@ Scope {
                     if (pop === "wifi") { root.wifiError = ""; root.scanWifi(); root.refreshConnections(); }
                     if (pop === "bt") { root.btError = ""; root.scanBt(); root.refreshBt(); }
                     if (pop === "spot") {
+                        spSnap = true; spSwitching = true;
                         spMode = "home"; spQuery = ""; spSel = 0; spExpanded = ({}); clipMenu = false;
-                        spInput.text = ""; appsInput.text = ""; clipInput.text = ""; emojiInput.text = "";
+                        spInput.text = "";
+                        spSwitching = false; spSnap = false;
+                        root.recentRefresh();   // the Files section is ready when it is picked
                         spFocusTimer.restart();
                     }
                 }
@@ -6115,10 +6143,27 @@ Scope {
                                 }
                             }
                         }
+                        // one workspace per mouse notch and one per touchpad swipe: a swipe sends dozens of small steps, and each
+                        // used to switch, flying through every workspace and back. Told apart by size (Qt calls every Wayland wheel
+                        // a touchpad): a notch is 120 in one event, a swipe's steps add up to that
                         WheelHandler {
+                            id: wsWheel
                             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                            onWheel: event => root.hlWorkspace(event.angleDelta.y > 0 ? "e-1" : "e+1")
+                            property real acc: 0
+                            property bool spent: false
+                            onWheel: event => {
+                                wsWheelEnd.restart();
+                                var d = event.angleDelta.y;
+                                if (Math.abs(d) >= 120) { acc = 0; root.hlWorkspace(d > 0 ? "e-1" : "e+1"); return; }
+                                if (spent) return;
+                                acc += d;
+                                if (Math.abs(acc) < 120) return;
+                                root.hlWorkspace(acc > 0 ? "e-1" : "e+1");
+                                acc = 0;
+                                spent = true;
+                            }
                         }
+                        Timer { id: wsWheelEnd; interval: 220; onTriggered: { wsWheel.acc = 0; wsWheel.spent = false; } }
                     }
 
                     Row {
