@@ -47,9 +47,10 @@ What you get:
 
 Mauve and pink accents, a lot of glass, and an animated wallpaper if you want one.
 
-The current version is **v2.3**: Liquid Glass that does less work, every setting in one folder,
-colours picked by how light they look (OKLCH), buttons you can spam, numbers that hold still, and pictures in Dolphin's order.
-See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.3).
+The current version is **v2.4**: a Spotlight whose search bar stays put while every section opens under it (your recent files too),
+menus that switch without jumping, windows that hold still when the shell restarts, workspace scrolling that never scrolls the page,
+tray icons that fade in and out, and scale and rotation for each screen.
+See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.4).
 
 ## Contents
 
