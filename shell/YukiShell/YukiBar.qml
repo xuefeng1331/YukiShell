@@ -5546,7 +5546,7 @@ Scope {
                     live: false
                     paintCursor: false
                     property real takenAt: 0
-                    function grab() { if (captureSource && typeof captureFrame === "function") { captureFrame(); takenAt = Date.now(); ui.snapFresh = true; snapStale.restart(); } }
+                    function grab() { if (captureSource && !letting && typeof captureFrame === "function") { captureFrame(); takenAt = Date.now(); ui.snapFresh = true; snapStale.restart(); } }
                 }
                 property bool snapFresh: false
                 Timer {
@@ -5726,7 +5726,7 @@ Scope {
                         function recapture() {
                             for (var q = 0; q < wrep.count; q++) {
                                 var it = wrep.itemAt(q);
-                                if (it && it.cap && it.cap.captureSource !== null && typeof it.cap.captureFrame === "function") it.cap.captureFrame();
+                                if (it && it.cap && it.cap.captureSource !== null && !it.cap.letting && typeof it.cap.captureFrame === "function") it.cap.captureFrame();
                             }
                         }
                         Connections {

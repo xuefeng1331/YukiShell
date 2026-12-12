@@ -7,13 +7,22 @@ ScreencopyView {
     property var source: null
     property bool kicked: false
     property int tries: 0
-    captureSource: kicked ? null : source
+    // Never let go of a capture while a frame may be on its way: Hyprland's answer then reaches an object that is gone and it ends
+    // the whole Wayland connection ("invalid object", the shell crashed; MacShell #41). So a source that goes away, a switch to
+    // another one, or a kick first stops asking for frames and lets go a moment later.
+    property var held: null
+    readonly property var target: kicked ? null : source
+    readonly property bool letting: held !== target
+    captureSource: held
+    onTargetChanged: if (held === null) held = target; else letGo.restart();
+    Component.onCompleted: held = target
+    Timer { id: letGo; interval: 250; onTriggered: { v.held = v.target; if (v.kicked && v.held === null) rearm.restart(); } }
     onSourceChanged: tries = 0
     onHasContentChanged: {
         if (hasContent) tries = 0;
         else if (source !== null && !kicked) kick();
     }
-    function kick() { kicked = true; rearm.restart(); }
+    function kick() { kicked = true; }   // detached once the grace is over, attached again 250 ms after that
 
     // paced frames for the glass (see swapAt in shell.qml): with pace set to the hub, a Capture that is wanted asks for a frame when
     // our last frame is on screen, and no more often than minGap ms
@@ -25,7 +34,7 @@ ScreencopyView {
     Connections { target: v.wanted ? v.pace : null; function onCopyNow() { v.ask(); } }
     Timer { id: gapT; onTriggered: v.ask() }
     function ask() {
-        if (!wanted || captureSource === null) return;
+        if (!wanted || captureSource === null || letting) return;
         var n = Date.now(), left = askedAt + minGap - n;
         if (left > 0) { gapT.interval = left; gapT.restart(); return; }
         if (pace && !pace.copyOk()) return;   // the copyNow after our frames settle asks again

@@ -6425,7 +6425,7 @@ Scope {
                         Timer {
                             interval: 33; repeat: true; triggeredOnStart: true
                             running: tearGhost.isWin && tearWin.visible && tearGhost.visible && gsv.captureSource !== null
-                            onTriggered: if (typeof gsv.captureFrame === "function") gsv.captureFrame()
+                            onTriggered: if (!gsv.letting && typeof gsv.captureFrame === "function") gsv.captureFrame()   // none while letting go (MacShell #41)
                         }
                         layer.enabled: true
                         layer.effect: MultiEffect { maskEnabled: true; maskSource: gsvMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
@@ -7193,12 +7193,12 @@ Scope {
                                             Timer {
                                                 interval: hh.hovered ? 100 : 6000; repeat: true
                                                 running: !ui.tucked && !root.previewHold && !cell.closingWin && sv.captureSource !== null
-                                                onTriggered: if (typeof sv.captureFrame === "function") sv.captureFrame()
+                                                onTriggered: if (!sv.letting && typeof sv.captureFrame === "function") sv.captureFrame()
                                             }
                                             Timer {
                                                 id: settleShot
                                                 interval: 450
-                                                onTriggered: if (!ui.tucked && !cell.closingWin && sv.captureSource !== null && typeof sv.captureFrame === "function") sv.captureFrame()
+                                                onTriggered: if (!ui.tucked && !cell.closingWin && sv.captureSource !== null && !sv.letting && typeof sv.captureFrame === "function") sv.captureFrame()
                                             }
                                             Connections {
                                                 target: ui
