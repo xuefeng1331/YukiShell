@@ -720,8 +720,11 @@ Scope {
                         readonly property string effClass: root.sizeClass(effSpan, wtype)
                         property real dragDX: 0
                         property real dragDY: 0
-                        x: wx + dragDX
-                        y: wy + dragDY
+                        // drawn inside the screen even when it got smaller (rescaled, rotated); the saved spot is kept for when it grows back
+                        readonly property real bx: Math.max(0, Math.min(ui.width - width, wx))
+                        readonly property real by: Math.max(0, Math.min(ui.height - height, wy))
+                        x: bx + dragDX
+                        y: by + dragDY
                         readonly property var baseDims: root.dims(effSpan)
                         readonly property real radiusPx: 28 * root.widgetScale * (effClass === "small" ? 168 / 158 : (effClass === "medium" ? 358 / 338 : 1))
                         width: baseDims[0]
@@ -761,14 +764,14 @@ Scope {
                             onPositionChanged: mouse => {
                                 if (!pressed) return;
                                 var p = mapToItem(ui, mouse.x, mouse.y);
-                                var nx = Math.max(0, Math.min(ui.width - ww.width, ww.wx + (p.x - px)));
-                                var ny = Math.max(0, Math.min(ui.height - ww.height, ww.wy + (p.y - py)));
-                                ww.dragDX = nx - ww.wx;
-                                ww.dragDY = ny - ww.wy;
+                                var nx = Math.max(0, Math.min(ui.width - ww.width, ww.bx + (p.x - px)));
+                                var ny = Math.max(0, Math.min(ui.height - ww.height, ww.by + (p.y - py)));
+                                ww.dragDX = nx - ww.bx;
+                                ww.dragDY = ny - ww.by;
                                 root.setGhost(ww.wid, root.nearestFreeSlot(ww.wid, nx, ny, ww.wspan), ww.wspan);
                             }
                             onReleased: {
-                                root.moveWidget(ww.wid, ww.wx + ww.dragDX, ww.wy + ww.dragDY);
+                                root.moveWidget(ww.wid, ww.bx + ww.dragDX, ww.by + ww.dragDY);
                                 ww.dragDX = 0; ww.dragDY = 0;
                                 root.dragGhost = null;
                             }
