@@ -10,7 +10,8 @@ BEGIN { for (i = 0; i < 256; i++) hex[sprintf("%02X", i)] = sprintf("%c", i) }
     if (!match($0, /href="file:\/\/[^"]*"/)) next
     u = substr($0, RSTART + 13, RLENGTH - 14)
     m = match($0, /modified="[^"]*"/) ? substr($0, RSTART + 10, RLENGTH - 11) : ""
-    gsub(/&amp;/, "\\&", u)
+    gsub(/&apos;|&#39;/, "\047", u); gsub(/&quot;/, "\"", u); gsub(/&lt;/, "<", u); gsub(/&gt;/, ">", u)   # GLib writes it\047s as it&apos;s
+    gsub(/&amp;/, "\\&", u)   # last: a file really named "&apos;" is written &amp;apos;
     out = ""
     while (match(u, /%[0-9A-Fa-f][0-9A-Fa-f]/)) { out = out substr(u, 1, RSTART - 1) hex[toupper(substr(u, RSTART + 1, 2))]; u = substr(u, RSTART + 3) }
     print m "\t" out u

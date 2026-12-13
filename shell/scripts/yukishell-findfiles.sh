@@ -9,7 +9,7 @@ if [ -n "$fd" ]; then
 else
     lq=$(printf '%s' "$q" | sed 's/[][*?\\]/\\&/g')
     find "$dir" -mindepth 1 -name '.*' -prune -o \( -type d -iname "*$lq*" -printf '%p/\n' \) -o \( -iname "*$lq*" -print \) 2>/dev/null | head -n 400
-fi | awk -v q="$q" 'BEGIN { q = tolower(q) } {
+fi | Q=$q awk 'BEGIN { q = tolower(ENVIRON["Q"]) } {   # not -v: it turns "\\" in the query into escapes
     p = $0; sub(/\/$/, "", p); n = tolower(p); sub(/.*\//, "", n)
     r = (n == q) ? 0 : (index(n, q) == 1 ? 1 : 2)
     printf "%d\t%d\t%s\n", r, gsub(/\//, "/", p), $0

@@ -15,4 +15,4 @@ if [ -z "$(printf '%s' "$text" | tr -d '[:space:]')" ]; then
     exit 0
 fi
 printf '%s' "$text" | wl-copy
-notify-send -a yukishell "Text copied" "$(printf '%s' "$text" | head -c 300)"
+notify-send -a yukishell "Text copied" "$(printf '%s' "$text" | head -c 300 | iconv -c -f utf-8 -t utf-8 2>/dev/null)"   # -c: a cut in the middle of "ệ" made notify-send refuse it

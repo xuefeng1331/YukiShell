@@ -7,7 +7,7 @@ blend() {
     k=$(printf '%s|%s' "$light" "$dark" | md5sum | cut -c1-12)
     out="$cache/$k-$1.jpg"
     [ -s "$out" ] || nice -n 15 magick "$light" "$dark" -resize 2560x\> -compose blend -define compose:args="$1" -composite -quality 92 "$out" 2>/dev/null \
-        || nice -n 15 magick "$dark" "$light" -resize 2560x\> -compose dissolve -define compose:args="$1" -composite -quality 92 "$out"
+        || nice -n 15 magick "$light" "$dark" -resize 2560x\> -compose dissolve -define compose:args="$1" -composite -quality 92 "$out"
     printf '%s' "$out"
 }
 

@@ -41,6 +41,7 @@ Scope {
     // ── selection (path → true) ──
     property var selection: ({})
     readonly property int selectionCount: Object.keys(selection).length
+    function keepUnreadable(p) { Quickshell.execDetached(["sh", "-c", "[ -s \"$1\" ] && cp -f -- \"$1\" \"$1.unreadable\" && for i in 1 2 3 4 5 6 7 8 9 10; do notify-send -a yukibar 'Settings could not be read' \"Kept as $1.unreadable. Using the defaults until it is fixed.\" && break; sleep 1; done", "sh", p]); }   // a typo in a hand edit: keep the file before the next save writes over it
     function isSelected(path) { return selection[path] === true; }
     function selectOnly(path) { var m = {}; m[path] = true; selection = m; }
     function clearSelection() { if (selectionCount > 0) selection = ({}); }
@@ -260,7 +261,7 @@ Scope {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: { try { root.folderColors = JSON.parse(text()); } catch (e) { root.folderColors = ({}); } }
+        onLoaded: { try { root.folderColors = JSON.parse(text()); } catch (e) { root.folderColors = ({}); root.keepUnreadable(path); } }
     }
     // ── folder glyphs (the symbol on a folder: code, music, games, ...) ──
     // The icon pack ships folder_color_<colour>_<glyph>.svg. path → glyph name, kept in ~/.config/hypr-yukishell/yukishell/desktop-glyphs.json.
@@ -272,7 +273,7 @@ Scope {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: { try { root.folderGlyphs = JSON.parse(text()); } catch (e) { root.folderGlyphs = ({}); } }
+        onLoaded: { try { root.folderGlyphs = JSON.parse(text()); } catch (e) { root.folderGlyphs = ({}); root.keepUnreadable(path); } }
     }
     function setFolderGlyph(paths, name) {
         setFolderPic(paths, "");
@@ -289,7 +290,7 @@ Scope {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: { try { root.folderEmoji = JSON.parse(text()); } catch (e) { root.folderEmoji = ({}); } }
+        onLoaded: { try { root.folderEmoji = JSON.parse(text()); } catch (e) { root.folderEmoji = ({}); root.keepUnreadable(path); } }
     }
     // the first emoji of a text (a pasted sentence would not fit on a folder): one symbol with its variation selector / skin tone / keycap
     // mark, a flag (two regional indicators) or a whole ZWJ sequence (family, profession, ...)
@@ -355,7 +356,7 @@ Scope {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: { try { root.folderPics = JSON.parse(text()); } catch (e) { root.folderPics = ({}); } }
+        onLoaded: { try { root.folderPics = JSON.parse(text()); } catch (e) { root.folderPics = ({}); root.keepUnreadable(path); } }
     }
     function setFolderPic(paths, file) {
         var m = {}, had = false; for (var k in folderPics) m[k] = folderPics[k];
@@ -530,7 +531,7 @@ Scope {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: { try { root.places = JSON.parse(text()); } catch (e) { root.places = ({}); } }
+        onLoaded: { try { root.places = JSON.parse(text()); } catch (e) { root.places = ({}); root.keepUnreadable(path); } }
     }
 
     function savePlaces() {
@@ -1320,6 +1321,7 @@ Scope {
                             }
                             function commit() {
                                 var it = item, t = nameIn.text.trim();
+                                if (t.indexOf("/") >= 0 || t === "." || t === "..") return;   // "../x" moved the file off the desktop: stay open to fix it
                                 open = false;
                                 if (!it || t === "" || t === it.name) return;
                                 Quickshell.execDetached(["sh", "-c", "if [ ! -e \"$2/$3\" ] && [ ! -L \"$2/$3\" ]; then mv -- \"$1\" \"$2/$3\"; fi", "sh", it.path, root.dir, t]);

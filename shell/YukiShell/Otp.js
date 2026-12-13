@@ -18,7 +18,9 @@ function code(text) {
     while ((m = re.exec(s)) !== null) {
         var digits = m[2].replace(/[ -]/g, "");
         if (/^(19|20)\d\d$/.test(digits)) continue;                      // a year
-        var pos = m.index + m[1].length, d = 1e9;
+        var pos = m.index + m[1].length, d = 1e9, before = s.substring(Math.max(0, pos - 24), pos);
+        if (/\d[ .-]$/.test(before)) continue;                          // the end of a phone number: "Call 1800 5555"
+        if (/\b(?:order|account|acct|card|ending(?: in)?|invoice|ticket|call|phone|tel|hotline)\s*(?:no\.?|number)?\s*[:#]?\s*$/i.test(before)) continue;   // "order 88123456", "account ending 4821"
         for (var i = 0; i < keys.length; i++) d = Math.min(d, Math.abs(keys[i] - pos));
         if (d < bestD) { bestD = d; best = digits; }
     }

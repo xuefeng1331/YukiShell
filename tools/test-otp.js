@@ -23,6 +23,9 @@ const no = [
     "Lunch at 12:30, 4 people",
     "Open https://example.com/reset?token=938271 to verify",         // inside a link
     "Your PIN expires on 2026-12-31",
+    "Your PIN was changed. Call 1800 5555 if this wasn't you",       // the end of a phone number
+    "Use code SAVE20 to get 20% off your order 88123456",            // an order number without #
+    "2FA was turned on for the account ending 4821",
     "",
 ];
 for (const text of no) assert.strictEqual(O.code(text), "", text);

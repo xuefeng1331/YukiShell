@@ -86,7 +86,8 @@ Scope {
                 if (o.sw) root.sw = o.sw;
                 if (o.recents) root.recents = o.recents;
                 if (o.snoozes) root.snoozes = o.snoozes;
-            } catch (e) { }
+                if (o.lastMinute) root.lastMinute = o.lastMinute;   // a reload in the minute an alarm rang doesn't ring it again
+            } catch (e) { Quickshell.execDetached(["sh", "-c", "[ -s \"$1\" ] && cp -f -- \"$1\" \"$1.unreadable\" && for i in 1 2 3 4 5 6 7 8 9 10; do notify-send -a yukibar 'Settings could not be read' \"Kept as $1.unreadable. Using the defaults until it is fixed.\" && break; sleep 1; done", "sh", path]); }   // keep the alarms before the next save writes the defaults over them
             root.loaded = true;
             root.refreshTz();
         }
@@ -101,7 +102,7 @@ Scope {
     function save() { if (loaded) saveLater.restart(); }
     function saveNow() {
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/hypr-yukishell/yukishell\" && printf '%s\\n' \"$1\" > \"$HOME/.config/hypr-yukishell/yukishell/clock.json.tmp\" && mv -f \"$HOME/.config/hypr-yukishell/yukishell/clock.json.tmp\" \"$HOME/.config/hypr-yukishell/yukishell/clock.json\"",
-            "sh", JSON.stringify({ alarms: alarms, cities: cities, timer: timer, sw: sw, recents: recents, snoozes: snoozes, ringing: ringing }, null, 1)]);
+            "sh", JSON.stringify({ alarms: alarms, cities: cities, timer: timer, sw: sw, recents: recents, snoozes: snoozes, ringing: ringing, lastMinute: lastMinute }, null, 1)]);
     }
 
     function addAlarm(h, m, label, days) {
