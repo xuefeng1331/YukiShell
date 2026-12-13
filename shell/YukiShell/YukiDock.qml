@@ -133,7 +133,7 @@ Scope {
     property real glassLiquid: 1.5
     property bool glassLive: true
     readonly property bool glassRT: glassLive
-    property real glassBlur: 5
+    property real glassBlur: 6
     readonly property real dockBlurBoost: 0
     property bool glassDebug: false
     property string wallpaperPath: ""
@@ -151,8 +151,8 @@ Scope {
     property bool bounceOnLaunch: true
     property bool desktopIcons: true      // files, folders and .desktop shortcuts from the XDG Desktop folder (Desktop.qml)
     property int desktopIconSize: 48
-    property bool showRecents: true       // the last few apps you quit, after the running ones
-    property bool showDownloads: true     // the Downloads stack by the Settings button
+    property bool showRecents: false       // the last few apps you quit, after the running ones
+    property bool showDownloads: false     // the Downloads stack by the Settings button
     property bool showTrash: true         // the Trash, last in the Dock
     property var recentApps: []           // desktop ids, newest first
     property bool showThumbs: true
@@ -176,7 +176,7 @@ Scope {
         return Qt.rgba(c.r + (t.r - c.r) * k, c.g + (t.g - c.g) * k, c.b + (t.b - c.b) * k, c.a);
     }
     property bool iconTint: false
-    property string iconTintColor: "#eeacbe"
+    property string iconTintColor: "#ffb0ce"
     property real iconTintStrength: 1.0
     readonly property var tintChoices: [
         { name: "Blue",     c: "#0a84ff" }, { name: "Purple", c: "#bf5af2" }, { name: "Pink",  c: "#ff375f" },
@@ -2728,7 +2728,7 @@ Scope {
                             from: 0; to: 80; stepSize: 1
                             value: root.glassBlur
                             leftLabel: I18n.tr("Sharp"); rightLabel: I18n.tr("Very blurry")
-                            resetValue: 5
+                            resetValue: 6
                             onMoved: v => root.setLook("glassBlur", Math.round(v))
                         }
                     }
@@ -3674,7 +3674,7 @@ Scope {
                             from: 0; to: 1; stepSize: 0.05
                             value: root.bar ? root.bar.mwGlow : 0.6
                             leftLabel: I18n.tr("Off"); rightLabel: I18n.tr("Vivid")
-                            resetValue: 0.6
+                            resetValue: 0.75
                             onMoved: v => { if (root.bar) root.bar.mwGlow = Math.round(v * 100) / 100; }
                         }
                     }
@@ -4152,7 +4152,7 @@ Scope {
                         t: pal; title: I18n.tr("Banner duration")
                         subtitle: (root.bar ? root.bar.notifBannerSecs : 6) + I18n.tr(" seconds, unless the app asks for something else (urgent ones stay 10 s)")
                         SSlider {
-                            t: pal; from: 3; to: 15; stepSize: 1; resetValue: 6
+                            t: pal; from: 3; to: 15; stepSize: 1; resetValue: 7
                             leftLabel: "3 s"; rightLabel: "15 s"
                             value: root.bar ? root.bar.notifBannerSecs : 6
                             onMoved: v => { if (root.bar) root.bar.notifBannerSecs = Math.round(v); }
@@ -4757,7 +4757,7 @@ Scope {
                     t: pal
                     SRow {
                         t: pal; title: I18n.tr("Key repeat rate")
-                        SSlider { t: pal; resetValue: 35; leftLabel: I18n.tr("Slow"); rightLabel: I18n.tr("Fast"); from: 10; to: 80; value: root.bar ? root.bar.kbRepeatRate : 35; onMoved: v => { if (root.bar) root.bar.kbRepeatRate = Math.round(v); } }
+                        SSlider { t: pal; resetValue: 36; leftLabel: I18n.tr("Slow"); rightLabel: I18n.tr("Fast"); from: 10; to: 80; value: root.bar ? root.bar.kbRepeatRate : 35; onMoved: v => { if (root.bar) root.bar.kbRepeatRate = Math.round(v); } }
                     }
                     SRow {
                         t: pal; title: I18n.tr("Delay until repeat")
@@ -5055,7 +5055,7 @@ Scope {
                             from: 0; to: 30; stepSize: 1
                             value: root.bar ? root.bar.cursorHideIdle : 10
                             leftLabel: I18n.tr("Never"); rightLabel: "30 s"
-                            resetValue: 10
+                            resetValue: 0
                             onMoved: v => { if (root.bar) root.bar.cursorHideIdle = Math.round(v); }
                         }
                     }

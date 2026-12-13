@@ -88,7 +88,7 @@ Scope {
     readonly property real visGain: (hub && hub.bar) ? hub.bar.visGain : 2.0
     readonly property int visCount: (hub && hub.bar) ? hub.bar.visCount : 128
     readonly property real visWidth: (hub && hub.bar) ? hub.bar.visWidth : 0.7
-    readonly property real mwGlow: (hub && hub.bar) ? hub.bar.mwGlow : 0.6
+    readonly property real mwGlow: (hub && hub.bar) ? hub.bar.mwGlow : 0.75
     readonly property bool mwMotion: (hub && hub.bar) ? hub.bar.mwMotion && !hub.bar.reduceMotion : true
     readonly property string mwBar: (hub && hub.bar) ? hub.bar.mwBar : "slim"
     readonly property string mwVisMode: (hub && hub.bar) ? hub.bar.mwVisMode : "ambient"
@@ -365,8 +365,8 @@ Scope {
             var ss = root.screenSize();
             root.applySettings({ widgets: [
                 { id: "wplayer", type: "player", style: "liquid", size: "medium", span: "3x1", x: root.gridLeft, y: root.gridTop },
-                { id: "wweather", type: "weather", style: "liquid", size: "medium", span: "2x1",
-                  x: ss[0] - root.gridRight - root.dims("2x1")[0], y: root.gridTop } ] });
+                { id: "wweather", type: "weather", style: "liquid", size: "large", span: "2x2",
+                  x: ss[0] - root.gridRight - root.dims("2x2")[0], y: root.gridTop } ] });
             root.ready = true;
             root.scheduleSave();
             root.refresh();

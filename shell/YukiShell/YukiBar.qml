@@ -174,13 +174,13 @@ Scope {
     property real glassRim: 0.45
     property real glassGrain: 0.015
     property real glassLiquid: 1.5
-    property real glassBlur: 5
+    property real glassBlur: 6
     // menuStyle "blur" is Acrylic: the Liquid Glass pipeline without refraction or rim, blurred 24 more; "normal" is a plain panel
     readonly property bool acrylic: barStyle === "blur"
     readonly property real glassLiquidEff: acrylic ? 0 : glassLiquid
     readonly property real glassRimEff: acrylic ? 0 : glassRim
     readonly property real glassBlurEff: acrylic ? glassBlur + 24 : glassBlur
-    property int kbRepeatRate: 35
+    property int kbRepeatRate: 36
     property int kbRepeatDelay: 250
     property real mouseSens: 0
     property bool mouseNatural: false
@@ -198,10 +198,10 @@ Scope {
     property bool cursorHideTyping: false
     property bool windowBar: false
     property bool windowBarTitle: true
-    property real cursorHideIdle: 10
+    property real cursorHideIdle: 0
     property bool cursorFollowFocus: true
     property bool cursorWarpWs: false
-    property bool cursorShake: true
+    property bool cursorShake: false
     property real cursorZoom: 1.0
     readonly property string cursorScript: decodeURIComponent(String(Qt.resolvedUrl("assets/cursors.py")).replace(/^file:\/\//, ""))
     readonly property string cursorLook: cursorTheme + "|" + cursorSize
@@ -332,7 +332,7 @@ Scope {
     property string lockClockMaterial: "glass"
     property real lockClockIntensity: 0.099
     property string lockClockTint: "#EEACBE"
-    property string lockClockDate: "long"
+    property string lockClockDate: "short"
     property string lockNickname: ""   // shown on the lock screen instead of the full name, when set
     readonly property var lockClockPresets: ({
         glass:   { f: "rounded",   w: 680, m: "glass", i: 0.6,  d: "long" },
@@ -364,7 +364,7 @@ Scope {
     property bool barGlass: true
     property real barBgOpacity: 0.10
     property bool glassRealtime: true
-    property bool liveWallGlass: true
+    property bool liveWallGlass: false
     property bool wallPauseCovered: false
     property bool wallUserPaused: false
     property bool showWallButton: true
@@ -401,7 +401,7 @@ Scope {
     property real visGain: 2.0
     property int visCount: 128
     property real visWidth: 0.7
-    property real mwGlow: 0.6
+    property real mwGlow: 0.75
     property bool mwMotion: true
     property string mwBar: "slim"
     property string mwVisMode: "ambient"
@@ -3047,9 +3047,9 @@ Scope {
     }
     property bool nightOn: false
     OwnedProcess { id: nightProc; cmd: ["hyprsunset", "-t", String(root.nightTemp)]; running: root.nightOn }
-    property bool keepAwake: false
+    property bool keepAwake: true
     property int idleLockMins: 0
-    property int idleScreenMins: 0
+    property int idleScreenMins: 5
     IdleMonitor {
         enabled: root.settingsReady && root.idleLockMins > 0 && !root.keepAwake && !root.gaming
         timeout: root.idleLockMins * 60
@@ -4579,7 +4579,7 @@ Scope {
 
     signal notifPopRequest(bool open)
     property bool notifDnd: false
-    property int notifBannerSecs: 6
+    property int notifBannerSecs: 7
     property var notifMutedApps: []
     property var notifAppsSeen: []
     property bool focusSchedule: false
@@ -4928,7 +4928,7 @@ Scope {
     }
     function wpIsVideo(p) { return /[.](mp4|webm|mkv|mov|m4v)$/i.test(p || ""); }
     readonly property string setwallScript: Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-setwall.sh"
-    property string wallpaperAppearance: "dark"
+    property string wallpaperAppearance: "auto"
     property string wpPairLight: ""
     property string wpPairDark: ""
     readonly property bool wpHasPair: wpPairLight !== "" && wpPairDark !== ""
