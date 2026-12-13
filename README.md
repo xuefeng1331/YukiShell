@@ -47,10 +47,9 @@ What you get:
 
 Mauve and pink accents, a lot of glass, and an animated wallpaper if you want one.
 
-The current version is **v2.4**: a Spotlight whose search bar stays put while every section opens under it (your recent files too),
-menus that switch without jumping, windows that hold still when the shell restarts, workspace scrolling that never scrolls the page,
-tray icons that fade in and out, and scale and rotation for each screen.
-See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.4).
+The current version is **v2.5**: Spotlight's Files section opens at its own size and previews big photos at once,
+Super + scroll wheel switches one workspace per notch, and Control Center's sliders wear your accent color.
+See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.5).
 
 ## Contents
 
