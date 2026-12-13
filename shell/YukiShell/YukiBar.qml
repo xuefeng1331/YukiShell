@@ -10404,7 +10404,6 @@ Scope {
                     whiteEdge: false
                     grain: root.glassGrain
                     blur: root.glassBlurEff
-                    blurMul: 2.0
                     debug: root.glassDebug
                     onFailed: root.glassState = "failed"
                 }
@@ -10467,7 +10466,7 @@ Scope {
                             GGlass { anchors.fill: parent; gx: spg; cornerR: 24; thickness: 22; strengthMul: 1.0; shadowAmt: 0.08 }
                             HoverHandler { id: pillHover }
                             ContourGlow { cornerR: 24; hovered: pillHover.hovered; at: pillHover.point.position; glowColor: spotPal.dark ? "white" : root.accent }
-                            MenuBorder { amount: 0.5; anchors.fill: parent; cornerR: 24; dark: spotPal.dark; tint: root.menuBorderColor }
+                            MenuBorder { anchors.fill: parent; cornerR: 24; dark: spotPal.dark; tint: root.menuBorderColor }
                             Glyph {
                                 x: 18; anchors.verticalCenter: parent.verticalCenter
                                 width: 18; height: 18
@@ -10586,7 +10585,7 @@ Scope {
                         visible: opacity > 0
                         Behavior on opacity { enabled: !ui.spSnap; NumberAnimation { duration: root.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
                         GGlass { anchors.fill: parent; gx: spg; cornerR: 26; thickness: 26; strengthMul: 1.0; shadowAmt: 0.12 }
-                        MenuBorder { amount: 0.5; anchors.fill: parent; cornerR: 26; dark: spotPal.dark; tint: root.menuBorderColor }
+                        MenuBorder { anchors.fill: parent; cornerR: 26; dark: spotPal.dark; tint: root.menuBorderColor }
                         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }   // a click on bare glass would reach the backdrop and close Spotlight
                     }
                     Item {
@@ -11099,7 +11098,7 @@ Scope {
                             width: 250
                             height: 3 * 40 + 12
                             GGlass { anchors.fill: parent; gx: spg; cornerR: 20; thickness: 26; strengthMul: 1.0; shadowAmt: 0.26 }
-                            MenuBorder { amount: 0.5; anchors.fill: parent; cornerR: 20; dark: spotPal.dark; tint: root.menuBorderColor }
+                            MenuBorder { anchors.fill: parent; cornerR: 20; dark: spotPal.dark; tint: root.menuBorderColor }
                             Column {
                                 x: 6; y: 6
                                 width: parent.width - 12
