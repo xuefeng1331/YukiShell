@@ -200,7 +200,8 @@ Item {
     Item {
         id: bubble
         z: 10
-        readonly property bool on: s.showValue && s.enabled && (sma.containsMouse || sma.pressed)
+        // while dragging or wheeling, then on hover over the knob only; a drag that ends on the knob waits until the pointer leaves it
+        readonly property bool on: s.showValue && s.enabled && (sma.pressed || sw.busy || (sma.overKnob && !sma.justSet))
         opacity: on ? 1 : 0
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: bubble.on ? 120 : 220; easing.type: Easing.OutCubic } }
@@ -231,6 +232,11 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         preventStealing: true
+        readonly property bool overKnob: containsMouse && Math.abs(mouseX - (knob.x + knob.width / 2)) <= knob.width / 2 + 4
+                                         && Math.abs(mouseY - s.cy) <= knob.height / 2 + 5
+        property bool justSet: false
+        onOverKnobChanged: if (!overKnob) justSet = false
+        onExited: justSet = false
         function setFrom(mx) {
             var p = Math.max(0, Math.min(1, (mx - s.trackX) / s.trackW));
             var v = s.from + p * (s.to - s.from);
@@ -240,15 +246,16 @@ Item {
         }
         onPressed: mouse => setFrom(mouse.x)
         onPositionChanged: mouse => { if (pressed) setFrom(mouse.x); }
-        onReleased: s.released()
-        onCanceled: s.released()
+        onReleased: { justSet = overKnob; s.released(); }
+        onCanceled: { justSet = overKnob; s.released(); }
     }
     SliderWheel {
         id: sw
+        hoverSource: sma
         value: s.value; from: s.from; to: s.to
         step: s.stepSize > 0 ? Math.max(1, Math.round((s.to - s.from) * 0.03 / s.stepSize)) * s.stepSize : (s.to - s.from) * 0.03
         snap: s.stepSize
         onMoved: v => { var k = Math.pow(10, s.decimals); s.moved(Math.round(v * k) / k); }
-        onDone: s.released()
+        onDone: { sma.justSet = sma.overKnob; s.released(); }
     }
 }

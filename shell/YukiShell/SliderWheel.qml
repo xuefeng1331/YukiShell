@@ -27,9 +27,20 @@ Item {
         return null;
     }
     Connections { target: w.page; function onContentYChanged() { w.pageMovedAt = Date.now(); } }
+    // the slider's own hover MouseArea, when it has one: a HoverHandler up here hides the hover from every MouseArea under it
+    // (even with blocking: false, Qt 6.12), so the slider never saw the pointer leave and its value bubble stayed up
+    property MouseArea hoverSource: null
+    function hoverAt(h, p) { w.armed = h && Date.now() - w.pageMovedAt > 150; w.p0 = p; }
+    function moveAt(p) { if (!w.armed && Math.abs(p.x - w.p0.x) + Math.abs(p.y - w.p0.y) > 1) w.armed = true; }
     HoverHandler {
-        onHoveredChanged: { w.armed = hovered && Date.now() - w.pageMovedAt > 150; w.p0 = point.scenePosition; }
-        onPointChanged: if (hovered && !w.armed && Math.abs(point.scenePosition.x - w.p0.x) + Math.abs(point.scenePosition.y - w.p0.y) > 1) w.armed = true
+        enabled: !w.hoverSource
+        onHoveredChanged: w.hoverAt(hovered, point.scenePosition)
+        onPointChanged: if (hovered) w.moveAt(point.scenePosition)
+    }
+    Connections {
+        target: w.hoverSource
+        function onContainsMouseChanged() { var m = w.hoverSource; w.hoverAt(m.containsMouse, m.mapToItem(null, m.mouseX, m.mouseY)); }
+        function onPositionChanged() { var m = w.hoverSource; if (m.containsMouse) w.moveAt(m.mapToItem(null, m.mouseX, m.mouseY)); }
     }
     WheelHandler {
         target: null

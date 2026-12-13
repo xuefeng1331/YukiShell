@@ -1646,7 +1646,7 @@ Scope {
             cursorShape: Qt.PointingHandCursor
             onClicked: s.leftClicked()
         }
-        SliderWheel { value: s.value; onMoved: v => s.moved(v) }
+        SliderWheel { hoverSource: sma; value: s.value; onMoved: v => s.moved(v) }
     }
 
     component AudioRow: Item {
