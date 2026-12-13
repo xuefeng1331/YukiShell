@@ -1564,7 +1564,7 @@ Scope {
             width: Math.max(0, Math.min(1, s.value)) * s.trackW
             height: 4; radius: 2
             anchors.verticalCenter: parent.verticalCenter
-            color: s.t.ink
+            color: root.accent   // the value and its knob in the accent, like the switched-on controls
         }
         Glyph {
             x: s.width - 20; anchors.verticalCenter: parent.verticalCenter
@@ -1592,7 +1592,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 radius: knob.rad
-                color: s.t.fg
+                color: root.accent
                 opacity: s.gx ? Math.max(0, 1 - s.pressT * 1.4) : 1
             }
             Loader {
@@ -1615,15 +1615,15 @@ Scope {
                             width: Math.max(0, Math.min(1, s.value)) * s.trackW
                             height: 4; radius: 2
                             anchors.verticalCenter: parent.verticalCenter
-                            color: Qt.rgba(s.t.fg.r, s.t.fg.g, s.t.fg.b, 0.9)
+                            color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.9)
                         }
                     }
                     Rectangle {
                         anchors.fill: parent
                         radius: knob.rad
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: Qt.rgba(s.t.fg.r, s.t.fg.g, s.t.fg.b, 0.62) }
-                            GradientStop { position: 1.0; color: Qt.rgba(s.t.fg.r, s.t.fg.g, s.t.fg.b, 0.42) }
+                            GradientStop { position: 0.0; color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.62) }
+                            GradientStop { position: 1.0; color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.42) }
                         }
                     }
                 }
