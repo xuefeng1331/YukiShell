@@ -66,21 +66,6 @@ Canvas {
             c.lineWidth = 0.05 * H;
             arrowHead(0.90 * W, 0.20 * H, 1, 0.20 * W);
             arrowHead(0.10 * W, 0.80 * H, -1, 0.20 * W);
-        } else if (kind === "lyrics") {
-            c.lineWidth = 0.085 * H;
-            var bx = 0.06 * W, by = 0.10 * H, bw = 0.88 * W, bh = 0.66 * H, br = 0.18 * H;
-            c.beginPath();
-            c.moveTo(bx + br, by); c.lineTo(bx + bw - br, by);
-            c.quadraticCurveTo(bx + bw, by, bx + bw, by + br); c.lineTo(bx + bw, by + bh - br);
-            c.quadraticCurveTo(bx + bw, by + bh, bx + bw - br, by + bh); c.lineTo(0.42 * W, by + bh);
-            c.lineTo(0.20 * W, 0.94 * H); c.lineTo(0.24 * W, by + bh);
-            c.lineTo(bx + br, by + bh);
-            c.quadraticCurveTo(bx, by + bh, bx, by + bh - br); c.lineTo(bx, by + br);
-            c.quadraticCurveTo(bx, by, bx + br, by);
-            c.closePath();
-            c.stroke();
-            c.beginPath(); c.moveTo(0.24 * W, 0.34 * H); c.lineTo(0.76 * W, 0.34 * H); c.stroke();
-            c.beginPath(); c.moveTo(0.24 * W, 0.54 * H); c.lineTo(0.56 * W, 0.54 * H); c.stroke();
         } else if (kind === "waves") {
             c.lineWidth = 0.13 * H;
             for (var n = 0; n < 3; n++) {

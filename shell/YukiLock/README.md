@@ -26,8 +26,7 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("sh ~/.config/quickshell/YukiLock/lock-via-
 This uses the `hl.bind` / `hl.dsp.exec_cmd` style. Change `SUPER + L` if that key is already used, and adjust the helper path if you installed YukiLock elsewhere.
 
 Spotify tracks that expose a Spotify track URI or `open.spotify.com/track/...` URL can use the track's looping Canvas
-video as the animated background in expanded artwork mode. Other tracks continue to use their album artwork. Lyrics
-prefer synchronized NetEase/LRCLIB results and use Genius as a plain-text fallback; Genius lyrics are not time-synced.
+video as the animated background in expanded artwork mode. Other tracks continue to use their album artwork.
 
 ## Direct IPC
 
