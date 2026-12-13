@@ -1132,5 +1132,7 @@ var strings = {
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "圧力の単位: パスカル、バール、psi、気圧、mmHg",
     "Angle units: degrees (or °), radians": "角度の単位: 度 (または °)、ラジアン",
     "Frequency units: hertz to gigahertz": "周波数の単位: ヘルツからギガヘルツまで",
+    "Nickname": "ニックネーム",
+    "Shown on the lock screen instead of your full name": "ロック画面でフルネームの代わりに表示されます",
     "Apps you open or keep in the Dock show up here": "開いているアプリや Dock に置いたアプリがここに表示されます"
 };

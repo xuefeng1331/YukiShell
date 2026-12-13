@@ -708,7 +708,7 @@ Item {
             ls.lightX = -dx / l; ls.lightY = Math.min(-0.25, -dy / l);
         }
     }
-    readonly property bool ckShortDate: ckCfg.d === "short"
+    readonly property bool ckShortDate: (ckCfg.d || "short") === "short"
     readonly property real ckBase: (ckFont === "serif" ? 168 : (ckFont === "rounded" ? 176 : 172))
                                    * (ckWeight < 330 ? 1.12 : 1.0)
     readonly property real clockPx: ckBase * (1 - 0.46 * squash) * u
@@ -1055,7 +1055,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     visible: avatarImg.status !== Image.Ready
-                    text: (ls.st.userName || "?").charAt(0).toUpperCase()
+                    text: (Array.from(ls.st.userName || "?")[0] || "?").toUpperCase()   // a whole character: charAt cut an emoji or CJK extension in half
                     color: "white"; font.family: ls.fam; font.pixelSize: 30 * ls.u; font.weight: Font.DemiBold
                 }
             }

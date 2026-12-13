@@ -1123,5 +1123,7 @@ var strings = {
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "Единицы давления: паскали, бары, psi, атмосферы, мм рт. ст.",
     "Angle units: degrees (or °), radians": "Единицы углов: градусы (или °), радианы",
     "Frequency units: hertz to gigahertz": "Единицы частоты: от герца до гигагерца",
+    "Nickname": "Псевдоним",
+    "Shown on the lock screen instead of your full name": "Показывается на экране блокировки вместо полного имени",
     "Apps you open or keep in the Dock show up here": "Здесь появятся открытые и закреплённые в Dock приложения"
 };

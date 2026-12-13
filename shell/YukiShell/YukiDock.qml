@@ -4701,6 +4701,40 @@ Scope {
                 SCard {
                     t: pal
                     SRow { t: pal; title: I18n.tr("Full name"); Text { text: root.userName; color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text } }
+                    SRow {
+                        t: pal; title: I18n.tr("Nickname")
+                        subtitle: I18n.tr("Shown on the lock screen instead of your full name")
+                        Rectangle {
+                            width: 208; height: 28; radius: 8
+                            color: pal.ctrl
+                            border.width: 1
+                            border.color: nickIn.activeFocus ? pal.accent : pal.cardBorder
+                            TextInput {
+                                id: nickIn
+                                anchors.fill: parent
+                                anchors.leftMargin: 8; anchors.rightMargin: 8
+                                verticalAlignment: TextInput.AlignVCenter
+                                clip: true
+                                selectByMouse: true
+                                maximumLength: 40
+                                color: pal.text
+                                selectionColor: pal.accent; selectedTextColor: pal.onAccent
+                                font.family: root.fontForWeight(Font.Normal, pal.fam)
+                                font.pixelSize: pal.fs.text
+                                text: root.bar ? root.bar.lockNickname : ""
+                                onTextEdited: { if (root.bar) root.bar.lockNickname = text; }
+                                Keys.onEscapePressed: focus = false
+                            }
+                            Text {
+                                visible: nickIn.text === ""
+                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 16; elide: Text.ElideRight
+                                text: root.userName
+                                color: pal.text3
+                                font: nickIn.font
+                            }
+                        }
+                    }
                     SRow { t: pal; title: I18n.tr("Account name"); Text { text: Quickshell.env("USER"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text } }
                     SRow { t: pal; title: I18n.tr("Home folder"); Text { text: Quickshell.env("HOME"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text } }
                     SRow {

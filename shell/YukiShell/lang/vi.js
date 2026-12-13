@@ -1090,5 +1090,7 @@ var strings = {
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "Đơn vị áp suất: pascal, bar, psi, átmốtphe, mmHg",
     "Angle units: degrees (or °), radians": "Đơn vị góc: độ (hoặc °), radian",
     "Frequency units: hertz to gigahertz": "Đơn vị tần số: từ hertz đến gigahertz",
+    "Nickname": "Biệt danh",
+    "Shown on the lock screen instead of your full name": "Hiện trên màn hình khóa thay cho họ tên của bạn",
     "Apps you open or keep in the Dock show up here": "Ứng dụng đang mở hoặc giữ trên Dock sẽ hiện ở đây"
 };

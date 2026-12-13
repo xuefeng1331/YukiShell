@@ -1132,5 +1132,7 @@ var strings = {
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "压力单位：帕斯卡、巴、psi、大气压、毫米汞柱",
     "Angle units: degrees (or °), radians": "角度单位：度（或 °）、弧度",
     "Frequency units: hertz to gigahertz": "频率单位：从赫兹到吉赫兹",
+    "Nickname": "昵称",
+    "Shown on the lock screen instead of your full name": "在锁定屏幕上代替全名显示",
     "Apps you open or keep in the Dock show up here": "打开的应用和保留在程序坞中的应用会显示在这里"
 };
