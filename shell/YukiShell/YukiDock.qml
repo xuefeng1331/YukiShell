@@ -4160,7 +4160,7 @@ Scope {
                         t: pal; title: I18n.tr("Alert sound"); visible: root.bar && root.bar.uiSounds
                         subtitle: I18n.tr("Played for notifications")
                         Row {
-                            spacing: 6
+                            spacing: 8
                             SPopUp {
                                 t: pal
                                 model: sndPane.sounds.map(function (x) { return x.name; })
@@ -4404,7 +4404,7 @@ Scope {
                             subtitle: I18n.tr("After this long without input")
                             readonly property var mins: [0, 1, 2, 5, 10, 15, 30, 60]
                             SPopUp {
-                                t: pal; width: 130
+                                t: pal
                                 model: idleRow.mins.map(function (m) { return m === 0 ? I18n.tr("Never") : m + " " + I18n.tr("min"); })
                                 current: Math.max(0, idleRow.mins.indexOf(root.bar ? root.bar[idleRow.modelData.k] : 0))
                                 onPicked: i => { if (root.bar) root.bar[idleRow.modelData.k] = idleRow.mins[i]; }
