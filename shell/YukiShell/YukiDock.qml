@@ -965,9 +965,9 @@ Scope {
             readonly property color switchOff: dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
             readonly property color ctrl: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
             readonly property color ctrlSel: dark ? "#636366" : "#FFFFFF"
-            readonly property color button: dark ? Qt.rgba(1, 1, 1, 0.13) : "#FFFFFF"
-            readonly property color buttonPressed: dark ? Qt.rgba(1, 1, 1, 0.24) : "#E4E4E7"
-            readonly property color buttonBorder: dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.20)
+            readonly property color button: dark ? Qt.rgba(1, 1, 1, 0.20) : "#FFFFFF"   // 0.13 vanished on the glass window
+            readonly property color buttonPressed: dark ? Qt.rgba(1, 1, 1, 0.30) : "#E4E4E7"
+            readonly property color buttonBorder: dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.20)
             readonly property color field: dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.06)
             readonly property color hover: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.05)
             readonly property color selInactive: dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.12)
@@ -3303,6 +3303,16 @@ Scope {
                         subtitle: I18n.tr("Stop the computer from going to sleep or locking")
                         SSwitch { t: pal; checked: root.bar ? root.bar.keepAwake : false; onToggled: v => { if (root.bar) root.bar.keepAwake = v; } }
                     }
+                    // on the card like every other control: on the bare window glass they faded into the wallpaper
+                    SRow {
+                        t: pal; title: I18n.tr("Power")
+                        Row {
+                            spacing: 8
+                            SButton { t: pal; text: I18n.tr("Sleep"); onClicked: { prefsWindow.visible = false; if (root.bar) root.bar.sleepMachine(); else Quickshell.execDetached(["systemctl", "suspend"]); } }
+                            SButton { t: pal; text: batPane.armed === "restart" ? I18n.tr("Click Again to Restart") : I18n.tr("Restart\u2026"); onClicked: batPane.powerAct("restart", "reboot") }
+                            SButton { t: pal; text: batPane.armed === "off" ? I18n.tr("Click Again to Shut Down") : I18n.tr("Shut Down\u2026"); onClicked: batPane.powerAct("off", "poweroff") }
+                        }
+                    }
                 }
                 property string armed: ""
                 Timer { id: armT; interval: 4000; onTriggered: batPane.armed = "" }
@@ -3310,13 +3320,6 @@ Scope {
                     if (armed !== id) { armed = id; armT.restart(); return; }
                     armed = ""; prefsWindow.visible = false;
                     Quickshell.execDetached(["systemctl", cmd]);
-                }
-                Row {
-                    x: parent.width - width
-                    spacing: 8
-                    SButton { t: pal; text: I18n.tr("Sleep"); onClicked: { prefsWindow.visible = false; if (root.bar) root.bar.sleepMachine(); else Quickshell.execDetached(["systemctl", "suspend"]); } }
-                    SButton { t: pal; text: batPane.armed === "restart" ? I18n.tr("Click Again to Restart") : I18n.tr("Restart\u2026"); onClicked: batPane.powerAct("restart", "reboot") }
-                    SButton { t: pal; text: batPane.armed === "off" ? I18n.tr("Click Again to Shut Down") : I18n.tr("Shut Down\u2026"); onClicked: batPane.powerAct("off", "poweroff") }
                 }
                 SLabel { t: pal; header: true; text: I18n.tr("Game Mode") }
                 SCard {

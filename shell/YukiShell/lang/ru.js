@@ -950,6 +950,7 @@ var strings = {
     "Toggle Floating": "Переключить плавающий режим",
     "Color Picker": "Пипетка",
     "Muted": "Выключен",
+    "Power": "Питание",
     "Power Mode": "Режим питания",
     "Screenshot": "Снимок экрана",
     "Controls": "Элементы",
