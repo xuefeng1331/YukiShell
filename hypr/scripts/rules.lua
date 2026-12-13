@@ -1,6 +1,7 @@
 hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
 
-FLOAT_NEW_RULE = hl.window_rule({ name = "float-new-windows", match = { class = ".*" }, float = true, center = true, size = "900 560" })
+-- float = false: Hyprland already floats dialogs (a parent window, modal, fixed size, X11 dialog types) before rules run; they keep their own size
+FLOAT_NEW_RULE = hl.window_rule({ name = "float-new-windows", match = { class = ".*", float = false }, float = true, center = true, size = "900 560" })
 
 hl.window_rule({
     name  = "fix-xwayland-drags",
@@ -9,8 +10,10 @@ hl.window_rule({
 })
 
 hl.window_rule({ name = "float-pavucontrol", match = { class = "^(org.pulseaudio.pavucontrol|pavucontrol)$" }, float = true })
-hl.window_rule({ name = "float-polkit",      match = { class = "^(org.kde.polkit-kde-authentication-agent-1)$" }, float = true })
-hl.window_rule({ name = "float-utilities",   match = { class = "^(nm-connection-editor|blueman-manager|org\\.gnome\\.Calculator|org\\.kde\\.kcalc|qalculate-gtk|io\\.github\\.Qalculate\\.qalculate-gtk|org\\.kde\\.kdeconnect.*|org\\.gnome\\.Characters)$" }, float = true, center = true })
+-- size = "": these open small windows that don't say they're dialogs (the polkit prompt has no parent; GTK3 drops a hidden main
+-- window as parent, like Proton VPN's Quit from the tray), so they keep their own size instead of the 900x560 above
+hl.window_rule({ name = "float-polkit",      match = { class = "^(org.kde.polkit-kde-authentication-agent-1)$" }, float = true, size = "" })
+hl.window_rule({ name = "float-utilities",   match = { class = "^(protonvpn-app|nm-connection-editor|blueman-manager|org\\.gnome\\.Calculator|org\\.kde\\.kcalc|qalculate-gtk|io\\.github\\.Qalculate\\.qalculate-gtk|org\\.kde\\.kdeconnect.*|org\\.gnome\\.Characters)$" }, float = true, center = true, size = "" })
 hl.window_rule({ name = "pip-float",         match = { title = "^(Picture-in-Picture)$" }, float = true, pin = true })
 
 hl.window_rule({
