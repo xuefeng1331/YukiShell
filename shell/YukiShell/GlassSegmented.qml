@@ -247,7 +247,7 @@ Item {
                     shaderUrl: g.shaderUrl
                     dark: g.dark
                     cornerR: lens.height / 2
-                    thickness: Math.round(g.kh0 * 0.7)
+                    thickness: Math.round(g.kh0 * 0.2)   // a narrow edge band: a wide one pulled the label's strokes into the rim (dotted streaks while it moved)
                     strengthMul: g.lensStrength
                     liquid: g.glassLiquid
                     rim: g.glassRim
