@@ -3006,6 +3006,14 @@ Scope {
         } }
     }
     function recentRefresh() { if (!recentProc.running) recentProc.running = true; }
+    Process { id: qlWarm }
+    function warmPreviews() {   // the visible rows' previews, made ahead at low priority (each is made once, then reused)
+        var a = recentFiles.filter(function (x) { return x.charAt(x.length - 1) !== "/"; }).slice(0, 8);
+        if (qlWarm.running || a.length === 0) return;
+        qlWarm.command = ["nice", "-n", "10", "sh", "-c", 'for f; do sh "$0" "$f" >/dev/null 2>&1; done',
+                          Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-quicklook.sh"].concat(a);
+        qlWarm.running = true;
+    }
     function updateFileSearch(q) { fileQuery=q; fileSearchPending=true; fileDebounce.restart(); }   // old hits stay until new ones come: no blinking
     function revealFile(path) {   // the file manager, with the file selected
         var uri = "file://" + path.split("/").map(encodeURIComponent).join("/");
@@ -5446,7 +5454,7 @@ Scope {
                     spMode = m; spQuery = ""; spHoverLabel = ""; spSel = 0; armed = ""; clipMenu = false;
                     spInput.text = "";
                     if (m === "clip") root.clipRefresh();
-                    if (m === "files") root.recentRefresh();
+                    if (m === "files") { root.recentRefresh(); root.warmPreviews(); }
                     spSwitching = false;
                     if (m === "emoji") emCat = root.emojiRecent.length > 0 ? 0 : 1;
                     spFocusTimer.restart();
@@ -10461,8 +10469,10 @@ Scope {
                         y: spRow.height + 10
                         width: spot.width
                         readonly property bool shown: ui.spFull || resPanel.live
-                        height: Math.min(ui.spFull ? spot.curPanel.natH : resPanel.natH, spot.secMaxH)
-                        Behavior on height { enabled: !ui.spSnap; NumberAnimation { duration: root.reduceMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+                        // hidden, the box keeps its size and comes back at the new one: it grew to the list it still held (520 px
+                        // after Files) while fading out, then opened the next section at that size and shrank = the overshoot
+                        Binding on height { when: secBox.shown; value: Math.min(ui.spFull ? spot.curPanel.natH : resPanel.natH, spot.secMaxH); restoreMode: Binding.RestoreNone }
+                        Behavior on height { enabled: !ui.spSnap && secBox.opacity > 0.01; NumberAnimation { duration: root.reduceMotion ? 0 : 240; easing.type: Easing.OutCubic } }
                         opacity: shown ? 1 : 0
                         visible: opacity > 0
                         Behavior on opacity { enabled: !ui.spSnap; NumberAnimation { duration: root.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
@@ -10492,7 +10502,7 @@ Scope {
                         NumberAnimation { id: resSwapA; target: resPanel; property: "swapT"; from: 0; to: 1; duration: root.reduceMotion ? 0 : 220; easing.type: Easing.OutCubic }
                         Connections {
                             target: ui
-                            function onSpModeChanged() { if (!ui.spFull && !ui.spSnap && resPanel.opacity > 0.5) resSwapA.restart(); }
+                            function onSpModeChanged() { resPanel.qlShown = null; if (!ui.spFull && !ui.spSnap && resPanel.opacity > 0.5) resSwapA.restart(); }
                         }
                         opacity: live ? 1 : 0
                         visible: opacity > 0
@@ -10520,6 +10530,37 @@ Scope {
                                                     thumb: f[4] || "", count: Number(f[5] || 0), body: lines.slice(1).join("\n") };
                             } }
                             onExited: if (qlProc.target !== resPanel.qlPath) qlTimer.restart()
+                        }
+                        // the pane changes whole once the next file's facts and picture are loaded (at most 350 ms later): at every
+                        // step of the selection it went blank, blinked to the file icon and back and moved its lines up and down
+                        property var qlShown: null
+                        onLiveChanged: if (!live) qlShown = null   // the next list starts from an empty pane, not the last one's file
+                        property real qlIn: qlShown ? 1 : 0
+                        Behavior on qlIn { NumberAnimation { duration: root.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
+                        function qlCommit() { qlHold.stop(); qlShown = { it: selItem, q: selItem && selItem.file && ql && ql.path === selItem.file ? ql : null }; }
+                        function qlTry() {
+                            if (ui.spSwitching) return;   // the list still holds the last section's rows
+                            var it = selItem, q = it && it.file && ql && ql.path === it.file ? ql : null;
+                            if (!it || !it.file || (qlShown && qlShown.it && qlShown.it.file === it.file)) { qlCommit(); return; }
+                            if (q && q.thumb) {
+                                var u = root.fileUrl(q.thumb);
+                                if (qlPre.want !== u) { qlPre.want = u; qlPre.source = u; }
+                                if (qlPre.status !== Image.Ready && qlPre.status !== Image.Error) q = null;   // its picture is still coming
+                            }
+                            if (q) qlCommit();
+                            else if (!qlHold.running) qlHold.start();
+                        }
+                        onSelItemChanged: qlTry()
+                        onQlChanged: qlTry()
+                        Timer { id: qlHold; interval: 350; onTriggered: resPanel.qlCommit() }
+                        Image {
+                            id: qlPre   // loads the next picture out of sight; the pane's own Image then finds it in the cache
+                            property string want: ""
+                            visible: false
+                            asynchronous: true
+                            sourceSize: Qt.size(480, 340)
+                            fillMode: Image.PreserveAspectFit
+                            onStatusChanged: if (status === Image.Ready || status === Image.Error) resPanel.qlTry()
                         }
                         Item {
                             x: 8; y: 8 + 6 * (1 - resPanel.swapT)
@@ -10631,11 +10672,11 @@ Scope {
                         Item {
                             id: qlPane
                             visible: resPanel.hasFiles
-                            opacity: resPanel.swapT
+                            opacity: resPanel.swapT * resPanel.qlIn
                             x: parent.width - resPanel.qlW - 8; y: 8
                             width: resPanel.qlW; height: parent.height - 16
-                            readonly property var it: resPanel.selItem   // an app or window: just its icon and name
-                            readonly property var q: it && it.file && resPanel.ql && resPanel.ql.path === it.file ? resPanel.ql : null
+                            readonly property var it: resPanel.qlShown ? resPanel.qlShown.it : null   // an app or window: just its icon and name
+                            readonly property var q: resPanel.qlShown ? resPanel.qlShown.q : null
                             readonly property string kindName: !q ? "" : ({ folder: I18n.tr("Folder"), image: I18n.tr("Image"), text: I18n.tr("Text Document"),
                                                                             pdf: I18n.tr("PDF Document"), video: I18n.tr("Video"), audio: I18n.tr("Audio") })[q.kind] || I18n.tr("Document")
                             Rectangle { x: -4; y: 6; width: 1; height: parent.height - 12; color: spotPal.fg; opacity: 0.12 }
