@@ -70,7 +70,7 @@ Item {
                 mode: wmode
                 fam: host.fontFamily
                 screenX: v.sx; screenY: v.sy
-                weekStart: 0
+                weekStart: host.weekStart
                 glassReady: host.glassState === "ready" && (!host.hub || host.hub.wallpaperReady)
                 shaderUrl: "file://" + host.glassShaderOut
                 wallUrl: host.fileUrl(host.wallpaperFor(v.sname))

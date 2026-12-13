@@ -36,6 +36,12 @@ Scope {
     Timer { id: cycleT; interval: 400; onTriggered: { df.cycling = true; df.cycling = false; } }
     Timer { id: reclaimT; interval: 90; onTriggered: if (df.enabled && df.hovered && !df.focused) { df.grab = true; grabT.restart(); } }
     Timer { id: grabT; interval: 120; onTriggered: df.grab = false }
+    // take the keyboard now (Spotlight hands it here so its release can't pick a window); false when there is no desktop layer
+    function absorb() {
+        if (!df.enabled || df.cycling) return false;
+        df.grab = true; grabT.restart();
+        return true;
+    }
 
     Variants {
         model: (df.enabled && !df.cycling) ? Quickshell.screens : []

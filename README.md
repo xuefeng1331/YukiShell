@@ -212,7 +212,7 @@ menu bar show each item's shortcut next to it.
 
 | Keys | What it does |
 | --- | --- |
-| `Super+Space` | Spotlight |
+| `Super+Space` | Spotlight (type `!help` in it to see everything it understands) |
 | `Super+V` / `Super+.` | clipboard history / emoji |
 | `Super+A` | Control Center |
 | `Super+,` | notifications |

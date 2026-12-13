@@ -596,13 +596,13 @@ Scope {
             { id: "displays",   sec: 2, name: "Displays",        wg: "sun",        c1: "#3D9BFF", c2: "#0A6CFF", keys: "brightness night shift monitor resolution refresh scale" },
             { id: "battery",    sec: 2, name: (root.bar && !root.bar.hasBattery) ? "Power" : "Battery",         wg: "bolt",       c1: "#4CD964", c2: "#28A745", keys: "power energy charge profile performance game mode gaming fullscreen" },
             { id: "dock",       sec: 3, name: "Desktop & Dock",  glyph: "dock",     c1: "#2C2C2E", c2: "#1C1C1E", keys: "window border thickness outline size icon magnification zoom spacing margin distance corner radius round square edge hide auto labels indicators bounce settings gear monitor preview app switcher alt tab" },
-            { id: "menubar",    sec: 3, name: "Menu Bar",        glyph: "menubar",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "panel bar height clock date seconds 24 hour battery tray search spotlight week monday style liquid bluetooth screenshots" },
+            { id: "menubar",    sec: 3, name: "Menu Bar",        glyph: "menubar",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "panel bar height clock date seconds 24 hour battery tray search spotlight week first day monday sunday style liquid bluetooth screenshots" },
             { id: "controlcenter", sec: 3, name: "Control Center", wg: "cc",       c1: "#8E8E93", c2: "#636366", keys: "modules tiles controls" },
             { id: "widgets",    sec: 3, name: "Widgets",         glyph: "widgets",  c1: "#FF9F0A", c2: "#FF7A00", keys: "desktop widgets weather clock calendar player image photo add remove arrange edit size temperature fahrenheit celsius city location" },
             { id: "notifications", sec: 4, name: "Notifications", wg: "bell",      c1: "#FF5E57", c2: "#E8342A", keys: "alerts banners popups do not disturb screenshot" },
             { id: "sound",      sec: 4, name: "Sound",           wg: "speaker",    c1: "#FF5E7E", c2: "#E8344F", keys: "volume output input microphone speakers headphones effects ui sounds" },
             { id: "focus",      sec: 4, name: "Focus",           wg: "moon",       c1: "#7D7AFF", c2: "#5856D6", keys: "do not disturb keep awake sleep" },
-            { id: "lockscreen", sec: 5, name: "Lock Screen",     wg: "lock",       c1: "#3A3A3C", c2: "#1C1C1E", keys: "lock password album lyrics media clock" },
+            { id: "lockscreen", sec: 5, name: "Lock Screen",     wg: "lock",       c1: "#3A3A3C", c2: "#1C1C1E", keys: "lock password album media clock" },
             { id: "users",      sec: 5, name: "Users & Groups",  wg: "person",     c1: "#3D9BFF", c2: "#0A6CFF", keys: "account user name picture avatar" },
             { id: "keyboard",   sec: 6, name: "Keyboard",        wg: "keyboard",   c1: "#A7A7AD", c2: "#7C7C82", keys: "repeat rate delay layout typing" },
             { id: "mouse",      sec: 6, name: "Mouse",           wg: "mouse",      c1: "#A7A7AD", c2: "#7C7C82", keys: "tracking speed scroll natural acceleration" },
@@ -1959,7 +1959,7 @@ Scope {
                                   : I18n.tr("Style of the menus and popovers")
                         SSegmented {
                             t: pal
-                            model: ["Normal", "Acrylic", "Liquid Glass"]
+                            model: ["Opaque", "Acrylic", "Liquid Glass"]
                             current: root.bar ? Math.max(0, ["normal", "blur", "liquid"].indexOf(root.bar.barStyle)) : 2
                             onPicked: i => { if (root.bar) root.bar.barStyle = ["normal", "blur", "liquid"][i]; }
                         }
@@ -2128,11 +2128,12 @@ Scope {
                     }
                     SRow {
                         t: pal
-                        title: I18n.tr("Week starts on Monday")
-                        SSwitch {
+                        title: I18n.tr("First day of the week")
+                        SPopUp {
                             t: pal
-                            checked: root.bar ? root.bar.weekStartsMonday : false
-                            onToggled: v => { if (root.bar) root.bar.weekStartsMonday = v; }
+                            model: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return I18n.locale().dayName(i, Locale.LongFormat); })
+                            current: root.bar ? root.bar.weekStart : 1
+                            onPicked: i => { if (root.bar) root.bar.weekStart = i; }
                         }
                     }
                 }
@@ -2629,7 +2630,7 @@ Scope {
                                      : I18n.tr("A plain panel, frosted Acrylic, or refracting Liquid Glass"))
                         SSegmented {
                             t: pal
-                            model: ["Normal", "Acrylic", "Liquid Glass"]
+                            model: ["Opaque", "Acrylic", "Liquid Glass"]
                             current: Math.max(0, ["normal", "blur", "liquid"].indexOf(root.dockStyle))
                             onPicked: i => root.dockStyle = ["normal", "blur", "liquid"][i]
                         }
@@ -3476,12 +3477,12 @@ Scope {
                     SRow {
                         t: pal
                         title: I18n.tr("Style")
-                        subtitle: I18n.tr("Liquid Glass refracts, Frosted blurs, Opaque is solid.")
+                        subtitle: I18n.tr("Opaque is solid, Acrylic blurs, Liquid Glass refracts.")
                         SSegmented {
                             t: pal
-                            model: ["Liquid Glass", "Frosted", "Opaque"]
-                            current: Math.max(0, ["glass", "frosted", "opaque"].indexOf(root.bar ? root.bar.switcherStyle : "glass"))
-                            onPicked: i => { if (root.bar) root.bar.switcherStyle = ["glass", "frosted", "opaque"][i]; }
+                            model: ["Opaque", "Acrylic", "Liquid Glass"]
+                            current: Math.max(0, ["opaque", "frosted", "glass"].indexOf(root.bar ? root.bar.switcherStyle : "glass"))
+                            onPicked: i => { if (root.bar) root.bar.switcherStyle = ["opaque", "frosted", "glass"][i]; }
                         }
                     }
                 }
@@ -5100,7 +5101,6 @@ Scope {
                                 spacing: 8
                                 SButton { t: pal; text: I18n.tr("Open"); onClicked: Quickshell.execDetached(["xdg-open", fRow.modelData]) }
                                 SButton {
-                                    visible: root.bar && root.bar.wpDirsEff.length > 1
                                     t: pal; text: I18n.tr("Remove")
                                     onClicked: if (root.bar) root.bar.wpRemoveDir(fRow.modelData)
                                 }
@@ -5779,7 +5779,7 @@ Scope {
         path: root.configDir + "/settings.json"
         printErrors: false
         onLoaded: {
-            try { root.applySettings(JSON.parse(text())); } catch (err) { }
+            try { root.applySettings(JSON.parse(text())); } catch (err) { Quickshell.execDetached(["sh", "-c", "[ -s \"$1\" ] && cp -f -- \"$1\" \"$1.unreadable\" && for i in 1 2 3 4 5 6 7 8 9 10; do notify-send -a yukibar 'Settings could not be read' \"Kept as $1.unreadable. Using the defaults until it is fixed.\" && break; sleep 1; done", "sh", settingsStore.path]); }   // a typo in a hand edit: keep it, the next save writes the defaults over it
             root.settingsReady = true;
             root.rebuild();   // the saved recents
             if (root.dockStyle !== "normal") root.startGlass();

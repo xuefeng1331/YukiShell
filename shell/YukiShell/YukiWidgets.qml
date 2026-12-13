@@ -82,6 +82,7 @@ Scope {
     readonly property bool visPaused: !!(hub && hub.bar) && Quickshell.screens.length > 0
         && (hub.bar.gaming || hub.bar.screenFullscreen[Quickshell.screens[0].name] === true)
     readonly property bool visOn: (hub && hub.bar) ? hub.bar.visOn : false
+    readonly property int weekStart: (hub && hub.bar) ? hub.bar.weekStart : 1   // Settings → Menu Bar → First day of the week
     readonly property string visStyle: (hub && hub.bar) ? hub.bar.visStyle : "bars"
     readonly property string visColor: (hub && hub.bar) ? hub.bar.visColor : "white"
     readonly property real visGain: (hub && hub.bar) ? hub.bar.visGain : 2.0
@@ -355,7 +356,7 @@ Scope {
         path: root.configDir + "/settings.json"
         printErrors: false
         onLoaded: {
-            try { root.applySettings(JSON.parse(text())); } catch (err) { }
+            try { root.applySettings(JSON.parse(text())); } catch (err) { Quickshell.execDetached(["sh", "-c", "[ -s \"$1\" ] && cp -f -- \"$1\" \"$1.unreadable\" && for i in 1 2 3 4 5 6 7 8 9 10; do notify-send -a yukibar 'Settings could not be read' \"Kept as $1.unreadable. Using the defaults until it is fixed.\" && break; sleep 1; done", "sh", store.path]); }   // keep it: the save just below writes the defaults over it
             root.ready = true;
             root.scheduleSave();
             root.refresh();

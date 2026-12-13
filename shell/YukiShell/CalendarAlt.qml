@@ -12,6 +12,15 @@ Item {
     readonly property var now: wd ? wd.now : new Date()
     readonly property int ws: wd ? wd.weekStart : 0
     readonly property var weekStart: { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate()); d.setDate(d.getDate() - ((d.getDay() - ws + 7) % 7)); return d; }
+    function weekNo(d) {   // weeks from Monday: ISO 8601; from another day: week 1 is the one with January 1st in it
+        if (ws === 1) {
+            var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+            return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+        }
+        var jan1 = new Date(d.getFullYear(), 0, 1), day = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - jan1) / 86400000);
+        return Math.floor((day + (jan1.getDay() - ws + 7) % 7) / 7) + 1;
+    }
     function dayAt(i) { var d = new Date(weekStart); d.setDate(d.getDate() + i); return d; }
     function same(d, e) { return d.getFullYear() === e.getFullYear() && d.getMonth() === e.getMonth() && d.getDate() === e.getDate(); }
     function shortDay(d) { return wd.dayNames[d.getDay()].slice(0, 3); }
@@ -138,8 +147,8 @@ Item {
         Label { x: 28 * a.u; y: hNum.y + hNum.height - 14 * a.u; text: a.wd.monthNames[a.now.getMonth()] + " " + a.now.getFullYear(); px: 18; color: a.wd.fgSub }
         Label {
             x: 28 * a.u; y: parent.height - 42 * a.u
-            readonly property int doy: Math.floor((new Date(a.now.getFullYear(), a.now.getMonth(), a.now.getDate()) - new Date(a.now.getFullYear(), 0, 1)) / 86400000) + 1
-            text: I18n.tr("Day %1 · Week %2").arg(doy).arg(Math.ceil((doy + new Date(a.now.getFullYear(), 0, 1).getDay()) / 7))
+            readonly property int doy: Math.round((new Date(a.now.getFullYear(), a.now.getMonth(), a.now.getDate()) - new Date(a.now.getFullYear(), 0, 1)) / 86400000) + 1   // round: a daylight-saving day is 23 or 25 hours
+            text: I18n.tr("Day %1 · Week %2").arg(doy).arg(a.weekNo(a.now))
             px: 13; color: a.wd.fgSub
         }
         Rectangle { x: 270 * a.u; y: 26 * a.u; width: 1; height: parent.height - 52 * a.u; color: a.wd.line }

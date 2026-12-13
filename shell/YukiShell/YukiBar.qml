@@ -377,7 +377,7 @@ Scope {
     property bool showBatteryPercent: false
     property bool showTray: true
     property bool showSearch: true
-    property bool weekStartsMonday: true
+    property int weekStart: 1   // the first day of the week in every calendar: 0 = Sunday, 1 = Monday … 6 = Saturday
     property string terminal: "kitty"
     property string launcher: ""
     property string filesCmd: "xdg-open \"$HOME\""
@@ -423,8 +423,8 @@ Scope {
     readonly property var settingKeys: ["barEnabled", "accent", "accentUi", "fontFamily", "barHeight", "uiScaleAuto", "uiScaleManual", "glassOpacity",
         "barStyle", "barGlass", "glassRim", "glassGrain", "glassLiquid", "glassBlur", "barBgOpacity", "glassRealtime", "liveWallGlass", "wallPauseCovered", "wallUserPaused", "showWallButton", "glassDebug", "wallpaperPath", "use24h", "language", "showDate",
         "showSeconds", "showBatteryPercent", "showTray", "showSearch",
-        "spotlightEnabled", "reduceMotion", "ccEnabled", "notificationsEnabled", "clockAppEnabled", "ccStyle", "barLogoMode", "barCustomLogoPath", "barWidgets", "weekStartsMonday", "terminal", "launcher",
-        "filesCmd", "clipboardCmd", "appUsage", "clipHistory", "clipAutoPaste", "emojiRecent", "screenshotDir", "screenshotDesktop", "screenshotSave", "screenshotClipboard", "screenshotNotify", "nightTemp", "ccControls", "ccSizes", "ccPos", "ccRowH", "ccGapPx", "ccOnColor", "ccMigRec", "visOn", "visStyle", "visColor", "visGain", "visCount", "visWidth", "visInCC", "mwGlow", "mwMotion", "mwBar", "mwVisMode", "wallpaperDir", "wallpaperDirs", "wallpaperFavs", "wallpaperCmd", "wallpaperVideo", "wpRestorePath", "uiSounds", "gamingMode", "gamingAuto", "ccMigGame", "lockArtBackground",
+        "spotlightEnabled", "reduceMotion", "ccEnabled", "notificationsEnabled", "clockAppEnabled", "ccStyle", "barLogoMode", "barCustomLogoPath", "barWidgets", "weekStart", "terminal", "launcher",
+        "filesCmd", "clipboardCmd", "appUsage", "clipHistory", "clipAutoPaste", "emojiRecent", "screenshotDir", "screenshotDesktop", "screenshotSave", "screenshotClipboard", "screenshotNotify", "nightTemp", "ccControls", "ccSizes", "ccPos", "ccRowH", "ccGapPx", "ccOnColor", "ccMigRec", "visOn", "visStyle", "visColor", "visGain", "visCount", "visWidth", "visInCC", "mwGlow", "mwMotion", "mwBar", "mwVisMode", "wallpaperDir", "wallpaperDirs", "wallpaperNoDirs", "wallpaperFavs", "wallpaperCmd", "wallpaperVideo", "wpRestorePath", "uiSounds", "gamingMode", "gamingAuto", "ccMigGame", "lockArtBackground",
         "lockClockStyle", "switcherStyle", "lockClockFont", "lockClockWeight", "lockClockMaterial", "lockClockIntensity", "lockClockTint", "lockClockDate", "autoContrast", "wallpaperAppearance", "wpPairLight", "wpPairDark",
         "idleLockMins", "idleScreenMins", "kbLayout", "notifDnd", "dnd", "nightOn", "keepAwake", "notifBannerSecs", "notifMutedApps", "notifAppsSeen", "focusSchedule", "focusFrom", "focusTo",
         "focusFullscreen", "focusAllowUrgent", "lockShowNotifs", "lockWallpaper", "uiSoundVolume", "alertSound",
@@ -1564,7 +1564,7 @@ Scope {
             width: Math.max(0, Math.min(1, s.value)) * s.trackW
             height: 4; radius: 2
             anchors.verticalCenter: parent.verticalCenter
-            color: root.accent   // the value and its knob in the accent, like the switched-on controls
+            color: root.accent   // the value in the accent, like the switched-on controls; the knob stays white
         }
         Glyph {
             x: s.width - 20; anchors.verticalCenter: parent.verticalCenter
@@ -1592,7 +1592,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 radius: knob.rad
-                color: root.accent
+                color: s.t.fg
                 opacity: s.gx ? Math.max(0, 1 - s.pressT * 1.4) : 1
             }
             Loader {
@@ -1622,8 +1622,8 @@ Scope {
                         anchors.fill: parent
                         radius: knob.rad
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.62) }
-                            GradientStop { position: 1.0; color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.42) }
+                            GradientStop { position: 0.0; color: Qt.rgba(s.t.fg.r, s.t.fg.g, s.t.fg.b, 0.62) }
+                            GradientStop { position: 1.0; color: Qt.rgba(s.t.fg.r, s.t.fg.g, s.t.fg.b, 0.42) }
                         }
                     }
                 }
@@ -2986,7 +2986,7 @@ Scope {
     function fileQueryFor(text) {   // what Spotlight looks for on disk while `text` is typed ("" = nothing)
         var s = (text || "").trim().toLowerCase();
         if (/^(file|find)\s+/.test(s)) return s.replace(/^(file|find)\s+/, "").trim();
-        return s.length >= 2 && !/^[=\d\s.+\-*\/%()xX×÷^]+$/.test(s) ? s : "";
+        return s.length >= 2 && s.charAt(0) !== "!" && !/^[=\d\s.,+\-*\/%()xX×÷^]+$/.test(s) ? s : "";
     }
     // Spotlight's Files section: the files opened lately, or the names matching what is typed
     function filesModeItems(q) {
@@ -3345,7 +3345,7 @@ Scope {
         var today = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
         var day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
         if (day === today) return I18n.tr("Copied ") + tm;
-        if (day === today - 86400000) return I18n.tr("Copied Yesterday, ") + tm;
+        if (day === new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1).getTime()) return I18n.tr("Copied Yesterday, ") + tm;   // not today - 24 h: daylight-saving days are 23 or 25 h
         return I18n.tr("Copied ") + I18n.locale().toString(d, "d MMM") + ", " + tm;
     }
     function clipEntry(id, txt, ts) {
@@ -3634,7 +3634,7 @@ Scope {
         return out;
     }
     function calcValue(expr) {
-        var t=String(expr || "").replace(/[xX×]/g, "*").replace(/÷/g, "/");
+        var t=String(expr || "").replace(/[xX×]/g, "*").replace(/÷/g, "/").replace(/(\d),(?=\d{3}(?!\d))/g, "$1");   // 1,000 = 1000; 1,5 stays and is refused
         if (!/^[0-9+\-*/%.()\s]+$/.test(t) || !/[0-9]/.test(t)) return null;
         var i=0;
         function ws(){ while(i<t.length && /\s/.test(t[i])) i++; }
@@ -3643,15 +3643,59 @@ Scope {
         function sum(){var v=term();for(;;){ws();var op=t[i];if(op!=="+"&&op!=="-")break;i++;var r=term();v=op==="+"?v+r:v-r;}return v;}
         try { var v=sum(); ws(); return i===t.length && isFinite(v) ? v : null; } catch(e){ return null; }
     }
+    readonly property var convUnits: ({
+        nm: ["len", 1e-9], um: ["len", 1e-6], mm: ["len", .001], cm: ["len", .01], m: ["len", 1], km: ["len", 1000],
+        "in": ["len", .0254], ft: ["len", .3048], yd: ["len", .9144], mi: ["len", 1609.344], nmi: ["len", 1852],
+        mm2: ["area", 1e-6], cm2: ["area", 1e-4], m2: ["area", 1], km2: ["area", 1e6], ha: ["area", 1e4], ac: ["area", 4046.8564224],
+        in2: ["area", .00064516], ft2: ["area", .09290304], yd2: ["area", .83612736], mi2: ["area", 2589988.110336],
+        mg: ["mass", 1e-6], g: ["mass", .001], kg: ["mass", 1], t: ["mass", 1000], oz: ["mass", .028349523125], lb: ["mass", .45359237], st: ["mass", 6.35029318],
+        ml: ["vol", .001], cl: ["vol", .01], dl: ["vol", .1], l: ["vol", 1], cm3: ["vol", .001], m3: ["vol", 1000],
+        tsp: ["vol", .00492892159375], tbsp: ["vol", .01478676478125], floz: ["vol", .0295735295625], cup: ["vol", .2365882365],
+        pt: ["vol", .473176473], qt: ["vol", .946352946], gal: ["vol", 3.785411784],
+        ms: ["time", .001], s: ["time", 1], min: ["time", 60], h: ["time", 3600], d: ["time", 86400], wk: ["time", 604800], yr: ["time", 31556952],
+        j: ["energy", 1], kj: ["energy", 1e3], cal: ["energy", 4.184], kcal: ["energy", 4184], wh: ["energy", 3600], kwh: ["energy", 3.6e6],
+        w: ["power", 1], kw: ["power", 1e3], hp: ["power", 745.69987158227022],
+        pa: ["press", 1], hpa: ["press", 100], kpa: ["press", 1e3], bar: ["press", 1e5], psi: ["press", 6894.757293168], atm: ["press", 101325], mmhg: ["press", 101325 / 760],
+        deg: ["angle", 1], rad: ["angle", 180 / Math.PI],
+        hz: ["freq", 1], khz: ["freq", 1e3], mhz: ["freq", 1e6], ghz: ["freq", 1e9],
+        "km/h": ["speed", 1 / 3.6], mph: ["speed", .44704], "m/s": ["speed", 1], kn: ["speed", 1852 / 3600],
+        b: ["data", 1], kb: ["data", 1e3], mb: ["data", 1e6], gb: ["data", 1e9], tb: ["data", 1e12],
+        kib: ["data", 1024], mib: ["data", 1048576], gib: ["data", 1073741824], tib: ["data", 1099511627776], bit: ["data", .125], kbit: ["data", 125], mbit: ["data", 125e3], gbit: ["data", 125e6],
+        c: ["temp"], f: ["temp"], k: ["temp"]
+    })
+    readonly property var convAlias: ({
+        nanometer: "nm", nanometre: "nm", micrometer: "um", micrometre: "um", micron: "um", millimeter: "mm", millimetre: "mm", centimeter: "cm", centimetre: "cm", meter: "m", metre: "m", kilometer: "km", kilometre: "km",
+        inch: "in", foot: "ft", feet: "ft", yard: "yd", mile: "mi",
+        sqmm: "mm2", sqcm: "cm2", sqm: "m2", sqkm: "km2", sqin: "in2", sqft: "ft2", sqyd: "yd2", sqmi: "mi2", hectare: "ha", acre: "ac",
+        milligram: "mg", gram: "g", kilogram: "kg", kilo: "kg", ton: "t", tonne: "t", ounce: "oz", pound: "lb", lbs: "lb", stone: "st",
+        milliliter: "ml", millilitre: "ml", centiliter: "cl", centilitre: "cl", deciliter: "dl", decilitre: "dl", liter: "l", litre: "l", cc: "cm3",
+        teaspoon: "tsp", tablespoon: "tbsp", pint: "pt", quart: "qt", gallon: "gal",
+        millisecond: "ms", sec: "s", second: "s", minute: "min", hr: "h", hour: "h", day: "d", week: "wk", year: "yr",
+        kmh: "km/h", kph: "km/h", knot: "kn",
+        byte: "b", kilobyte: "kb", megabyte: "mb", gigabyte: "gb", terabyte: "tb",
+        "°c": "c", celsius: "c", "°f": "f", fahrenheit: "f", kelvin: "k",
+        joule: "j", kilojoule: "kj", calorie: "cal", kilocalorie: "kcal", watt: "w", kilowatt: "kw", horsepower: "hp",
+        pascal: "pa", hectopascal: "hpa", kilopascal: "kpa", atmosphere: "atm", torr: "mmhg", "°": "deg", degree: "deg", radian: "rad",
+        hertz: "hz", kilohertz: "khz", megahertz: "mhz", gigahertz: "ghz"
+    })
+    function unitKey(x) {   // "Miles" -> "mi", "inches" -> "in", "mins" -> "min"; "" when unknown
+        x = String(x).toLowerCase().replace(/²/g, "2").replace(/³/g, "3").replace(/[µμ]/g, "u");
+        var tries = [x, x.replace(/s$/, ""), x.replace(/es$/, "")];
+        for (var i = 0; i < tries.length; i++) {
+            if (convUnits[tries[i]] && (i === 0 || tries[i].length > 1)) return tries[i];
+            if (convAlias[tries[i]]) return convAlias[tries[i]];
+        }
+        return "";
+    }
     function conversion(q) {
-        var m=(q||"").trim().match(/^(-?\d+(?:\.\d+)?)\s*([a-z°]+)\s+(?:to|in)\s+([a-z°]+)$/i); if(!m)return null;
-        var val=Number(m[1]), a=m[2].toLowerCase(), b=m[3].toLowerCase();
-        var units={mm:["len",.001],cm:["len",.01],m:["len",1],km:["len",1000],in:["len",.0254],ft:["len",.3048],mi:["len",1609.344],g:["mass",.001],kg:["mass",1],lb:["mass",.45359237],oz:["mass",.0283495],ml:["vol",.001],l:["vol",1],gal:["vol",3.78541],ms:["time",.001],s:["time",1],min:["time",60],h:["time",3600],c:["temp",1],"°c":["temp",1],f:["temp",1],"°f":["temp",1]};
-        if(!units[a]||!units[b]||units[a][0]!==units[b][0])return null;
+        var m=(q||"").trim().match(/^(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*([a-z°µμ][a-z°µμ\/²³0-9]*)\s+(?:to|in)\s+([a-z°µμ][a-z°µμ\/²³0-9]*)$/i); if(!m)return null;
+        var val=Number(m[1].replace(/,/g, "")), a=unitKey(m[2]), b=unitKey(m[3]);
+        if(!a||!b||convUnits[a][0]!==convUnits[b][0])return null;
         var result;
-        if(units[a][0]==="temp") result=(a==="f"||a==="°f")?(val-32)*5/9:val, result=(b==="f"||b==="°f")?result*9/5+32:result;
-        else result=val*units[a][1]/units[b][1];
-        return {title:Number(result.toPrecision(7))+" "+b,sub:I18n.tr("Unit conversion"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",String(result)]);}};
+        if(convUnits[a][0]==="temp") { var c=a==="f"?(val-32)*5/9:(a==="k"?val-273.15:val); result=b==="f"?c*9/5+32:(b==="k"?c+273.15:c); }
+        else result=val*convUnits[a][1]/convUnits[b][1];
+        var shown=String(Number(result.toPrecision(7)));   // copied as shown, not 3.1068559611866697
+        return {title:shown+" "+m[3].toLowerCase(),sub:I18n.tr("Unit conversion"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",shown]);}};
     }
     function windowItems(q) {
         var out=[], s=(q||"").trim().toLowerCase(); if(!s)return out;
@@ -3667,8 +3711,8 @@ Scope {
     }
     function fmtSize(b) {
         var u = [I18n.tr("bytes"), "KB", "MB", "GB", "TB"], i = 0;
-        while (b >= 1000 && i < 4) { b /= 1000; i++; }
-        return (i === 0 ? b : b.toFixed(b < 10 ? 1 : 0)) + " " + u[i];
+        while (b >= 999.5 && i < 4) { b /= 1000; i++; }   // by the rounded number: 999,999 bytes read "1000 KB"
+        return (i === 0 ? b : b.toFixed(b < 9.95 ? 1 : 0)) + " " + u[i];
     }
     function fileItems(q, max, hits) {
         var out = [], home = Quickshell.env("HOME") || "", s = (q || "").toLowerCase(), list = hits || fileHits;
@@ -3683,8 +3727,40 @@ Scope {
         }
         return out;
     }
+    // "!help" in Spotlight: what can be typed, and the keys. Return on a line with an example puts it in the search field to try
+    function helpItems() {
+        function h(title, sub, glyph, fill) { return { title: title, sub: sub, glyph: glyph, fill: fill === undefined ? "!help" : fill, run: function () {} }; }
+        return [
+            h("settings", I18n.tr("Type any name: apps, open windows, actions and files"), "search", "settings"),
+            h("file report", I18n.tr("Start with file or find to look only for files and folders"), "folder", "file "),
+            h("12*(3+4)", I18n.tr("Calculator: + - * / % and ( ). x or × multiplies, ÷ divides"), "calc", "12*(3+4)"),
+            h("=10-3", I18n.tr("Start with = to always calculate. Decimals use a dot (2.5), commas group thousands (1,000)"), "calc", "=10-3"),
+            h("5 km in mi", I18n.tr("Convert units: a number, a unit, in or to, then another unit"), "calc", "5 km in mi"),
+            h("nm  um  mm  cm  m  km  in  ft  yd  mi  nmi", I18n.tr("Length units. Long names work too: inches, miles, meters"), "calc", "1 mile in km"),
+            h("m2  km2  ha  ac  in2  ft2  yd2  mi2", I18n.tr("Area units: square meters (m2 or m²), hectares, acres, square feet"), "calc", "1 ac in m2"),
+            h("mg  g  kg  t  oz  lb  st", I18n.tr("Weight units: milligram, gram, kilogram, tonne, ounce, pound, stone"), "calc", "2 lbs in kg"),
+            h("ml  cl  dl  l  cm3  m3  tsp  tbsp  floz  cup  pt  qt  gal", I18n.tr("Volume units: milliliters to cubic meters, US spoons, cups, pints, quarts, gallons"), "calc", "2 cups in ml"),
+            h("c  f  k", I18n.tr("Temperature units: celsius, fahrenheit, kelvin"), "calc", "100 f in c"),
+            h("ms  s  min  h  d  wk  yr", I18n.tr("Time units: millisecond to year"), "calc", "90 min in h"),
+            h("km/h  mph  m/s  kn", I18n.tr("Speed units: km/h, miles per hour, m/s, knots"), "calc", "100 km/h in mph"),
+            h("b  kb  mb  gb  tb  kib  mib  gib  tib  bit  mbit", I18n.tr("Data units: kb is 1000 bytes, kib is 1024"), "calc", "1 gib in mb"),
+            h("j  kj  cal  kcal  wh  kwh", I18n.tr("Energy units: joules, calories, kilocalories, watt-hours"), "calc", "500 kcal in kj"),
+            h("w  kw  hp", I18n.tr("Power units: watts, kilowatts, horsepower"), "calc", "100 hp in kw"),
+            h("pa  hpa  kpa  bar  psi  atm  mmhg", I18n.tr("Pressure units: pascals, bar, psi, atmospheres, mmHg"), "calc", "32 psi in bar"),
+            h("deg  rad", I18n.tr("Angle units: degrees (or °), radians"), "calc", "90 deg in rad"),
+            h("hz  khz  mhz  ghz", I18n.tr("Frequency units: hertz to gigahertz"), "calc", "2.4 ghz in mhz"),
+            h("\u2191  \u2193  Enter", I18n.tr("Pick a result and open it. Here, Enter tries the example"), "return"),
+            h("Shift+Enter", I18n.tr("Open the app in a floating window"), "return"),
+            h("Ctrl+Enter", I18n.tr("Show the file in its folder"), "return"),
+            h("Esc", I18n.tr("Clear the search, then go back, then close"), "keyboard"),
+            h(hk("Spotlight") || "Super+Space", I18n.tr("Open or close Spotlight"), "keyboard"),
+            h(hk("Clipboard History") || "Super+V", I18n.tr("Clipboard: Delete removes an entry, Shift+Enter copies without pasting"), "clipboard"),
+            h(hk("Emoji Picker") || "Super+.", I18n.tr("Emoji: arrow keys move, Tab changes the group"), "smile")
+        ];
+    }
     function homeItems(q) {
         var out = [], s = (q || "").trim().toLowerCase();
+        if (s === "!help") return helpItems();
         if (s.indexOf("file ") === 0 || s.indexOf("find ") === 0) {
             var fq=fileQueryFor(s);
             out=fileItems(fq); if(out.length===0) out.push({title:fileSearchPending?I18n.tr("Searching files…"):I18n.tr("No matching files"),sub:I18n.tr("Files"),glyph:"folder",run:function(){}});
@@ -3692,7 +3768,7 @@ Scope {
         }
         if(s.length>0) out=appItems(q,4);
         var cv=conversion(s); if(cv) out.unshift(cv);
-        else { var expr=s.replace(/^=\s*/,""); var v=calcValue(expr); if(v!==null && (s.charAt(0)==="=" || /[+*/%xX×÷()]/.test(s))) out.unshift({title:String(Number(v.toPrecision(10))),sub:I18n.tr("Calculator · Return to copy"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",String(v)]);}}); }
+        else { var expr=s.replace(/^=\s*/,""); var v=calcValue(expr); if(v!==null && (s.charAt(0)==="=" || /[+*/%xX×÷()]/.test(s) || (/[\d)]\s*-\s*[\d(.]/.test(s) && !/^\d{4}-\d\d?-\d\d?$/.test(s)))) { var vs=String(Number(v.toPrecision(10))); out.unshift({title:vs,sub:I18n.tr("Calculator · Return to copy"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",vs]);}}); } }   // copies what it shows: 0.1+0.2 copied 0.30000000000000004
         var wins=windowItems(q); for(var j=0;j<wins.length&&out.length<6;j++)out.push(wins[j]);
         var acts=actionItems(q); for(var k=0;k<acts.length&&out.length<6;k++)if((" "+acts[k].title.toLowerCase()).indexOf(" "+s)>=0)out.push(acts[k]);   // any word: "set" finds System Settings
         out=out.slice(0,8);
@@ -4330,8 +4406,9 @@ Scope {
                 var saved = JSON.parse(text());
                 root.applySettings(saved, root.settingKeys);
                 if (saved.ccRowH === undefined && saved.ccTileSize !== undefined) root.ccRowH = ({ compact: 56, regular: 66, large: 78 })[saved.ccTileSize] || 66;
+                if (saved.weekStart === undefined && saved.weekStartsMonday !== undefined) root.weekStart = saved.weekStartsMonday ? 1 : 0;   // the old Monday switch
                 if (saved.ccGapPx === undefined && saved.ccSpacing !== undefined) root.ccGapPx = ({ tight: 3, normal: 6, loose: 10 })[saved.ccSpacing] || 6;
-            } catch (err) { }
+            } catch (err) { Quickshell.execDetached(["sh", "-c", "[ -s \"$1\" ] && cp -f -- \"$1\" \"$1.unreadable\" && for i in 1 2 3 4 5 6 7 8 9 10; do notify-send -a yukibar 'Settings could not be read' \"Kept as $1.unreadable. Using the defaults until it is fixed.\" && break; sleep 1; done", "sh", store.path]); }   // a typo in a hand edit: keep it, the next save writes the defaults over it
             if ((root.wallpaperDirs || []).length === 0 && (root.wallpaperDir || "").trim() !== "") root.wallpaperDirs = [root.wallpaperDir.trim()];
             root.wallpaperDir = "";
             if (!root.ccMigGame) {
@@ -4689,6 +4766,7 @@ Scope {
 
     property string wallpaperDir: ""
     property var wallpaperDirs: []
+    property bool wallpaperNoDirs: false   // the user removed every folder: an empty list then means none, not ~/Pictures/Wallpapers
     property var wallpaperFavs: []
     property string wallpaperVideo: ""
     property string wpRestorePath: ""
@@ -4724,12 +4802,12 @@ Scope {
             var p = root.wpResolveOne(src[i]);
             if (p !== "" && !seen[p]) { seen[p] = true; out.push(p); }
         }
-        if (out.length === 0) out.push(root.wpResolveOne(""));
+        if (out.length === 0 && !root.wallpaperNoDirs) out.push(root.wpResolveOne(""));
         return out;
     }
-    readonly property var wpDirsEff: { root.wallpaperDirs; return root.wpResolveDirs(); }
-    readonly property string wpDirEff: wpDirsEff[0]
-    readonly property bool wpDefaultDirs: (root.wallpaperDirs || []).length === 0
+    readonly property var wpDirsEff: { root.wallpaperDirs; root.wallpaperNoDirs; return root.wpResolveDirs(); }
+    readonly property string wpDirEff: wpDirsEff[0] || ""
+    readonly property bool wpDefaultDirs: (root.wallpaperDirs || []).length === 0 && !root.wallpaperNoDirs
     function wpName(path) {
         var n = path.substring(path.lastIndexOf("/") + 1);
         var k = n.lastIndexOf(".");
@@ -4751,12 +4829,10 @@ Scope {
         if (JSON.stringify(out) !== JSON.stringify(root.wpFiles)) root.wpFiles = out;
     }
     function wpParse(text) {
-        var lines = text.split("\n"), dir = [], seenDir = {}, ok = {}, th = {}, pv = {}, folders = [];
+        var lines = text.split("\n"), dir = [], seenDir = {}, ok = {}, folders = [];
         for (var i = 0; i < lines.length; i++) {
             var l = lines[i];
             if (l.indexOf("A:") === 0) { var a = l.substring(2); if (!seenDir[a]) { seenDir[a] = true; dir.push(a); } }
-            else if (l.indexOf("T:") === 0) { var k = l.indexOf("\t"); if (k > 2) th[l.substring(2, k)] = l.substring(k + 1); }
-            else if (l.indexOf("P:") === 0) { var k2 = l.indexOf("\t"); if (k2 > 2) pv[l.substring(2, k2)] = l.substring(k2 + 1); }
             else if (l.indexOf("D:") === 0) folders.push(l.substring(2));
             else if (l === "W:0") root.wpWatchBroken = true;
             else if (l.indexOf("F:") === 0) ok[l.substring(2)] = true;
@@ -4771,8 +4847,6 @@ Scope {
         if (JSON.stringify(counts) !== JSON.stringify(root.wpDirCount)) root.wpDirCount = counts;
         if (folders.join("\n") !== root.wpFolders.join("\n")) root.wpFolders = folders;
         var sameList = dir.join("\n") === root.wpDirList.join("\n") && JSON.stringify(ok) === JSON.stringify(root.wpFavOk);
-        root.wpThumbs = th;
-        root.wpPreviews = pv;
         if (!sameList) {
             root.wpDirList = dir;
             root.wpFavOk = ok;
@@ -4835,17 +4909,13 @@ Scope {
             while (d.length > 1 && d.charAt(d.length - 1) === "/") d = d.substring(0, d.length - 1);
             if (d !== "" && !seen[d]) { seen[d] = true; out.push(d); }
         }
+        root.wallpaperNoDirs = out.length === 0;
         if (out.length === 1 && out[0] === root.wpResolveOne("")) out = [];
         root.wallpaperDirs = out;
         root.wpStatus = "";
         root.wpRefresh();
     }
-    function wpAddDir(d) {
-        var cur = root.wpDefaultDirs ? [] : root.wpDirsEff.slice();
-        if (root.wpDefaultDirs) cur = [root.wpResolveOne("")];
-        cur.push(d);
-        root.wpSetDirs(cur);
-    }
+    function wpAddDir(d) { root.wpSetDirs(root.wpDirsEff.concat([d])); }
     function wpRemoveDir(d) {
         root.wpSetDirs(root.wpDirsEff.filter(function (x) { return x !== d; }));
     }
@@ -5053,9 +5123,14 @@ Scope {
     Timer { id: wpWatchResume; interval: 300; onTriggered: root.wpWatchPause = false }
     function wpWatchHit(line) {
         wpWatchFails = 0;
-        wpWatchDebounce.interval = line.indexOf("CREATE") >= 0 && line.indexOf("CLOSE_WRITE") < 0 ? 2500 : 900;
+        // never push a pending rescan later: holding Delete used to delay the count until the burst ended
+        var ms = line.indexOf("CREATE") >= 0 && line.indexOf("CLOSE_WRITE") < 0 ? 2500 : 300, due = Date.now() + ms;
+        if (wpWatchDebounce.running && due >= wpWatchDue) return;
+        wpWatchDue = due;
+        wpWatchDebounce.interval = ms;
         wpWatchDebounce.restart();
     }
+    property real wpWatchDue: 0
     Timer { id: wpWatchDebounce; onTriggered: root.wpRefresh() }
     OwnedProcess {
         id: wpWatch
@@ -5233,10 +5308,19 @@ Scope {
         root.swIndex = (root.swIndex + (dir >= 0 ? 1 : n - 1)) % n;
     }
     property var swPending: null
+    // after Spotlight closes: the workspace's own last window gets the keyboard (and the desktop takes it back if the pointer rests
+    // there, "yukiws"). shortcut: on an empty workspace the old window stays Hyprland's focused window until something else is focused,
+    // so another layer letting go of the keyboard over the bar could still jump; without the desktop layer (cursorFollowFocus off) no fix.
+    function spSettle() {
+        if (root.swPending || !root.hub) return;   // a window result is being focused (swFocusTimer)
+        Quickshell.execDetached(["hyprctl", "eval", "local w = hl.get_active_workspace(); local l = w and w.last_window; if l then " + root.hub.noWarpOn
+            + 'hl.dispatch(hl.dsp.focus({ window = "address:" .. l.address })); ' + root.hub.noWarpOff + ' end; hl.dispatch(hl.dsp.event("yukiws"))']);
+    }
     Timer {
         id: swFocusTimer
         interval: 60
         onTriggered: {
+            if (root.hub && root.hub.dfocus && root.hub.dfocus.grab) { swFocusTimer.restart(); return; }   // Hyprland refuses focus while the desktop holds the keyboard
             var t = root.swPending;
             root.swPending = null;
             if (!t) return;
@@ -5283,8 +5367,22 @@ Scope {
         swFocusTimer.restart();
     }
     function swCancel() { root.swOpen = false; }
+    // Alt+Tab from Hyprland (shell.lua): press(n) per Tab, release(n) when Alt goes up. A fast tap lets go of Alt before the switcher
+    // has the keyboard, so it never saw the release and stayed open; the two qs calls can also land in either order: the second commits.
+    property string swPressSeq: ""
+    property string swWaitSeq: ""
+    property real swWaitAt: 0
     IpcHandler {
         target: "switcher"
+        function press(seq: string): void {
+            root.swNext(1);
+            root.swPressSeq = seq;
+            if (root.swWaitSeq === seq && Date.now() - root.swWaitAt < 1000) { root.swWaitSeq = ""; root.swCommit(); }
+        }
+        function release(seq: string): void {
+            if (root.swPressSeq === seq) root.swCommit();
+            else { root.swWaitSeq = seq; root.swWaitAt = Date.now(); }
+        }
         function next(): void { root.swNext(1); }
         function prev(): void { root.swNext(-1); }
         function commit(): void { root.swCommit(); }
@@ -5362,6 +5460,10 @@ Scope {
                 anchors.fill: parent
 
                 property string pop: ""
+                property bool spWas: false      // the last pop was Spotlight (onPopChanged has no old value)
+                property bool spKbHold: false   // Spotlight keeps the keyboard a moment longer: see onPopChanged
+                Timer { id: spHoldT; interval: 60; onTriggered: ui.spKbHold = false }
+                Timer { id: spSettleT; interval: 170; onTriggered: root.spSettle() }
                 property real menuX: 0
                 property real calSrcW: 0
                 property var menuModel: []
@@ -5473,6 +5575,7 @@ Scope {
                     var it = spResults[i];
                     if (!it) return;
                     if (it.confirm === true && armed !== it.title) { armed = it.title; return; }
+                    if (it.fill !== undefined) { if (spInput.text !== it.fill) spInput.text = it.fill; spInput.forceActiveFocus(); return; }   // a !help line
                     pop = "";
                     if (it.run) it.run(floating === true);
                 }
@@ -5542,6 +5645,14 @@ Scope {
                 readonly property bool anyVisible: menuPop.visible || cc.visible || cal.visible || wifiPop.visible || btPop.visible || trayPop.visible || notifPop.visible || toastArea.visible || volPop.visible || kbPop.visible
                 onAnyVisibleChanged: root.popCount += (anyVisible ? 1 : -1)
                 onPopChanged: {
+                    // Spotlight held the keyboard while you switched workspace, so Hyprland couldn't move window focus: its window is
+                    // still the one on the old workspace, and letting go with the pointer on the bar or Dock focuses it = takes you
+                    // back. The desktop takes the keyboard first (Spotlight holds on until it has it), then spSettle.
+                    var wasSpot = spWas, at = Hyprland.activeToplevel, aws = at ? at.workspace : null;
+                    spWas = pop === "spot";
+                    if (wasSpot && pop === "" && aws && aws.id > 0 && !aws.active && root.hub && root.hub.dfocus && root.hub.dfocus.absorb()) {
+                        spKbHold = true; spHoldT.restart(); spSettleT.restart();
+                    }
                     if (pop !== "") { root.popScreen = win.modelData.name; root.popSpot = pop === "spot"; }
                     else if (root.popScreen === win.modelData.name) root.popScreen = "";
                     if (pop !== "" && pop !== "spot") toneT.restart();
@@ -5605,7 +5716,7 @@ Scope {
                 }
                 function calCells() {
                     var first = new Date(calYear, calMonth, 1);
-                    var off = (first.getDay() - (root.weekStartsMonday ? 1 : 0) + 7) % 7;
+                    var off = (first.getDay() - root.weekStart + 7) % 7;
                     var today = new Date(), out = [];
                     for (var i = 0; i < 42; i++) {
                         var d = new Date(calYear, calMonth, 1 - off + i);
@@ -8449,7 +8560,7 @@ Scope {
                                     required property int index
                                     width: calCol.width / 7
                                     horizontalAlignment: Text.AlignHCenter
-                                    text: I18n.locale().dayName((index + (root.weekStartsMonday ? 1 : 0)) % 7, Locale.ShortFormat).substring(0, 2)
+                                    text: I18n.locale().dayName((index + root.weekStart) % 7, Locale.ShortFormat).substring(0, 2)
                                     color: pal.fg2
                                     font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: 11; font.weight: Font.DemiBold
                                 }
@@ -9839,15 +9950,14 @@ Scope {
                             delegate: Rectangle {
                                 id: dirChip
                                 required property string modelData
-                                readonly property bool removable: root.wpDirsEff.length > 1
                                 height: 30; radius: 10
-                                width: Math.min(220, chipTxt.implicitWidth + 24 + (removable ? 22 : 0))
+                                width: Math.min(220, chipTxt.implicitWidth + 46)
                                 color: chipMa.containsMouse ? pal.btnHover : pal.tile
                                 border.width: 1; border.color: pal.tileBorder
                                 Text {
                                     id: chipTxt
                                     x: 12; anchors.verticalCenter: parent.verticalCenter
-                                    width: Math.min(implicitWidth, dirChip.width - 24 - (dirChip.removable ? 22 : 0))
+                                    width: Math.min(implicitWidth, dirChip.width - 46)
                                     elide: Text.ElideMiddle
                                     text: dirChip.modelData.replace(Quickshell.env("HOME"), "~")
                                     color: pal.fg
@@ -9858,7 +9968,6 @@ Scope {
                                     onClicked: root.wpOpenFolder(dirChip.modelData, wpPanel, wpWin.screen)
                                 }
                                 Rectangle {
-                                    visible: dirChip.removable
                                     anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter
                                     width: 18; height: 18; radius: 9
                                     color: chipX.containsMouse ? pal.btnHover : "transparent"
@@ -10160,7 +10269,7 @@ Scope {
 
             WlrLayershell.namespace: "yukispot"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: ui.pop === "spot" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: (ui.pop === "spot" || ui.spKbHold) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             Item {
                 id: spotRoot
@@ -10576,19 +10685,20 @@ Scope {
                             contentHeight: resPanel.items.length * 46
                             boundsBehavior: Flickable.StopAtBounds
                             interactive: contentHeight > height
+                            readonly property real rowW: width - (interactive ? 12 : 0)   // the scrollbar's own lane: a selected row never covers its thumb
                             flickableDirection: Flickable.VerticalFlick
                             Behavior on contentY { enabled: !resFlick.moving && !resFlick.dragging; NumberAnimation { duration: root.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
                             Rectangle {
                                 id: resSelFill
                                 y: resPanel.selIdx * 46
-                                width: parent.width; height: 46; radius: 16
+                                width: resFlick.rowW; height: 46; radius: 16
                                 color: (resPanel.items[resPanel.selIdx] && resPanel.items[resPanel.selIdx].confirm === true
                                         && ui.armed === resPanel.items[resPanel.selIdx].title) ? "#FF453A" : root.accent
                                 Behavior on y { NumberAnimation { duration: root.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
                                 Behavior on color { ColorAnimation { duration: root.reduceMotion ? 0 : 120 } }
                             }
                         Column {
-                            width: parent.width
+                            width: resFlick.rowW
                             Repeater {
                                 model: resPanel.items
                                 delegate: Item {
@@ -10596,7 +10706,7 @@ Scope {
                                     required property var modelData
                                     required property int index
                                     readonly property string ico: (modelData && modelData.icon) ? String(modelData.icon) : ""
-                                    readonly property bool twoLine: !!(modelData && modelData.path)
+                                    readonly property bool twoLine: !!(modelData && (modelData.path || modelData.fill !== undefined))   // files: name over folder; !help: example over what it does
                                     readonly property bool sel: index === Math.min(ui.spSel, resPanel.items.length - 1)
                                     readonly property bool armedNow: modelData.confirm === true && ui.armed === modelData.title
                                     width: parent.width

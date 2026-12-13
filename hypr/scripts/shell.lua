@@ -15,7 +15,17 @@ bind("SUPER + Z",       hl.dsp.exec_cmd(qs .. "settings toggle"), "System Settin
 bind("SUPER + V",       hl.dsp.exec_cmd(qs .. "spotlight clipboard"), "Clipboard History")
 bind("SUPER + period",  hl.dsp.exec_cmd(qs .. "spotlight emoji"), "Emoji Picker")
 bind("SUPER + Space",   hl.dsp.exec_cmd(qs .. "spotlight toggle"), "Spotlight")
-bind("ALT + TAB",       hl.dsp.exec_cmd(qs .. "switcher next"), "Switch Windows", { fixed = true })
+-- The switcher commits when Alt goes up. A fast Alt+Tab lets go of Alt before the switcher holds the keyboard, so Hyprland reports
+-- the release too (non_consuming: apps still get it); the numbers pair each release with its press however the qs calls are ordered
+local swSeq, swHeld = os.time(), false
+bind("ALT + TAB",       function() swSeq = swSeq + 1; swHeld = true; hl.exec_cmd(qs .. "switcher press " .. swSeq) end, "Switch Windows", { fixed = true })
+local function swRelease()
+    if not swHeld then return end
+    swHeld = false
+    hl.exec_cmd(qs .. "switcher release " .. swSeq)
+end
+hl.bind("ALT_L", swRelease, { release = true, non_consuming = true, ignore_mods = true })
+hl.bind("ALT_R", swRelease, { release = true, non_consuming = true, ignore_mods = true })
 bind("CTRL + ALT + W",  hl.dsp.exec_cmd(qs .. "wallpapers toggle"), "Wallpapers")
 bind("SUPER + G",       hl.dsp.exec_cmd(qs .. "gaming toggle"), "Game Mode")
 bind("SUPER + comma",   hl.dsp.exec_cmd(qs .. "notifications open"), "Notifications")
