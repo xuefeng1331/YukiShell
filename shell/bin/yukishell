@@ -5,9 +5,9 @@
   yukishell stats -i 5            sample for 5 seconds instead of 2 (steadier numbers)
   yukishell stats -w              keep refreshing (Ctrl+C to stop)
   yukishell stats --json          the same as JSON, for scripts
-  yukishell sc                    snapshot clean-up (snapper): keep the newest few, delete the rest, after you confirm
+  yukishell sc                    snapshot clean-up (snapper): delete them all, after you confirm
   yukishell sc -n                 only show what would be deleted
-  yukishell sc -k 6               keep the newest 6 instead of 4 (a "before" snapshot stays with its "after")
+  yukishell sc -k 2               keep the newest 2 (a "before" snapshot stays with its "after")
   yukishell sc --keep-id 387      also keep snapshot 387 (repeat it for more)
   yukishell sc --limit 10         and from now on let snapper keep at most 10 (its NUMBER_LIMIT)
   yukishell sc -y                 don't ask
@@ -397,8 +397,11 @@ def sample(seconds):
             continue
         r = row(pid, "helper", s["comm"])
         if r:
-            r["state"] = HELPER_NAMES.get(s["comm"], "") or (
-                "input method watcher" if any(x.endswith("imwatch.py") for x in argv_of(pid)) else "")
+            av = argv_of(pid)
+            r["state"] = ("Trash watcher" if any("/Trash/" in x for x in av) else   # an inotifywait too, not the wallpaper one
+                          HELPER_NAMES.get(s["comm"], "") or
+                          ("input method watcher" if any(x.endswith("imwatch.py") for x in av) else
+                           "Dock badges" if any(x.endswith("launcher-entry.py") for x in av) else ""))
             r["parent"] = "YukiLock" if pid in descendants(found["lock"], parent_map()) else "YukiShell"
             helpers.append(r)
 
@@ -443,8 +446,9 @@ def size(n):
     if n is None:
         return "-"
     for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
-        if abs(n) < 1024 or unit == "TiB":
-            return f"{n:.0f} {unit}" if unit in ("B", "KiB", "MiB") else f"{n:.1f} {unit}"
+        s = f"{n:.0f} {unit}" if unit in ("B", "KiB", "MiB") else f"{n:.1f} {unit}"
+        if abs(float(s.split()[0])) < 1024 or unit == "TiB":   # by the rounded number: 1023.6 KiB read "1024 KiB"
+            return s
         n /= 1024
 
 def pct(v):
@@ -540,15 +544,16 @@ def render(d):
 
 SC_HELP = """yukishell sc: clean up snapper snapshots
 
-  yukishell sc                    keep the newest 4 snapshots, delete the others (asks first)
+  yukishell sc                    delete all the snapshots (asks first)
   -n, --dry-run                   only show what would be deleted
-  -k, --keep N                    keep the newest N (default 4: the last two updates' before + after)
+  -k, --keep N                    keep the newest N (default 0)
   --keep-id NUM                   also keep snapshot NUM; repeat it for more
   --limit N                       also set snapper's NUMBER_LIMIT to N (and NUMBER_LIMIT_IMPORTANT to half of it)
   -c, --config NAME               snapper config (default: root)
   -y, --yes                       don't ask before deleting
 
-Needs root: it asks for your password through sudo. Snapshot 0 (the running system) is never touched, and a "pre" snapshot
+Needs root: it asks for your password through sudo. Snapshot 0 (the running system) is never touched, nor the snapshot you
+booted after a rollback (snapper refuses to delete it), and a "pre" snapshot
 is kept or deleted together with its "post". With grub-btrfs installed, the GRUB snapshot menu is rebuilt once afterwards,
 and its rebuild service is made to wait for grub-mkconfig (the two used to write the same file at once and fail)."""
 
@@ -576,6 +581,7 @@ def plan_cleanup(snaps, keep, keep_ids):
     """-> set of snapshot numbers to keep: the newest `keep`, the asked ids, and the pre/post partner of anything kept"""
     nums = sorted(int(x["number"]) for x in snaps)
     kept = set(nums[-keep:] if keep > 0 else []) | (set(keep_ids) & set(nums))
+    kept |= {int(x["number"]) for x in snaps if x.get("active") or x.get("default")}   # the one booted after a rollback: snapper refuses to delete it
     pre_of = {int(x["number"]): int(x["pre-number"]) for x in snaps if x.get("type") == "post" and x.get("pre-number")}
     post_of = {v: k for k, v in pre_of.items()}
     for n in list(kept):
@@ -613,7 +619,7 @@ def rebuild_grub_menu():
         print("  " + c("33", "the GRUB snapshot menu didn't rebuild cleanly") + dim(" (the normal boot menu is fine)"))
 
 def cmd_sc(args):
-    keep, keep_ids, limit, config, dry, yes = 4, [], None, "root", False, False
+    keep, keep_ids, limit, config, dry, yes = 0, [], None, "root", False, False
     it = iter(args)
     try:
         for a in it:
@@ -644,6 +650,7 @@ def cmd_sc(args):
         n = int(x["number"]); k = n in kept
         mark = c("32", "keep  ") if k else c("31", "delete")
         desc = (x.get("description") or "").strip() or dim("(no description)")
+        if x.get("active") or x.get("default"): desc = dim("(in use: booted after a rollback) ") + desc
         typ = x.get("type", "")
         typ = typ + (f" of {x['pre-number']}" if typ == "post" and x.get("pre-number") else "")
         print(f"  {mark}  {str(n).rjust(5)}  {str(x.get('date', ''))[:16].ljust(16)}  {typ.ljust(12)}  {desc[:70]}")

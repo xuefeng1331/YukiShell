@@ -519,10 +519,10 @@ it launches in the background, cache sizes and any helpers an earlier session le
 `-w` keeps refreshing, `--json` is for scripts.
 
 **My disk is filling up with snapshots.**
-On a system with snapper (CachyOS sets it up with btrfs), every update leaves a before / after snapshot. `yukishell sc` lists them,
-keeps the newest four and deletes the rest after you confirm (it asks for your password through sudo). `yukishell sc -n` only
-shows what it would delete, `-k 6` keeps six, `--keep-id 387` keeps a particular one, and `--limit 10` makes snapper itself keep
-fewer from then on. With grub-btrfs, the GRUB snapshot menu is rebuilt afterwards.
+On a system with snapper (CachyOS sets it up with btrfs), every update leaves a before / after snapshot. `yukishell sc` lists them
+and deletes them all after you confirm (it asks for your password through sudo). Only the snapshot you booted after a rollback
+stays, because snapper can't delete it. `yukishell sc -n` only shows what it would delete, `-k 2` keeps the newest two,
+`--keep-id 387` keeps a particular one, and `--limit 10` makes snapper itself keep fewer from then on. With grub-btrfs, the GRUB snapshot menu is rebuilt afterwards.
 
 **It's using a lot of CPU / it's slow on my GPU.**
 Try Game Mode (`Super+G`) to see whether the effects are the cause. If it's an older GPU, see the environment variables above.
