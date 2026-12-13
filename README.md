@@ -47,9 +47,10 @@ What you get:
 
 Mauve and pink accents, a lot of glass, and an animated wallpaper if you want one.
 
-The current version is **v2.5**: Spotlight's Files section opens at its own size and previews big photos at once,
-Super + scroll wheel switches one workspace per notch, and Control Center's sliders wear your accent color.
-See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.5).
+The current version is **v2.6**: Spotlight explains itself when you type `!help` and no longer takes you back to the workspace you
+left, a quick Alt+Tab always switches, dialogs open at their own size, you pick the first day of the week, and long song titles
+rest at both ends instead of looping.
+See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.6).
 
 ## Contents
 
