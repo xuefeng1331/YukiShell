@@ -13,6 +13,27 @@ MPV_OPTS="no-audio load-scripts=no loop-file=inf profile=fast panscan=1.0 hwdec=
 is_video() { case "$(printf %s "$1" | tr 'A-Z' 'a-z')" in *.mp4|*.webm|*.mkv|*.mov|*.m4v) return 0 ;; esac; return 1; }
 key_of() { printf '%s:%s' "$1" "$(stat -c %Y "$1" 2>/dev/null)" | md5sum | cut -c1-16; }
 
+# A copy of a video (the same file in two wallpaper folders) reuses the other's encodes: the cache is keyed by path, so
+# each copy was encoded again from scratch (minutes at full CPU after adding a folder)
+content_id() { printf '%s-%s' "$(stat -c %s "$1" 2>/dev/null)" "$(head -c 65536 "$1" 2>/dev/null | md5sum | cut -c1-16)"; }
+link_outputs() {
+    for f in "$cache"/frames/"$1"* "$cache"/thumbs/"$1"* "$cache"/anim/"$1"* "$cache"/glass/"$1"*; do
+        case "$f" in *.lock|*.part.*) continue ;; esac
+        [ -s "$f" ] || continue
+        n="${f%/*}/$2${f##*/$1}"
+        [ -e "$n" ] || ln "$f" "$n" 2>/dev/null || cp "$f" "$n"
+    done
+}
+share_copy() {
+    mkdir -p "$cache/ids"; id=$(content_id "$1"); src=$(cat "$cache/ids/$id" 2>/dev/null)
+    if [ -z "$src" ] || [ "$src" = "$1" ] || [ ! -f "$src" ] || [ "$(content_id "$src")" != "$id" ]; then
+        printf '%s' "$1" > "$cache/ids/$id"; return 0
+    fi
+    link_outputs "$(key_of "$src")" "$(key_of "$1")"
+    link_outputs "$(proxy_key "$src")" "$(proxy_key "$1")"
+    link_outputs "$(key_of "$(anim_path "$src")")" "$(key_of "$(anim_path "$1")")"
+}
+
 valid_video() { [ -s "$1" ] && [ "$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_type -of csv=p=0 "$1" 2>/dev/null | head -n1)" = video ]; }
 with_lock() {
     l="$1"; shift
@@ -53,13 +74,14 @@ glass_for() {
     printf '%s' "$g"
 }
 
+proxy_key() { printf '%s:%s:%s:%s' "$1" "$(stat -c %Y "$1" 2>/dev/null)" 720 60 | md5sum | cut -c1-16; }   # YukiBar builds the same key
 proxy_for() {
     d="$cache/glass"; mkdir -p "$d"
-    k=$(printf '%s:%s:%s:%s' "$1" "$(stat -c %Y "$1" 2>/dev/null)" 720 60 | md5sum | cut -c1-16)
+    k=$(proxy_key "$1")
     o="$d/$k.mp4"; [ -s "$o" ] && return 0
     t="$d/$k.$$.part.mp4"
-    nice -n 15 ionice -c3 ffmpeg -loglevel error -y -i "$1" -an -sn -dn -vf "scale='min(720,iw)':-2" -fpsmax 60 -c:v libx264 -preset veryfast \
-        -crf 30 -pix_fmt yuv420p -g 60 -movflags +faststart -f mp4 "$t" </dev/null && mv -f "$t" "$o" || rm -f "$t"
+    nice -n 15 ionice -c3 ffmpeg -loglevel error -y -threads 2 -i "$1" -an -sn -dn -vf "scale='min(720,iw)':-2" -fpsmax 60 -c:v libx264 -preset veryfast \
+        -threads 2 -crf 30 -pix_fmt yuv420p -g 60 -movflags +faststart -f mp4 "$t" </dev/null && mv -f "$t" "$o" || rm -f "$t"
 }
 
 target_width() {
@@ -73,9 +95,9 @@ build_anim() {
     valid_video "$2" && return 0
     rm -f "$2"
     tmp="$2.$$.part.mp4"
-    nice -n 15 ionice -c3 ffmpeg -loglevel error -y -i "$1" -an \
+    nice -n 15 ionice -c3 ffmpeg -loglevel error -y -threads 2 -i "$1" -an \
         -vf "scale='min($3,iw)':-2:flags=lanczos" -fpsmax 60 \
-        -c:v libx264 -preset faster -crf 21 -pix_fmt yuv420p -g 60 -movflags +faststart "$tmp" </dev/null \
+        -c:v libx264 -threads 2 -preset faster -crf 21 -pix_fmt yuv420p -g 60 -movflags +faststart "$tmp" </dev/null \
         && valid_video "$tmp" && mv -f "$tmp" "$2" || rm -f "$tmp"
 }
 anim_path() { printf '%s' "$cache/anim/$(key_of "$1")-$(target_width)-f60.mp4"; }
@@ -197,13 +219,13 @@ case "$1" in
         shift
         exec 7>"$cache/prepare.lock"
         command -v flock >/dev/null 2>&1 && { flock -n 7 || exit 0; }
-        for v do [ -f "$v" ] && is_video "$v" && preview_for "$v"; done
+        for v do [ -f "$v" ] && is_video "$v" && { share_copy "$v"; preview_for "$v"; }; done
         for v do
             [ -f "$v" ] && is_video "$v" || continue
             frame_for "$v" >/dev/null; anim_for "$v" >/dev/null; proxy_for "$v"
         done
         exit 0 ;;
-    --prepare) [ -f "$2" ] && is_video "$2" && { preview_for "$2"; frame_for "$2" >/dev/null; a=$(anim_for "$2"); glass_for "$a" >/dev/null; }; exit 0 ;;
+    --prepare) [ -f "$2" ] && is_video "$2" && { share_copy "$2"; preview_for "$2"; frame_for "$2" >/dev/null; a=$(anim_for "$2"); glass_for "$a" >/dev/null; }; exit 0 ;;
     --restore)
         [ -f "$state" ] || exit 0
         f=$(cat "$state")
@@ -213,6 +235,7 @@ esac
 [ -f "$f" ] || { echo "no such file: $f" >&2; exit 1; }
 
 if is_video "$f"; then
+    share_copy "$f"
     still=$(frame_for "$f")
     if video_running "$f"; then printf '%s\n' "$still"; exit 0; fi
     printf '%s\n' "$f" > "$state"
