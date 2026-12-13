@@ -1134,5 +1134,10 @@ var strings = {
     "Frequency units: hertz to gigahertz": "频率单位：从赫兹到吉赫兹",
     "Nickname": "昵称",
     "Shown on the lock screen instead of your full name": "在锁定屏幕上代替全名显示",
+    "YukiShell reloaded": "YukiShell 已重新载入",
+    "YukiShell couldn't reload": "YukiShell 无法重新载入",
+    "Still running the last version that loaded. Fix this, then save again:": "仍在运行上次成功载入的版本。修复以下问题后再次保存:",
+    "Part of YukiShell didn't load": "YukiShell 的部分内容未能载入",
+    "It stays off until this is fixed:": "修复以下问题前将保持关闭:",
     "Apps you open or keep in the Dock show up here": "打开的应用和保留在程序坞中的应用会显示在这里"
 };

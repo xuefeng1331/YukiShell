@@ -5051,6 +5051,16 @@ Scope {
         }
     }
     Connections { target: Quickshell; function onScreensChanged() { wpHotplug.restart(); } }   // a monitor plugged in later has no wallpaper yet
+    // the notice shell.qml shows in place of Quickshell's stock reload popup: themed, on the focused screen, and a failed reload says why
+    property bool reloadShown: false
+    property bool reloadOk: true
+    property string reloadErr: ""
+    property bool reloadPartial: false   // the reload went through but some parts didn't load
+    Timer { id: reloadHide; onTriggered: root.reloadShown = false }
+    function reloadNotice(ok, err, partial) {
+        reloadOk = ok; reloadErr = err; reloadPartial = partial; reloadShown = true;
+        reloadHide.interval = ok ? 3000 : 12000; reloadHide.restart();
+    }
     Timer { id: wpHotplug; interval: 1500; onTriggered: root.wpRestore() }
     Process {
         id: setwallProc
@@ -9589,7 +9599,7 @@ Scope {
         PanelWindow {
             id: osdWin
             screen: perScreen.modelData
-            visible: ui.toastScreen && (root.osdVisible || levelOsd.opacity > 0)
+            visible: ui.toastScreen && (root.osdVisible || levelOsd.opacity > 0 || root.reloadShown || reloadToast.opacity > 0)
             onVisibleChanged: root.popCount += (visible ? 1 : -1)
             anchors { left: true; right: true; top: true; bottom: true }
             color: "transparent"
@@ -9608,7 +9618,12 @@ Scope {
                     active: root.liquidBase
                     sourceComponent: backdropComp
                     onLoaded: { item.onDemand = true; item.hostShown = Qt.binding(function () { return osdWin.visible; });
-                                item.region = Qt.binding(function () { return Qt.rect(levelOsd.x - 96, levelOsd.y - 96, levelOsd.width + 192, levelOsd.height + 192); }); }
+                                item.region = Qt.binding(function () {   // the level and reload notices, whichever are showing
+                                    var a = levelOsd.opacity > 0 ? Qt.rect(levelOsd.x, levelOsd.y, levelOsd.width, levelOsd.height) : null;
+                                    var b = reloadToast.opacity > 0 ? Qt.rect(reloadToast.x, reloadToast.y, reloadToast.width, reloadToast.height) : null;
+                                    var r = a && b ? Qt.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x + a.width, b.x + b.width) - Math.min(a.x, b.x),
+                                                             Math.max(a.y + a.height, b.y + b.height) - Math.min(a.y, b.y)) : (a || b || Qt.rect(levelOsd.x, levelOsd.y, levelOsd.width, levelOsd.height));
+                                    return Qt.rect(r.x - 96, r.y - 96, r.width + 192, r.height + 192); }); }
                 }
                 Item {
                     id: levelOsd
@@ -9665,6 +9680,97 @@ Scope {
                                 opacity: Math.max(0.28, Math.min(1, root.osdValue * osdBar.n - index) * 0.95)
                                 Behavior on opacity { NumberAnimation { duration: 90 } }
                             }
+                        }
+                    }
+                }
+                Item {
+                    id: reloadToast
+                    readonly property real padX: 14
+                    // up to ~60 characters a line for the error: longer lines are hard to read
+                    width: root.reloadOk ? Math.ceil(okRow.implicitWidth) + 2 * padX : Math.min(osdRoot.width - 44, 440)
+                    height: root.reloadOk ? 40 : Math.ceil(errCol.implicitHeight) + 24
+                    x: Math.round((osdRoot.width - width) / 2)
+                    y: root.barH + 10                                   // under the bar, inside the screen's safe area
+                    visible: opacity > 0
+                    // the countdown starts once it's on screen: right after a reload the shell is still busy building the Dock and widgets
+                    onVisibleChanged: if (visible) reloadHide.restart()
+                    opacity: root.reloadShown ? 1 : 0
+                    scale: root.reloadShown ? 1 : 0.94
+                    transformOrigin: Item.Top                           // drops out of the bar it hangs under
+                    Behavior on opacity { NumberAnimation { duration: root.reduceMotion ? 0 : (root.reloadShown ? 160 : 220); easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: root.reduceMotion ? 0 : 260; easing.type: Easing.OutCubic } }
+                    LGlass {
+                        anchors.fill: parent
+                        backdrop: osdBackdrop.item
+                        shaderUrl: root.glassShaderUrl
+                        liquid: root.liquidActive
+                        dark: root.effDark
+                        bx: reloadToast.x; by: reloadToast.y
+                        cornerR: root.reloadOk ? height / 2 : 16
+                        tint: root.glassOpacity
+                        thickness: 22
+                        strength: 0.8 * root.glassLiquidEff
+                        rim: root.glassRimEff
+                        grain: root.glassGrain
+                        blur: root.glassBlurEff
+                        debug: root.glassDebug
+                        onShaderError: root.glassState = "failed"
+                        rimTint: 1
+                        ringW: 1.4
+                        shadowAmt: 0
+                        flatInner: 1
+                    }
+                    MenuBorder { z: 2; anchors.fill: parent; cornerR: root.reloadOk ? height / 2 : 16; dark: root.effDark; tint: root.menuBorderColor; amount: 1 }
+                    component Mark: Rectangle {
+                        property string ch
+                        width: 20; height: 20; radius: 10
+                        Text {
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: -0.5          // optical centre: the glyphs sit low in their line box
+                            text: parent.ch; color: "white"
+                            font.family: root.fontForWeight(Font.Bold, pal.fam); font.pixelSize: 12; font.weight: Font.Bold
+                        }
+                    }
+                    Row {
+                        id: okRow
+                        visible: root.reloadOk
+                        x: reloadToast.padX; anchors.verticalCenter: parent.verticalCenter
+                        spacing: 9
+                        Mark { ch: "\u2713"; color: root.accent; anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: I18n.tr("YukiShell reloaded")
+                            color: pal.fg; font.family: root.fontForWeight(Font.Medium, pal.fam); font.pixelSize: 13; font.weight: Font.Medium
+                        }
+                    }
+                    Column {
+                        id: errCol
+                        visible: !root.reloadOk
+                        x: reloadToast.padX; y: 12
+                        width: reloadToast.width - 2 * reloadToast.padX
+                        spacing: 4
+                        Row {
+                            spacing: 9
+                            Mark { ch: "!"; color: "#FF9F0A"; anchors.verticalCenter: parent.verticalCenter }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.reloadPartial ? I18n.tr("Part of YukiShell didn't load") : I18n.tr("YukiShell couldn't reload")
+                                color: pal.fg; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: 13; font.weight: Font.DemiBold
+                            }
+                        }
+                        Text {
+                            width: parent.width; leftPadding: 29
+                            text: root.reloadPartial ? I18n.tr("It stays off until this is fixed:") : I18n.tr("Still running the last version that loaded. Fix this, then save again:")
+                            color: pal.fg2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: 12
+                            wrapMode: Text.Wrap
+                        }
+                        Text {
+                            width: parent.width; leftPadding: 29
+                            text: root.reloadErr
+                            color: pal.fg; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: 12
+                            lineHeight: 1.15
+                            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                            maximumLineCount: 6; elide: Text.ElideRight
                         }
                     }
                 }

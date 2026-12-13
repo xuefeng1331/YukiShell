@@ -459,6 +459,7 @@ ShellRoot {
 
     function makePart(name, props) {
         var urls = ["file://" + String(Quickshell.shellDir).replace(/\/$/, "") + "/" + name + ".qml", Qt.resolvedUrl(name + ".qml")];
+        var err = "";
         for (var i = 0; i < urls.length; i++) {
             var c = Qt.createComponent(urls[i], Component.PreferSynchronous);
             if (c.status === Component.Ready) {
@@ -466,7 +467,9 @@ ShellRoot {
                 if (o) return o;
             }
             console.warn("[startup] could not load", urls[i], c.status === Component.Error ? c.errorString() : "");
+            if (c.status === Component.Error) err = c.errorString().replace(/^(file:\/\/\S*\/|qs:@\/qs\/)/gm, "").trim();
         }
+        partErrors.push(err || name + ".qml didn't load");
         return null;
     }
     // settings from older versions move into ~/.config/hypr-yukishell/ before any part reads them. yuki-start does it too, but a
@@ -477,6 +480,17 @@ ShellRoot {
         onExited: shellRoot.makeParts()
     }
     Component.onCompleted: moveConfig.running = true
+    // Quickshell's stock reload popup, swapped for the bar's own notice. A good reload signals before the new bar exists (it is
+    // made once yuki-move-config is done), so the notice waits for it; a failed one signals in the old shell, bar and all
+    property var reloadState: null
+    function reloadNotice(ok, err) { Quickshell.inhibitReloadPopup(); reloadState = { ok: ok, err: err }; if (yukiBar) yukiBar.reloadNotice(ok, err, false); }
+    // a part with an error leaves Quickshell's reload "successful" with that part missing, so the notice names it
+    property var partErrors: []
+    Connections {
+        target: Quickshell
+        function onReloadCompleted() { shellRoot.reloadNotice(true, ""); }
+        function onReloadFailed(errorString) { shellRoot.reloadNotice(false, String(errorString).trim()); }
+    }
     function makeParts() {
         if (yukiBar) return;
         yukiBar = makePart("YukiBar", { hub: sharedHub });
@@ -487,6 +501,7 @@ ShellRoot {
         missionControl = makePart("MissionControl", { hub: sharedHub });
         windowBar = makePart("WindowBar", { hub: sharedHub });
         cursorFinder = makePart("CursorFinder", { hub: sharedHub });
+        if (reloadState && yukiBar) yukiBar.reloadNotice(partErrors.length === 0, partErrors.join("\n"), true);
     }
 
     IpcHandler {

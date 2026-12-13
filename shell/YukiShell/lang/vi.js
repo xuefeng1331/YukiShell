@@ -1092,5 +1092,10 @@ var strings = {
     "Frequency units: hertz to gigahertz": "Đơn vị tần số: từ hertz đến gigahertz",
     "Nickname": "Biệt danh",
     "Shown on the lock screen instead of your full name": "Hiện trên màn hình khóa thay cho họ tên của bạn",
+    "YukiShell reloaded": "Đã tải lại YukiShell",
+    "YukiShell couldn't reload": "Không tải lại được YukiShell",
+    "Still running the last version that loaded. Fix this, then save again:": "Vẫn đang chạy bản tải được gần nhất. Sửa lỗi này rồi lưu lại:",
+    "Part of YukiShell didn't load": "Một phần YukiShell không tải được",
+    "It stays off until this is fixed:": "Phần này sẽ tắt cho đến khi lỗi được sửa:",
     "Apps you open or keep in the Dock show up here": "Ứng dụng đang mở hoặc giữ trên Dock sẽ hiện ở đây"
 };
