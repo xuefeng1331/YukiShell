@@ -47,10 +47,10 @@ What you get:
 
 Mauve and pink accents, a lot of glass, and an animated wallpaper if you want one.
 
-The current version is **v2.6**: Spotlight explains itself when you type `!help` and no longer takes you back to the workspace you
-left, a quick Alt+Tab always switches, dialogs open at their own size, you pick the first day of the week, and long song titles
-rest at both ends instead of looping.
-See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.6).
+The current version is **v2.7**: dropdowns in Settings open out of themselves and fit their choices, you can set a nickname
+for the lock screen, a reload shows a themed notice that says what failed, the Dock preview shows your own wallpaper, and a
+slider's value fades after you drag it.
+See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.7).
 
 ## Contents
 

@@ -1,4 +1,4 @@
 .pragma library
 
-var version = "2.6";
+var version = "2.7";
 var label = "v" + version;
