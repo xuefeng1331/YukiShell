@@ -1131,5 +1131,6 @@ var strings = {
     "Power units: watts, kilowatts, horsepower": "仕事率の単位: ワット、キロワット、馬力",
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "圧力の単位: パスカル、バール、psi、気圧、mmHg",
     "Angle units: degrees (or °), radians": "角度の単位: 度 (または °)、ラジアン",
-    "Frequency units: hertz to gigahertz": "周波数の単位: ヘルツからギガヘルツまで"
+    "Frequency units: hertz to gigahertz": "周波数の単位: ヘルツからギガヘルツまで",
+    "Apps you open or keep in the Dock show up here": "開いているアプリや Dock に置いたアプリがここに表示されます"
 };

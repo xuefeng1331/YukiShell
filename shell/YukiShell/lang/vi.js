@@ -1089,5 +1089,6 @@ var strings = {
     "Power units: watts, kilowatts, horsepower": "Đơn vị công suất: oát, kilôoát, mã lực",
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "Đơn vị áp suất: pascal, bar, psi, átmốtphe, mmHg",
     "Angle units: degrees (or °), radians": "Đơn vị góc: độ (hoặc °), radian",
-    "Frequency units: hertz to gigahertz": "Đơn vị tần số: từ hertz đến gigahertz"
+    "Frequency units: hertz to gigahertz": "Đơn vị tần số: từ hertz đến gigahertz",
+    "Apps you open or keep in the Dock show up here": "Ứng dụng đang mở hoặc giữ trên Dock sẽ hiện ở đây"
 };

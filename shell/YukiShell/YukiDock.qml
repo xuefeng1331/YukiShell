@@ -2385,60 +2385,107 @@ Scope {
             Column {
                 spacing: 12
 
+                // a close-up of the bottom of your own desktop: your wallpaper, the Dock's glass over it and the pointer resting on
+                // the middle icon, so Size, Magnification, Labels and Indicators show as they will look (half size, to fit)
                 Rectangle {
                     id: pv
                     width: parent.width
-                    height: 150
+                    height: 168
                     radius: 10
                     clip: true
+                    color: root.accentWash(Qt.color("#2B2B2D"), 0.30, true)   // a dark screen, tinted like the window; holds the space until the wallpaper loads
                     border.width: 1
                     border.color: pal.cardBorder
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#4158D0" }
-                        GradientStop { position: 0.55; color: "#9B59D0" }
-                        GradientStop { position: 1.0; color: "#F3805A" }
+                    readonly property real k: Math.max(0.5, Math.min(1, width / Math.max(1, Screen.width)))   // the wallpaper's own scale, at least half
+                    readonly property real base: root.iconSize * k
+                    readonly property var apps: root.items.filter(function (i) { return i.kind === "app" && !i.special; }).slice(0, 7)
+                    readonly property int hot: (root.magnificationEnabled || root.showLabels) && apps.length > 0 ? Math.min(2, apps.length - 1) : -1
+                    function grow(i) {
+                        if (!root.magnificationEnabled || hot < 0) return 1;
+                        var d = Math.abs(i - hot);
+                        return 1 + (root.magnification - 1) * (d === 0 ? 1 : (d === 1 ? 0.5 : (d === 2 ? 0.12 : 0)));
                     }
-                    readonly property real base: root.iconSize * 0.5
-                    readonly property var apps: root.items.filter(function (i) {
-                        return i.kind === "app" && !i.special;
-                    }).slice(0, 6)
 
-                    Rectangle {
+                    Image {
+                        id: pvWall
+                        anchors.fill: parent
+                        opacity: status === Image.Ready ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                        source: root.fileUrl(root.wallpaperPath)
+                        sourceSize.width: 1024
+                        fillMode: Image.PreserveAspectCrop
+                        verticalAlignment: Image.AlignBottom   // the Dock's end of the screen
+                        asynchronous: true
+                        cache: false
+                    }
+
+                    Item {
                         id: pbar
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 10 + root.margin * 0.5
-                        width: prow.width + 16
-                        height: pv.base + 14
-                        radius: root.cornerRadius * 0.6
-                        color: root.dockDark ? Qt.rgba(0.10, 0.10, 0.11, root.glassOpacity)
-                                             : Qt.rgba(1, 1, 1, root.glassOpacity * 0.55)
-                        border.width: 1
-                        border.color: root.dockDark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.45)
+                        anchors.bottomMargin: 8 + root.margin * pv.k
+                        width: pv.apps.length > 0 ? prow.width + 2 * root.hPad * pv.k : pvEmpty.implicitWidth + 32
+                        height: pv.base + (root.topPad + root.bottomPad) * pv.k
+                        readonly property real rad: Math.min(height / 2, root.cornerRadius * pv.k)
+                        Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+                        ShaderEffectSource {
+                            id: pvUnder
+                            sourceItem: pvWall
+                            sourceRect: Qt.rect(pbar.x, pbar.y, pbar.width, pbar.height)
+                            visible: false
+                        }
+                        Rectangle { id: pvMask; anchors.fill: parent; radius: pbar.rad; visible: false; layer.enabled: true }
+                        MultiEffect {
+                            anchors.fill: parent
+                            visible: root.dockStyle !== "normal" && pvWall.status === Image.Ready
+                            source: pvUnder
+                            blurEnabled: true
+                            blurMax: 32
+                            blur: Math.min(1, root.glassBlurEff / 24)
+                            maskEnabled: true
+                            maskSource: pvMask
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: pbar.rad
+                            color: root.dockStyle === "normal" ? Qt.rgba(0.13, 0.13, 0.14, 0.96) : Qt.rgba(0.10, 0.10, 0.11, root.glassOpacity)
+                            border.width: 1
+                            border.color: Qt.rgba(1, 1, 1, root.dockStyle === "liquid" ? 0.30 : 0.16)
+                        }
+                    }
+
+                    Text {
+                        id: pvEmpty
+                        visible: pv.apps.length === 0
+                        anchors.centerIn: pbar
+                        text: I18n.tr("Apps you open or keep in the Dock show up here")
+                        color: Qt.rgba(1, 1, 1, 0.72)
+                        font.family: pal.fam; font.pixelSize: pal.fs.desc
                     }
                     Row {
                         id: prow
                         anchors.horizontalCenter: pbar.horizontalCenter
                         anchors.bottom: pbar.bottom
-                        anchors.bottomMargin: 7
-                        spacing: root.spacing * 0.5
+                        anchors.bottomMargin: root.bottomPad * pv.k
+                        spacing: root.spacing * pv.k
                         Repeater {
+                            id: prep
                             model: pv.apps
                             delegate: Item {
                                 id: pi
                                 required property var modelData
                                 required property int index
-                                width: pv.base
+                                readonly property real sz: pv.base * pv.grow(index)
+                                width: sz
                                 height: pv.base
-                                readonly property int mid: Math.min(2, pv.apps.length - 1)
-                                readonly property int d: Math.abs(index - mid)
-                                readonly property real f: d === 0 ? 1 : (d === 1 ? 0.5 : (d === 2 ? 0.12 : 0))
                                 Image {
                                     id: pimg
-                                    anchors.fill: parent
+                                    width: pi.sz; height: pi.sz
+                                    anchors.bottom: parent.bottom
                                     visible: false
                                     source: root.iconSrc(pi.modelData.icon)
-                                    sourceSize: Qt.size(96, 96)
+                                    sourceSize: Qt.size(128, 128)
                                     fillMode: Image.PreserveAspectFit
                                     smooth: true
                                     mipmap: true
@@ -2451,11 +2498,47 @@ Scope {
                                     brightness: root.iconTint ? 0.14 * root.iconTintStrength : 0.0
                                     contrast: root.iconTint ? 0.04 * root.iconTintStrength : 0.0
                                     colorizationColor: root.iconTintColor
-                                    transformOrigin: Item.Bottom
-                                    scale: root.magnificationEnabled ? 1 + (root.magnification - 1) * pi.f : 1
-                                    Behavior on scale { NumberAnimation { duration: 120 } }
+                                }
+                                Rectangle {
+                                    visible: root.showIndicators && !!pi.modelData.running
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    y: parent.height + 1.5
+                                    width: 3; height: 3; radius: 1.5
+                                    color: Qt.rgba(1, 1, 1, 0.7)
                                 }
                             }
+                        }
+                    }
+
+                    // the hovered icon's label and the pointer resting on it
+                    Item {
+                        id: pvHot
+                        readonly property Item cell: pv.hot >= 0 && prep.count > pv.hot ? prep.itemAt(pv.hot) : null   // count: re-read once the icons exist
+                        visible: cell !== null
+                        x: cell ? prow.x + cell.x : 0
+                        width: cell ? cell.width : 0
+                        y: prow.y + prow.height - (cell ? cell.sz : 0)
+                        Rectangle {
+                            visible: root.showLabels && pvHot.cell !== null
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: -height - 6
+                            width: pvLbl.implicitWidth + 14; height: 18; radius: 9
+                            color: Qt.rgba(0.10, 0.10, 0.11, 0.78)
+                            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
+                            Text {
+                                id: pvLbl
+                                anchors.centerIn: parent
+                                text: pvHot.cell ? pvHot.cell.modelData.name : ""
+                                color: "#F5F5F7"
+                                font.family: pal.fam; font.pixelSize: 11
+                            }
+                        }
+                        WGlyph {
+                            visible: root.magnificationEnabled
+                            x: parent.width * 0.55; y: (pvHot.cell ? pvHot.cell.sz : 0) * 0.45
+                            width: 14; height: 14
+                            kind: "cursor"
+                            color: "white"
                         }
                     }
                 }

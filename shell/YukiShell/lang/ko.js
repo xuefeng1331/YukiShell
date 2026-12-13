@@ -1131,5 +1131,6 @@ var strings = {
     "Power units: watts, kilowatts, horsepower": "전력 단위: 와트, 킬로와트, 마력",
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "압력 단위: 파스칼, 바, psi, 기압, mmHg",
     "Angle units: degrees (or °), radians": "각도 단위: 도(또는 °), 라디안",
-    "Frequency units: hertz to gigahertz": "주파수 단위: 헤르츠부터 기가헤르츠까지"
+    "Frequency units: hertz to gigahertz": "주파수 단위: 헤르츠부터 기가헤르츠까지",
+    "Apps you open or keep in the Dock show up here": "열어 둔 앱이나 Dock에 둔 앱이 여기에 표시됩니다"
 };

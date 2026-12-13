@@ -1131,5 +1131,6 @@ var strings = {
     "Power units: watts, kilowatts, horsepower": "功率單位：瓦、千瓦、馬力",
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "壓力單位：帕斯卡、巴、psi、大氣壓、毫米汞柱",
     "Angle units: degrees (or °), radians": "角度單位：度（或 °）、弧度",
-    "Frequency units: hertz to gigahertz": "頻率單位：從赫茲到吉赫茲"
+    "Frequency units: hertz to gigahertz": "頻率單位：從赫茲到吉赫茲",
+    "Apps you open or keep in the Dock show up here": "開啟中的 App 和保留在 Dock 的 App 會顯示在這裡"
 };

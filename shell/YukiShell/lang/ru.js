@@ -1122,5 +1122,6 @@ var strings = {
     "Power units: watts, kilowatts, horsepower": "Единицы мощности: ватты, киловатты, лошадиные силы",
     "Pressure units: pascals, bar, psi, atmospheres, mmHg": "Единицы давления: паскали, бары, psi, атмосферы, мм рт. ст.",
     "Angle units: degrees (or °), radians": "Единицы углов: градусы (или °), радианы",
-    "Frequency units: hertz to gigahertz": "Единицы частоты: от герца до гигагерца"
+    "Frequency units: hertz to gigahertz": "Единицы частоты: от герца до гигагерца",
+    "Apps you open or keep in the Dock show up here": "Здесь появятся открытые и закреплённые в Dock приложения"
 };
