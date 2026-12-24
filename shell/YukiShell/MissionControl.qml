@@ -8,7 +8,9 @@ import "Fonts.js" as Fonts
 import "MissionLayout.js" as MissionLayout
 
 // Mission Control (every window on the current desktop, spread out, with the desktops along the top) and App Exposé (one app's
-// windows on every desktop). Click a window to go to it, click a desktop to switch, drop a window on a desktop to move it there.
+// windows on every desktop, its minimized ones in a row at the bottom). Click a window to go to it, click a desktop to switch, drop a
+// window on a desktop to move it there. Inside Mission Control a three-finger sideways swipe (or Ctrl+Left / Ctrl+Right) slides to the
+// next desktop with the windows following the fingers; past the last desktop it makes a new one.
 Scope {
     id: root
     property var hub: null
@@ -29,10 +31,33 @@ Scope {
     function open(cls) {
         appClass = cls || "";
         if (hub) hub.kickGeo();
+        openWs = focusedWs(); settle = null;
         serial++;
         shown = true;
     }
-    function close() { shown = false; }
+    // Hyprland ignores focus changes while this layer holds the keyboard, and when it lets go it puts focus back on the window that
+    // had it, on that window's desktop. So what to land on is sent once the keyboard is back: the picked window, or the desktop
+    // a swipe or Ctrl+arrow moved to (else leaving would jump back to the desktop Mission Control was opened on)
+    property var settle: null
+    property int openWs: 0
+    function focusedWs() { var m = Hyprland.focusedMonitor; return m && m.activeWorkspace ? m.activeWorkspace.id : 0; }
+    function close() {
+        if (!shown) return;
+        if (!settle) { var ws = focusedWs(); if (ws > 0 && ws !== openWs) settle = { ws: ws }; }
+        shown = false;
+        if (settle) settleT.restart();
+    }
+    Timer {
+        id: settleT; interval: 40
+        onTriggered: {
+            var s = root.settle; root.settle = null;
+            if (!s) return;
+            if (s.mini) { if (root.hub) root.hub.showWindow(s.mini); }
+            else if (s.addr) root.eval_("hl.dispatch(hl.dsp.focus({ workspace = \"" + s.ws + "\" })); hl.dispatch(hl.dsp.focus({ window = \"address:" + s.addr + "\" })); "
+                                        + "hl.dispatch(hl.dsp.window.bring_to_top())");
+            else root.deskGo(s.ws);
+        }
+    }
     function toggle() { if (shown && appClass === "") close(); else open(""); }
     function showApp(cls) { if (shown && appClass === cls) close(); else open(cls); }
     function showActiveApp() {
@@ -41,12 +66,49 @@ Scope {
     }
 
     function eval_(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
-    function goTo(c) {
-        close();
-        eval_("hl.dispatch(hl.dsp.focus({ workspace = \"" + c.ws + "\" })); hl.dispatch(hl.dsp.focus({ window = \"address:" + c.addr + "\" })); "
-              + "hl.dispatch(hl.dsp.window.bring_to_top())");
+    function goTo(c) { settle = { ws: c.ws, addr: c.addr }; close(); }
+    function goToWs(id) { settle = { ws: id }; close(); }
+    function deskGo(id) { eval_("hl.dispatch(hl.dsp.focus({ workspace = \"" + id + "\" }))"); }   // Mission Control stays open
+    function restoreMini(addr) { settle = { mini: addr }; close(); }   // back to this desktop, focused
+    // a desktop for the swipe past the last one: after every desktop that exists, so it lands on the right
+    function newDeskId() {
+        var ws = Hyprland.workspaces ? Hyprland.workspaces.values : [], top = 0;
+        for (var i = 0; i < ws.length; i++) if (ws[i].id > top) top = ws[i].id;
+        return top + 1;
     }
-    function goToWs(id) { close(); eval_("hl.dispatch(hl.dsp.focus({ workspace = \"" + id + "\" }))"); }
+
+    // the gestures in hypr/scripts/shell.lua fire these as soon as Hyprland recognises the swipe (no process is started)
+    GlobalShortcut { appid: "yukishell"; name: "missionControl"; description: "Mission Control"; onPressed: root.toggle() }
+    GlobalShortcut { appid: "yukishell"; name: "appExpose"; description: "App Exposé"; onPressed: root.showActiveApp() }
+
+    // ── the sideways swipe while open ──
+    // Hyprland's own workspace swipe would change the desktop under the view and only say so when the fingers lift. While Mission
+    // Control is up the horizontal 3-finger gesture is swapped for one that reports its progress as custom events (no process per
+    // update), and input.lua's workspace swipe is put back when it closes.
+    // shortcut: a shell crash while it is open leaves the swap in place until Hyprland's config is reloaded (hyprctl reload)
+    signal swipe(string phase, real dx)
+    property real swipeDistance: 300   // touchpad units per desktop: gestures:workspace_swipe_distance, read on each swipe start
+    readonly property string luaTake: 'pcall(hl.gesture, { fingers = 3, direction = "horizontal", action = "unset" }); '
+        + 'hl.gesture({ fingers = 3, direction = "horizontal", action = { '
+        + 'start = function(e) local ok, d = pcall(hl.get_config, "gestures.workspace_swipe_distance"); '
+        + 'hl.dispatch(hl.dsp.event("yukishell-mcswipe:start:" .. tostring(ok and tonumber(d) or 0))) end, '
+        + 'update = function(e) hl.dispatch(hl.dsp.event("yukishell-mcswipe:update:" .. tostring((e.delta and e.delta.x) or 0))) end, '
+        + 'finish = function(e) hl.dispatch(hl.dsp.event("yukishell-mcswipe:finish:0")) end } })'
+    readonly property string luaGive: 'pcall(hl.gesture, { fingers = 3, direction = "horizontal", action = "unset" }); '
+        + 'hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })'   // as input.lua sets it
+    property bool swipeTaken: false
+    function takeSwipe(on) { if (on === swipeTaken) return; swipeTaken = on; eval_(on ? luaTake : luaGive); }
+    readonly property bool wantSwipe: shown && appClass === ""
+    onWantSwipeChanged: takeSwipe(wantSwipe)
+    Component.onDestruction: takeSwipe(false)
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name !== "custom") return;
+            var t = String(event.data);
+            if (t.indexOf("yukishell-mcswipe:") === 0) { var f = t.split(":"); root.swipe(f[1], Number(f[2]) || 0); }
+        }
+    }
     function sendTo(addr, id) {
         eval_("hl.dispatch(hl.dsp.window.move({ workspace = \"" + id + "\", follow = false, window = \"address:" + addr + "\" }))");
         if (hub) hub.kickGeo();
@@ -88,36 +150,51 @@ Scope {
             ListModel { id: wm }
             Item { id: mcFrames; Connections { target: mcFrames.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } } }   // paces window copies
             property int sel: -1
+            property int n0: 0            // windows of the current desktop (and App Exposé's minimized ones): the ones you can pick
+            function pickable() { var r = []; for (var i = 0; i < wm.count; i++) if (wm.get(i).desk === 0) r.push(i); return r; }
             property var moved: ({})      // dropped on another desktop: gone from here before Hyprland's list says so
             property string key: ""
             // fresh: a new open (everything flies in from where it is); otherwise only what changed moves to its new place
             function build(fresh) {
-                var cs = root.clients, list = [], i, c;
+                var cs = root.clients, i, c, all = root.appClass === "";
+                var sp = w.spaces, ci = sp.indexOf(w.curWs);
+                // Mission Control also lays out the desktops on both sides, off screen, ready to be swiped in
+                var prevWs = all && ci > 0 ? sp[ci - 1] : 0, nextWs = all && ci >= 0 && ci < sp.length - 1 ? sp[ci + 1] : 0;
+                var desks = [[], [], []], minis = [];   // previous, current, next
                 for (i = 0; i < cs.length; i++) {
                     c = cs[i];
-                    // !(id > 0): special workspaces (minimized, hidden) have no id at all in Hyprland 0.57
-                    if (!c.workspace || !(c.workspace.id > 0) || c.monitor !== w.monId || !c.mapped || c.hidden || moved[c.address]) continue;
-                    if (root.appClass !== "" ? c["class"] !== root.appClass : c.workspace.id !== w.curWs) continue;
-                    list.push(c);
+                    if (!c.workspace || c.monitor !== w.monId || !c.mapped || moved[c.address]) continue;
+                    // special workspaces have no id at all in Hyprland 0.57: by name
+                    if (!all && String(c.workspace.name) === "special:minimized" && c["class"] === root.appClass) { minis.push(c); continue; }
+                    if (!(c.workspace.id > 0) || c.hidden) continue;
+                    if (!all) { if (c["class"] === root.appClass) desks[1].push(c); continue; }
+                    var id = c.workspace.id;
+                    if (id === w.curWs) desks[1].push(c); else if (id === prevWs) desks[0].push(c); else if (id === nextWs) desks[2].push(c);
                 }
-                // reading order of where they are now, so they move as little as possible
-                list.sort(function (a, b) { return (a.at[1] - b.at[1]) || (a.at[0] - b.at[0]); });
-                var k = list.map(function (c) { return c.address + c.workspace.id + "," + c.size; }).join(";");
+                function byPlace(a, b) { return (a.at[1] - b.at[1]) || (a.at[0] - b.at[0]); }   // reading order: they move the least
+                for (i = 0; i < 3; i++) desks[i].sort(byPlace);
+                var k = w.curWs + "|" + [desks[0], desks[1], desks[2], minis].map(function (l) {
+                    return l.map(function (c) { return c.address + c.workspace.id + "," + c.at + "," + c.size; }).join(";"); }).join("|");
                 if (!fresh && k === key) return;
                 key = k;
-                var sizes = list.map(function (c) { return { w: Math.max(80, c.size[0]), h: Math.max(60, c.size[1]) }; });
-                var top = stripH + 40, mx = 70;
-                var g = MissionLayout.grid(sizes, w.sw - 2 * mx, w.sh - top - 70, 36, 0.85);
+                var minisH = minis.length > 0 ? Math.round(w.sh * 0.2) : 0;
+                var top = stripH + 40, mx = 70, W = w.sw - 2 * mx, H = w.sh - top - 70 - minisH;
                 var out = [];
-                for (i = 0; i < list.length; i++) {
-                    c = list[i];
-                    var here = c.workspace.id === w.curWs && !!w.mon;
-                    var gx = g[i].x + mx, gy = g[i].y + top;
+                function rect(c) { return { x: c.at[0] - (w.mon ? w.mon.x : 0), y: c.at[1] - (w.mon ? w.mon.y : 0), w: Math.max(80, c.size[0]), h: Math.max(60, c.size[1]) }; }
+                function add(c, g, desk, mini) {
+                    var here = !mini && desk === 0 && c.workspace.id === w.curWs && !!w.mon;
                     out.push({ addr: c.address, cls: c["class"] || "", title: c.title || "", ws: c.workspace.id, floating: !!c.floating,
-                               here: here, gx: gx, gy: gy, gw: g[i].w, gh: g[i].h,
-                               rx: here ? c.at[0] - w.mon.x : gx + g[i].w * 0.08, ry: here ? c.at[1] - w.mon.y : gy + g[i].h * 0.08,
-                               rw: here ? c.size[0] : g[i].w * 0.84, rh: here ? c.size[1] : g[i].h * 0.84 });
+                               here: here, desk: desk, mini: mini, gx: g.x, gy: g.y, gw: g.w, gh: g.h,
+                               rx: here ? c.at[0] - w.mon.x : g.x + g.w * 0.08, ry: here ? c.at[1] - w.mon.y : g.y + g.h * 0.08,
+                               rw: here ? c.size[0] : g.w * 0.84, rh: here ? c.size[1] : g.h * 0.84 });
                 }
+                for (var d = 0; d < 3; d++) {
+                    var g = MissionLayout.arrange(desks[d].map(rect), W, H, 36, 0.85);
+                    for (i = 0; i < desks[d].length; i++) add(desks[d][i], { x: g[i].x + mx, y: g[i].y + top, w: g[i].w, h: g[i].h }, d - 1, false);
+                }
+                var mg = MissionLayout.grid(minis.map(rect), W, minisH - 16, 28, 0.3);
+                for (i = 0; i < minis.length; i++) add(minis[i], { x: mg[i].x + mx, y: mg[i].y + w.sh - minisH - 24, w: mg[i].w, h: mg[i].h }, 0, true);
+                n0 = desks[1].length + minis.length;
                 if (fresh) { wm.clear(); for (i = 0; i < out.length; i++) wm.append(out[i]); sel = -1; return; }
                 var want = {};
                 for (i = 0; i < out.length; i++) want[out[i].addr] = out[i];
@@ -127,7 +204,7 @@ Scope {
                     for (var n = 0; n < wm.count; n++) if (wm.get(n).addr === out[i].addr) { j = n; break; }
                     if (j >= 0) wm.set(j, out[i]); else wm.append(out[i]);
                 }
-                if (sel >= wm.count) sel = wm.count - 1;
+                if (sel >= wm.count || (sel >= 0 && wm.get(sel).desk !== 0)) sel = -1;
             }
             Connections {
                 target: root
@@ -170,16 +247,78 @@ Scope {
             }
             property int dropWs: 0
 
+            // ── desktops side by side: the current one at 0, the previous one at -width, the next one at +width, all moved by swipeX ──
+            Spring { id: swp; target: 0; response: 0.34; damping: 1.0; epsilon: 0.3 }
+            readonly property real swipeX: swp.value
+            function springTo(v) { if (swp.target === v) swp.target = v + 0.5; swp.target = v; }   // (re)start even if the target is the same
+            readonly property int deskIdx: spaces.indexOf(curWs)
+            // the last desktop has a new one on its right, but only ONE spare: from an empty last desktop the swipe only gives a little
+            readonly property bool nextIsNew: root.appClass === "" && deskIdx >= 0 && deskIdx === spaces.length - 1 && n0 > 0
+            function hasDesk(dir) { return root.appClass === "" && deskIdx >= 0 && deskIdx + dir >= 0 && (deskIdx + dir < spaces.length || (dir > 0 && nextIsNew)); }
+            function deskTo(dir) { if (hasDesk(dir)) root.deskGo(dir > 0 && nextIsNew ? root.newDeskId() : spaces[deskIdx + dir]); }
+            function rubber(v) { var c = sw * 0.12; return c * (1 - Math.exp(-v / (c * 2.5))); }   // past the ends it only gives a little
+            property bool swiping: false
+            property real swRaw: 0
+            property real swVel: 0
+            property real swT: 0
+            Connections {
+                target: root
+                function onSwipe(phase, dx) {
+                    if (!root.shown || root.appClass !== "" || !w.focusedHere) return;
+                    var now = Date.now(), k = w.sw / root.swipeDistance;
+                    if (phase === "start") {
+                        if (dx > 10) root.swipeDistance = dx;   // the user's own swipe distance: the same feel as outside
+                        w.swiping = true; w.swRaw = swp.value; w.swVel = 0; w.swT = now;   // grabbed mid-flight: from where it is
+                        return;
+                    }
+                    if (!w.swiping) return;
+                    if (phase === "update") {
+                        w.swRaw += dx * k;
+                        w.swVel = w.swVel * 0.5 + (dx * k / (Math.max(4, now - w.swT) / 1000)) * 0.5;
+                        w.swT = now;
+                        var v = w.swRaw;
+                        if (v < 0 && !w.hasDesk(1)) v = -w.rubber(-v);
+                        if (v > 0 && !w.hasDesk(-1)) v = w.rubber(v);
+                        swp.target = Math.max(-w.sw, Math.min(w.sw, v)); swp.snap();   // 1:1 under the fingers
+                    } else if (phase === "finish") {
+                        w.swiping = false;
+                        var off = swp.value, vel = now - w.swT > 80 ? 0 : w.swVel, dir = 0;
+                        // a quarter of the way, or a flick, lands on the neighbour (a flick back the other way cancels)
+                        if ((off < -w.sw * 0.25 || vel < -900) && vel < 400 && w.hasDesk(1)) dir = 1;
+                        else if ((off > w.sw * 0.25 || vel > 900) && vel > -400 && w.hasDesk(-1)) dir = -1;
+                        swp.velocity = vel;
+                        w.springTo(-dir * w.sw);
+                        if (dir !== 0) w.deskTo(dir);
+                    }
+                }
+                function onShownChanged() { if (!root.shown) { w.swiping = false; swp.target = 0; swp.snap(); } }
+            }
+            // the desktop changed (a swipe landed, Ctrl+arrows, a bind): what was one desktop over IS now the current one, so the
+            // tiles are re-tagged and the row shifted by one width in the same instant (nothing moves on screen) and the spring
+            // carries on to 0 from there; a change nobody swiped slides in from its side
+            property int lastWs: 0
+            onCurWsChanged: {
+                if (root.shown && root.appClass === "" && lastWs > 0 && curWs > 0 && curWs !== lastWs && !swiping) {
+                    var dir = curWs > lastWs ? 1 : -1, v = swp.velocity;
+                    w.build(false);
+                    swp.target = swp.value + dir * sw; swp.snap();
+                    swp.velocity = v;
+                    springTo(0);
+                }
+                lastWs = curWs;
+            }
+
             Item {
                 id: content
                 anchors.fill: parent
                 focus: root.shown
                 Keys.onPressed: e => {
-                    var n = wm.count;
+                    var ids = w.pickable(), n = ids.length, at = ids.indexOf(w.sel);
                     if (e.key === Qt.Key_Escape) { root.close(); e.accepted = true; }
-                    else if (n > 0 && (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab)) { w.sel = (w.sel + 1) % n; e.accepted = true; }
-                    else if (n > 0 && (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab)) { w.sel = (w.sel + n - 1) % n; e.accepted = true; }
-                    else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && w.sel >= 0 && w.sel < n) { root.goTo(wm.get(w.sel)); e.accepted = true; }
+                    else if ((e.modifiers & Qt.ControlModifier) && (e.key === Qt.Key_Left || e.key === Qt.Key_Right)) { w.deskTo(e.key === Qt.Key_Right ? 1 : -1); e.accepted = true; }
+                    else if (n > 0 && (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab)) { w.sel = ids[(at + 1) % n]; e.accepted = true; }
+                    else if (n > 0 && (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab)) { w.sel = ids[at < 0 ? n - 1 : (at + n - 1) % n]; e.accepted = true; }
+                    else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && at >= 0) { var m = wm.get(w.sel); if (m.mini) root.restoreMini(m.addr); else root.goTo(m); e.accepted = true; }
                 }
 
                 // the wallpaper, a little blurred and dimmed, fading in over the real desktop
@@ -202,7 +341,7 @@ Scope {
 
                 Text {
                     anchors.centerIn: parent
-                    visible: wm.count === 0 && root.shown
+                    visible: w.n0 === 0 && root.shown && Math.abs(w.swipeX) < 1
                     opacity: w.t * 0.7
                     text: I18n.tr("No open windows")
                     color: "white"
@@ -296,6 +435,14 @@ Scope {
                     }
                 }
 
+                Text {
+                    visible: w.nextIsNew && w.swipeX < -1
+                    x: w.sw - w.swipeX / 2 - width / 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    opacity: Math.min(1, -w.swipeX / (w.sw * 0.3))
+                    text: "+"; color: "white"; font.pixelSize: 96; font.weight: Font.Light
+                }
+
                 // ── the windows ──
                 Repeater {
                     model: wm
@@ -308,6 +455,8 @@ Scope {
                         required property int ws
                         required property bool floating
                         required property bool here
+                        required property int desk
+                        required property bool mini
                         required property real gx
                         required property real gy
                         required property real gw
@@ -328,7 +477,7 @@ Scope {
                         readonly property real k: w.t
                         readonly property bool hot: hov.hovered || w.sel === index
                         readonly property bool dragging: drag.active
-                        x: rx + (ax - rx) * k + (dragging ? drag.activeTranslation.x : 0)
+                        x: rx + (ax - rx) * k + (dragging ? drag.activeTranslation.x : 0) + desk * w.sw + w.swipeX
                         y: ry + (ay - ry) * k + (dragging ? drag.activeTranslation.y : 0)
                         width: rw + (aw - rw) * k
                         height: rh + (ah - rh) * k
@@ -437,7 +586,7 @@ Scope {
                         }
 
                         HoverHandler { id: hov }
-                        TapHandler { onTapped: root.goTo({ addr: wi.addr, ws: wi.ws }) }
+                        TapHandler { onTapped: { if (wi.mini) root.restoreMini(wi.addr); else root.goTo({ addr: wi.addr, ws: wi.ws }); } }
                         DragHandler {
                             id: drag
                             target: null

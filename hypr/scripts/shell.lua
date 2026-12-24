@@ -39,8 +39,9 @@ bind("SUPER + CTRL + ALT + right", hl.dsp.exec_cmd(qs .. "tile to right"), "Tile
 bind("SUPER + CTRL + ALT + up",    hl.dsp.exec_cmd(qs .. "tile to top"), "Tile Top Half")
 bind("SUPER + CTRL + ALT + down",  hl.dsp.exec_cmd(qs .. "tile to bottom"), "Tile Bottom Half")
 bind("SUPER + CTRL + R", hl.dsp.exec_cmd(qs .. "tile to restore"), "Return to Previous Size")
-hl.gesture({ fingers = 3, direction = "up", action = function() hl.exec_cmd(qs .. "missioncontrol toggle") end })
-hl.gesture({ fingers = 3, direction = "down", action = function() hl.exec_cmd(qs .. "missioncontrol appActive") end })
+-- `start`: as soon as Hyprland recognises the swipe, not when the fingers lift; a global shortcut of the shell, so no process starts
+hl.gesture({ fingers = 3, direction = "up", action = { start = function() hl.dispatch(hl.dsp.global("yukishell:missionControl")) end } })
+hl.gesture({ fingers = 3, direction = "down", action = { start = function() hl.dispatch(hl.dsp.global("yukishell:appExpose")) end } })
 
 bind("SUPER + slash",   hl.dsp.exec_cmd(qs .. "settings pane keyboard"), "Keyboard Shortcuts")
 
