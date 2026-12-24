@@ -14,6 +14,7 @@ ShellRoot {
     property var windowBar: null
     property var cursorFinder: null
     property var polkitSheet: null
+    property var quickNote: null
     FontLoader { id: uiFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Regular.otf") }
     FontLoader { id: uiBoldFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Semibold.otf") }
 
@@ -84,6 +85,7 @@ ShellRoot {
         property var clock: clockApp
         property var about: aboutApp
         property var mission: missionControl
+        property var note: quickNote
         property var desktop: desktopIcons
         property var dfocus: desktopFocus
         function openSettings(pane) { yukiDock.openPrefs(pane); }
@@ -510,6 +512,7 @@ ShellRoot {
         windowBar = makePart("WindowBar", { hub: sharedHub });
         cursorFinder = makePart("CursorFinder", { hub: sharedHub });
         polkitSheet = makePart("Polkit", { hub: sharedHub });
+        quickNote = makePart("QuickNote", { hub: sharedHub });
         if (reloadState && yukiBar) yukiBar.reloadNotice(partErrors.length === 0, partErrors.join("\n"), true);
     }
 
@@ -545,6 +548,12 @@ ShellRoot {
         function close(): void { if (missionControl) missionControl.close(); }
         function app(cls: string): void { if (missionControl) missionControl.showApp(cls); }
         function appActive(): void { if (missionControl) missionControl.showActiveApp(); }
+    }
+    IpcHandler {
+        target: "quicknote"
+        function toggle(): void { if (quickNote) quickNote.toggle(); }
+        function open(): void { if (quickNote) quickNote.open(); }
+        function close(): void { if (quickNote) quickNote.close(); }
     }
     IpcHandler {
         target: "about"

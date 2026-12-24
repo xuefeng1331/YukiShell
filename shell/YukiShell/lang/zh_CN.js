@@ -1164,5 +1164,7 @@ var strings = {
     "Still running the last version that loaded. Fix this, then save again:": "仍在运行上次成功载入的版本。修复以下问题后再次保存:",
     "Part of YukiShell didn't load": "YukiShell 的部分内容未能载入",
     "It stays off until this is fixed:": "修复以下问题前将保持关闭:",
-    "Apps you open or keep in the Dock show up here": "打开的应用和保留在程序坞中的应用会显示在这里"
+    "Apps you open or keep in the Dock show up here": "打开的应用和保留在程序坞中的应用会显示在这里",
+    "Quick Note": "快速备忘录",
+    "Type a note…": "输入备忘…"
 };

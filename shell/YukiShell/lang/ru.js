@@ -1155,5 +1155,7 @@ var strings = {
     "Still running the last version that loaded. Fix this, then save again:": "Работает последняя загруженная версия. Исправьте ошибку и сохраните снова:",
     "Part of YukiShell didn't load": "Часть YukiShell не загрузилась",
     "It stays off until this is fixed:": "Она будет отключена, пока это не исправлено:",
-    "Apps you open or keep in the Dock show up here": "Здесь появятся открытые и закреплённые в Dock приложения"
+    "Apps you open or keep in the Dock show up here": "Здесь появятся открытые и закреплённые в Dock приложения",
+    "Quick Note": "Быстрая заметка",
+    "Type a note…": "Введите заметку…"
 };

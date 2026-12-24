@@ -1164,5 +1164,7 @@ var strings = {
     "Still running the last version that loaded. Fix this, then save again:": "마지막으로 불러온 버전으로 계속 실행 중입니다. 아래 문제를 고친 뒤 다시 저장하세요:",
     "Part of YukiShell didn't load": "YukiShell 일부를 불러오지 못했습니다",
     "It stays off until this is fixed:": "아래 문제를 고칠 때까지 꺼진 상태로 남습니다:",
-    "Apps you open or keep in the Dock show up here": "열어 둔 앱이나 Dock에 둔 앱이 여기에 표시됩니다"
+    "Apps you open or keep in the Dock show up here": "열어 둔 앱이나 Dock에 둔 앱이 여기에 표시됩니다",
+    "Quick Note": "빠른 메모",
+    "Type a note…": "메모 입력…"
 };

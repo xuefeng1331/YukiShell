@@ -1164,5 +1164,7 @@ var strings = {
     "Still running the last version that loaded. Fix this, then save again:": "最後に読み込めたバージョンで動作中です。次の問題を直してから、もう一度保存してください:",
     "Part of YukiShell didn't load": "YukiShell の一部を読み込めませんでした",
     "It stays off until this is fixed:": "次の問題が直るまでオフのままです:",
-    "Apps you open or keep in the Dock show up here": "開いているアプリや Dock に置いたアプリがここに表示されます"
+    "Apps you open or keep in the Dock show up here": "開いているアプリや Dock に置いたアプリがここに表示されます",
+    "Quick Note": "クイックメモ",
+    "Type a note…": "メモを入力…"
 };

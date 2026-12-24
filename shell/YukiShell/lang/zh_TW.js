@@ -1164,5 +1164,7 @@ var strings = {
     "Still running the last version that loaded. Fix this, then save again:": "仍在執行上次成功載入的版本。修正以下問題後再次儲存:",
     "Part of YukiShell didn't load": "YukiShell 的部分內容未能載入",
     "It stays off until this is fixed:": "修正以下問題前將保持關閉:",
-    "Apps you open or keep in the Dock show up here": "開啟中的 App 和保留在 Dock 的 App 會顯示在這裡"
+    "Apps you open or keep in the Dock show up here": "開啟中的 App 和保留在 Dock 的 App 會顯示在這裡",
+    "Quick Note": "快速備忘錄",
+    "Type a note…": "輸入備忘…"
 };

@@ -1122,5 +1122,7 @@ var strings = {
     "Still running the last version that loaded. Fix this, then save again:": "Vẫn đang chạy bản tải được gần nhất. Sửa lỗi này rồi lưu lại:",
     "Part of YukiShell didn't load": "Một phần YukiShell không tải được",
     "It stays off until this is fixed:": "Phần này sẽ tắt cho đến khi lỗi được sửa:",
-    "Apps you open or keep in the Dock show up here": "Ứng dụng đang mở hoặc giữ trên Dock sẽ hiện ở đây"
+    "Apps you open or keep in the Dock show up here": "Ứng dụng đang mở hoặc giữ trên Dock sẽ hiện ở đây",
+    "Quick Note": "Ghi chú nhanh",
+    "Type a note…": "Nhập ghi chú…"
 };

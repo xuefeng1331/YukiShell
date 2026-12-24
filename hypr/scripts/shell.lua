@@ -30,6 +30,7 @@ bind("CTRL + ALT + W",  hl.dsp.exec_cmd(qs .. "wallpapers toggle"), "Wallpapers"
 bind("SUPER + G",       hl.dsp.exec_cmd(qs .. "gaming toggle"), "Game Mode")
 bind("SUPER + comma",   hl.dsp.exec_cmd(qs .. "notifications open"), "Notifications")
 bind("SUPER + A",       hl.dsp.exec_cmd(qs .. "controlcenter toggle"), "Control Center")
+bind("SUPER + N",       hl.dsp.exec_cmd(qs .. "quicknote toggle"), "Quick Note")
 bind("SUPER + ALT + up",   hl.dsp.exec_cmd(qs .. "missioncontrol toggle"), "Mission Control")
 bind("SUPER + ALT + down", hl.dsp.exec_cmd(qs .. "missioncontrol appActive"), "App Exposé")
 bind("SUPER + CTRL + F", hl.dsp.exec_cmd(qs .. "tile to fill"), "Fill")
