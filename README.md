@@ -98,6 +98,7 @@ know what each one is for.
 | `playerctl`, `cava` | Now Playing widget, media keys, the audio visualizer |
 | `mpv-mpris` | mpv in the Now Playing widget and on the media keys (mpv has no MPRIS support of its own) |
 | `networkmanager`, `bluez-utils` | Wi-Fi and Bluetooth menus |
+| [LibrePods](https://github.com/librepods-org/librepods) | the AirPods menu: battery, Noise Control, Conversation Awareness (needs a LibrePods with its `librepods.sock` socket, [librepods#934](https://github.com/librepods-org/librepods/pull/934)) |
 | `wireplumber`, `pipewire` | volume, UI sounds |
 | `brightnessctl`, `ddcutil` | brightness for laptops / for external monitors over DDC/CI |
 | `hyprsunset` | Night Shift |

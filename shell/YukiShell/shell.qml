@@ -551,6 +551,10 @@ ShellRoot {
         function toggle(): void { aboutApp.toggle(); }
     }
     IpcHandler {
+        target: "airpods"
+        function toggle(): void { yukiBar.podsPopRequest(); }
+    }
+    IpcHandler {
         target: "notifications"
         function open(): void { yukiBar.notifPopRequest(true); }
         function close(): void { yukiBar.notifPopRequest(false); }
