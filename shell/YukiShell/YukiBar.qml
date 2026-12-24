@@ -945,6 +945,9 @@ Scope {
             } else if (k === "bluetooth") {
                 poly([5, 5.5, 13, 12.5, 9, 16, 9, 2, 13, 5.5, 5, 12.5], false);
                 if (flag) line(2.5, 2.5, 15.5, 15.5);
+            } else if (k === "phone") {
+                rrect(5, 1.8, 8, 14.4, 2.2); ctx.stroke();
+                line(7.9, 13.4, 10.1, 13.4);
             } else if (k === "headphones") {
                 ctx.beginPath(); ctx.arc(9, 9.8, 5.9, PI, 0, false); ctx.stroke();
                 rrect(2.5, 9.4, 3.3, 5.8, 1.5); ctx.fill();
@@ -2352,6 +2355,32 @@ Scope {
     Timer { id: connectionRefresh; interval: 1200; onTriggered: root.refreshConnections() }
 
     property bool btOn: false
+    // ── a phone plugged in by USB (scripts/yukishell-phone.py, through KDE's MTP service) ──
+    property var phones: []
+    readonly property var phone: phones.length > 0 ? phones[0] : null
+    property var phoneJob: null   // the import running or just done: { total, done, copied, skipped }, then { result }
+    readonly property string phoneScript: Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-phone.py"
+    readonly property string phoneDir: phone ? Quickshell.env("HOME") + "/Pictures/" + String(phone.name).replace(/\//g, "-") : ""
+    Process {
+        id: phoneWatch
+        running: true
+        command: ["python3", "-I", root.phoneScript, "watch"]
+        stdout: SplitParser { onRead: line => { try { var o = JSON.parse(line); if (o.devices) root.phones = o.devices; } catch (e) { } } }
+        onExited: { root.phones = []; phoneRetry.restart(); }
+    }
+    Timer { id: phoneRetry; interval: 30000; onTriggered: phoneWatch.running = true }
+    Process {
+        id: phoneImport
+        stdout: SplitParser { onRead: line => { try { root.phoneJob = Object.assign({}, root.phoneJob || {}, JSON.parse(line)); } catch (e) { } } }
+        onExited: if (!root.phoneJob || !root.phoneJob.result) root.phoneJob = { result: { copied: 0, failed: -1 } }   // unplugged midway
+    }
+    function phoneImportStart() {
+        if (!phone || phoneImport.running) return;
+        phoneJob = { total: -1, done: 0 };
+        phoneImport.command = ["python3", "-I", phoneScript, "import", phone.path];
+        phoneImport.running = true;
+    }
+    onPhoneChanged: if (!phoneImport.running) phoneJob = null
     // ── AirPods (LibrePods) ──
     // LibrePods publishes its state on a Unix socket: one JSON line now and one on every change. The same connection takes
     // commands ("listening_mode 2", "conversation_detect 1", "connect <mac>", "open").
@@ -5837,6 +5866,7 @@ Scope {
                 Connections {
                     target: root
                     function onPodsPopRequest() { if (ui.toastScreen && root.podsShown) ui.openPop("pods", podsBtn.mapToItem(ui, 0, 0).x); }
+                    function onPhoneChanged() { if (!root.phone && ui.pop === "phone") ui.pop = ""; }   // unplugged: no empty menu left open
                     function onPodsShownChanged() { if (!root.podsShown && ui.pop === "pods") ui.pop = ""; }   // LibrePods quit: no empty menu left open
                 }
                 Connections {
@@ -6633,6 +6663,14 @@ Scope {
                                 onClicked: ui.openPop("vol", volBtn.mapToItem(ui, 0, 0).x + volBtn.width / 2)
                                 onWheel: wheel => root.setVolume(root.volume + (wheel.angleDelta.y > 0 ? 0.03 : -0.03))
                             }
+                        }
+                        Item {
+                            id: phoneBtn
+                            visible: !!root.phone
+                            width: root.phone ? 26 : 0; height: 28
+                            BarHover { glass: ui.barTileGlass; id: phoneHl; dark: bpal.dark; area: phoneMa; hot: phoneMa.containsMouse; pressed: phoneMa.pressed; open: ui.pop === "phone" }
+                            Glyph { anchors.centerIn: parent; scale: phoneHl.lift; width: 15; height: 15; kind: "phone"; color: bpal.fg }
+                            MouseArea { id: phoneMa; anchors.fill: parent; hoverEnabled: true; onClicked: ui.openPop("phone", phoneBtn.mapToItem(ui, 0, 0).x) }
                         }
                         Item {
                             id: podsBtn
@@ -8880,6 +8918,158 @@ Scope {
                             x: 11; y: 11 + 10 * (1 - podsPop.contentT)
                             width: podsPop.fullW - 24
                             opacity: podsPop.contentT
+                        }
+                    }
+                }
+
+                Component {
+                    id: phoneContent
+                    Column {
+                        id: phc
+                        property var pp: pal
+                        readonly property var j: root.phoneJob
+                        readonly property bool busy: !!j && !j.result
+                        width: parent ? parent.width : 296
+                        spacing: 8
+
+                        Item {
+                            width: parent.width; height: 32
+                            Text {
+                                x: 6; anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 110; elide: Text.ElideRight
+                                text: root.phone ? root.phone.name : ""
+                                color: phc.pp.fg
+                                font.family: root.fontForWeight(Font.DemiBold, phc.pp.fam); font.pixelSize: 15; font.weight: Font.DemiBold
+                            }
+                            Text {
+                                anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
+                                text: I18n.tr("Connected")
+                                color: phc.pp.fg2
+                                font.family: root.fontForWeight(Font.Normal, phc.pp.fam); font.pixelSize: 12
+                            }
+                        }
+                        Rectangle { width: parent.width; height: 1; color: phc.pp.sep }
+                        // Import Photos; while it runs, how far it is; after, what it did
+                        Item {
+                            width: parent.width; height: phc.j ? 48 : 28
+                            Rectangle { anchors.fill: parent; radius: 8; color: root.accent; visible: ima.containsMouse && !phc.busy }
+                            Text {
+                                id: impT
+                                x: 8; y: phc.j ? 7 : (parent.height - height) / 2
+                                width: parent.width - 16; elide: Text.ElideRight
+                                text: phc.busy ? I18n.tr("Importing Photos\u2026") : I18n.tr("Import Photos")
+                                color: ima.containsMouse && !phc.busy ? root.onAccent : phc.pp.fg
+                                font.family: root.fontForWeight(Font.Normal, phc.pp.fam); font.pixelSize: 13
+                            }
+                            Text {
+                                x: 8; y: impT.y + impT.height + 2
+                                visible: !!phc.j
+                                width: parent.width - 16 - (prog.visible ? prog.width + 10 : 0); elide: Text.ElideRight
+                                text: {
+                                    var j = phc.j;
+                                    if (!j) return "";
+                                    if (!j.result) return j.total < 0 ? I18n.tr("Looking for new pictures\u2026") : I18n.tr("%1 of %2").arg(j.done).arg(j.total);
+                                    var r = j.result;
+                                    if (r.failed < 0) return I18n.tr("The phone stopped answering. Plug it in again and retry.");
+                                    if (r.failed > 0) return I18n.tr("%1 copied, %2 couldn't be copied").arg(r.copied).arg(r.failed);
+                                    return r.copied > 0 ? I18n.tr("%1 new, saved in Pictures").arg(r.copied) : I18n.tr("Everything is already imported");
+                                }
+                                color: ima.containsMouse && !phc.busy ? root.onAccent : phc.pp.fg2
+                                font.family: root.fontForWeight(Font.Normal, phc.pp.fam); font.pixelSize: 11
+                                font.features: { "tnum": 1 }
+                            }
+                            Rectangle {   // how far the import is
+                                id: prog
+                                visible: phc.busy && phc.j.total > 0
+                                x: parent.width - width - 8; y: impT.y + impT.height + 8
+                                width: 78; height: 4; radius: 2
+                                color: Qt.alpha(phc.pp.fg, 0.15)
+                                Rectangle { height: parent.height; radius: 2; color: root.accent; width: parent.width * (phc.j && phc.j.total > 0 ? phc.j.done / phc.j.total : 0) }
+                            }
+                            MouseArea { id: ima; anchors.fill: parent; hoverEnabled: true; enabled: !phc.busy; onClicked: root.phoneImportStart() }
+                        }
+                        Item {
+                            width: parent.width; height: 28
+                            Rectangle { anchors.fill: parent; radius: 8; color: root.accent; visible: fma.containsMouse }
+                            Text {
+                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                text: I18n.tr("Show in Files")
+                                color: fma.containsMouse ? root.onAccent : phc.pp.fg
+                                font.family: root.fontForWeight(Font.Normal, phc.pp.fam); font.pixelSize: 13
+                            }
+                            MouseArea {
+                                id: fma; anchors.fill: parent; hoverEnabled: true
+                                // the phone's folder once something is imported, else Pictures
+                                onClicked: { Quickshell.execDetached(["sh", "-c", 'd=$1; [ -d "$d" ] || d=$HOME/Pictures; exec xdg-open "$d"', "sh", root.phoneDir]); ui.pop = ""; }
+                            }
+                        }
+                    }
+                }
+
+                Item {
+                    id: phonePop
+                    property real ax: 0
+                    Binding { target: phonePop; property: "ax"; when: ui.pop === "phone"; value: ui.menuX; restoreMode: Binding.RestoreNone }
+                    z: 10
+                    readonly property real ps: root.barPopupScale
+                    readonly property real fullW: 320
+                    readonly property real fullH: (phoneLoad.item ? phoneLoad.item.height : 120) + 24
+                    readonly property real srcW: 26
+                    readonly property real srcH: 22
+                    readonly property real srcX: ax + 1
+                    readonly property real srcY: Math.max(0, (root.barH - srcH) / 2)
+                    readonly property real dstX: Math.max(6, Math.min(ui.width - fullW * ps - 8, ax + 14 - fullW * ps / 2))
+                    readonly property real dstY: root.barH + 6
+
+                    readonly property bool opening: ui.pop === "phone"
+                    property real openT: opening ? 1 : 0
+                    Behavior on openT {
+                        id: phonePopOpenB
+                        NumberAnimation {
+                            duration: phonePopOpenB.targetValue > 0.5 ? 520 : 220
+                            easing.type: phonePopOpenB.targetValue > 0.5 ? Easing.OutBack : Easing.InOutCubic
+                            easing.overshoot: 0.7
+                        }
+                    }
+                    readonly property real t: Math.max(0, Math.min(1, openT))
+                    readonly property real contentT: Math.max(0, Math.min(1, (openT - 0.28) / 0.55))
+
+                    width: (srcW + (fullW * ps - srcW) * openT) / ps
+                    height: (srcH + (fullH * ps - srcH) * openT) / ps
+                    x: srcX + (dstX - srcX) * openT
+                    y: srcY + (dstY - srcY) * openT
+                    opacity: Math.min(1, t * 4)
+                    visible: openT > 0.002
+                    scale: ps
+                    transformOrigin: Item.TopLeft
+
+                    readonly property real blurAmt: Math.pow(1 - t, 1.3)
+                    readonly property bool morphing: openT > 0.002 && Math.abs(openT - 1) > 0.002
+                    layer.enabled: morphing
+                    layer.smooth: true
+                    layer.effect: MultiEffect {
+                        blurEnabled: true
+                        blurMax: 48
+                        blur: phonePop.blurAmt * 0.9
+                        autoPaddingEnabled: true
+                    }
+
+                    PopGlassCtx { id: phonePopGlass; pop: phonePop; frame: ui; source: ui.glassSrc; fullW: phonePop.fullW; fullH: phonePop.fullH }
+                    GGlass { anchors.fill: parent; gx: phonePopGlass.ctx; cornerR: Math.min(26, 8 + 18 * phonePop.t); thickness: 22; shadowAmt: 0; flatInner: 1 }
+                    MenuBorder { z: 2; anchors.fill: parent; cornerR: Math.min(26, 8 + 18 * phonePop.t); dark: phonePopGlass.ctx.dark; tint: phonePopGlass.ctx.borderTint; amount: 1 }
+                    MouseArea { anchors.fill: parent }
+
+                    Item {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        clip: true
+                        Loader {
+                            id: phoneLoad
+                            active: phonePop.visible
+                            sourceComponent: phoneContent
+                            x: 11; y: 11 + 10 * (1 - phonePop.contentT)
+                            width: phonePop.fullW - 24
+                            opacity: phonePop.contentT
                         }
                     }
                 }
