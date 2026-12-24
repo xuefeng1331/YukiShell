@@ -25,6 +25,9 @@ wall=$(jq -r '.lockWallpaper // empty' "$s" 2>/dev/null)
 w=; put "$wall" wallpaper && w=wallpaper
 a=; for f in "$HOME/.face" "$HOME/.face.icon" "/var/lib/AccountsService/icons/$me"; do put "$f" avatar && { a=avatar; break; }; done
 name=$(getent passwd "$me" | cut -d: -f5 | cut -d, -f1)
+# the nickname from Settings > Users & Groups when there is one, as the lock screen shows it
+nick=$(jq -r '.lockNickname // empty | strings' "$s" 2>/dev/null | head -n1)
+[ -n "$(printf '%s' "$nick" | tr -d '[:space:]')" ] && name=$nick
 # the keyboard layout you type in (so the password is typed on the same one), and the session the login screen started
 # (it passes its id as YUKI_SESSION; anything else keeps the last one)
 kb=$(hyprctl getoption input:kb_layout -j 2>/dev/null | jq -r '.str // empty' 2>/dev/null)

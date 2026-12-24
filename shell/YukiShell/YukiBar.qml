@@ -336,6 +336,17 @@ Scope {
     property string lockClockTint: "#EEACBE"
     property string lockClockDate: "short"
     property string lockNickname: ""   // shown on the lock screen instead of the full name, when set
+    // the login screen reads a copy of your name, picture and settings (yuki-greeter-sync): refreshed after every change,
+    // once settings.json has it (saved 400 ms on)
+    function syncGreeter() { greeterSync.restart(); }
+    Timer { id: greeterSync; interval: 1500; onTriggered: Quickshell.execDetached(["yuki-greeter-sync"]) }
+    // its code is a copy only root can change: when this version's is newer, ask for the password (once per version), a while
+    // after login so the password agent is up
+    Timer {
+        running: true; interval: 20000
+        onTriggered: Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-greeter-update.sh", "--ask",
+            I18n.tr("Login screen update"), I18n.tr("A new version of the login screen is ready. Enter your password to install it.")])
+    }
     readonly property var lockClockPresets: ({
         glass:   { f: "rounded",   w: 680, m: "glass", i: 0.6,  d: "long" },
         classic: { f: "rounded",   w: 600, m: "solid", i: 0.8,  d: "long" },
@@ -4437,7 +4448,7 @@ Scope {
 
     readonly property string settingsSig: settingKeys.map(function (k) { return (k === "ccSizes" || k === "ccPos") ? JSON.stringify(root[k]) : String(root[k]); }).join("|")
     property bool settingsReady: false
-    onSettingsSigChanged: if (settingsReady) saveTimer.restart()
+    onSettingsSigChanged: if (settingsReady) { saveTimer.restart(); greeterSync.restart(); }
     Timer { id: saveTimer; interval: 400; onTriggered: root.saveSettings() }
 
     function saveSettings() {

@@ -105,6 +105,7 @@ Scope {
         root.monitor = name;
     }
     Process {
+        id: nameRead
         running: true
         command: ["sh", "-c", "n=$(getent passwd \"$USER\" | cut -d: -f5 | cut -d, -f1); printf '%s' \"${n:-$USER}\""]
         stdout: StdioCollector { onStreamFinished: if (text.trim() !== "") root.userName = text.trim() }
@@ -1802,7 +1803,7 @@ Scope {
                 }
                 Process {
                     id: cropProc
-                    stdout: StdioCollector { onStreamFinished: if (text.indexOf("ok") >= 0) { root.faceVer++; cropSheet.open = false; } }
+                    stdout: StdioCollector { onStreamFinished: if (text.indexOf("ok") >= 0) { root.faceVer++; cropSheet.open = false; if (root.bar) root.bar.syncGreeter(); } }
                 }
                 Connections { target: prefsWindow; function onVisibleChanged() { if (!prefsWindow.visible) cropSheet.open = false; } }
 
@@ -4704,16 +4705,13 @@ Scope {
                                 t: pal; text: I18n.tr("Sync Now"); enabled: loginCard.busy === ""
                                 onClicked: { loginCard.busy = I18n.tr("Syncing…"); loginRun.command = ["yuki-greeter-sync"]; loginRun.running = true; }
                             }
-                            // the login screen runs a copy only root can change: copy this version over it (asks for your password)
+                            // the login screen runs a copy only root can change: copy this version over it (asks for your password;
+                            // YukiShell also asks by itself after login when there's a new version)
                             SButton {
                                 t: pal; text: I18n.tr("Update"); prominent: !loginCard.current; enabled: loginCard.busy === ""
                                 onClicked: {
                                     loginCard.busy = I18n.tr("Updating…");
-                                    loginRun.command = ["pkexec", "sh", "-c",
-                                        "set -e; g=/usr/local/share/yukishell; rm -rf \"$g/YukiLock.new\"; cp -r \"$1/.\" \"$g/YukiLock.new\"; "
-                                        + "rm -rf \"$g/YukiLock.new/__pycache__\"; chmod -R a+rX \"$g/YukiLock.new\"; "
-                                        + "rm -rf \"$g/YukiLock\"; mv \"$g/YukiLock.new\" \"$g/YukiLock\"; install -d -m 1777 /var/lib/yukigreet/users",
-                                        "sh", loginCard.src];
+                                    loginRun.command = [Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-greeter-update.sh"];
                                     loginRun.running = true;
                                 }
                             }
@@ -4745,10 +4743,55 @@ Scope {
                 }
                 SCard {
                     t: pal
-                    SRow { t: pal; title: I18n.tr("Full name"); Text { text: root.userName; color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text } }
+                    // the account's full name (/etc/passwd), changed through AccountsService: your own name needs no password
+                    Process {
+                        id: nameSet
+                        property string err: ""
+                        function apply(n) {
+                            if (n === "" || n === root.userName || running) { nameIn.text = root.userName; return; }
+                            err = "";
+                            command = ["sh", "-c", 'p=$(busctl --system --json=short call org.freedesktop.Accounts /org/freedesktop/Accounts '
+                                + 'org.freedesktop.Accounts FindUserByName s "$USER" | jq -r ".data[0]") && '
+                                + 'busctl --system call org.freedesktop.Accounts "$p" org.freedesktop.Accounts.User SetRealName s "$1"', "sh", n];
+                            running = true;
+                        }
+                        onExited: (code) => {
+                            if (code !== 0) { err = I18n.tr("The name couldn't be changed."); nameIn.text = root.userName; }
+                            nameRead.running = true;
+                            if (root.bar) root.bar.syncGreeter();
+                        }
+                    }
+                    SRow {
+                        t: pal; title: I18n.tr("Full name")
+                        subtitle: nameSet.err
+                        Rectangle {
+                            width: 208; height: 28; radius: 8
+                            color: pal.ctrl
+                            border.width: 1
+                            border.color: nameIn.activeFocus ? pal.accent : pal.cardBorder
+                            TextInput {
+                                id: nameIn
+                                anchors.fill: parent
+                                anchors.leftMargin: 8; anchors.rightMargin: 8
+                                verticalAlignment: TextInput.AlignVCenter
+                                clip: true
+                                selectByMouse: true
+                                maximumLength: 64
+                                // /etc/passwd fields: no colon, comma, = or control characters
+                                validator: RegularExpressionValidator { regularExpression: /[^:,=\x00-\x1f\x7f]*/ }
+                                color: pal.text
+                                selectionColor: pal.accent; selectedTextColor: pal.onAccent
+                                font.family: root.fontForWeight(Font.Normal, pal.fam)
+                                font.pixelSize: pal.fs.text
+                                text: root.userName
+                                onEditingFinished: nameSet.apply(text.trim())
+                                Keys.onEscapePressed: { text = root.userName; focus = false; }
+                            }
+                        }
+                    }
                     SRow {
                         t: pal; title: I18n.tr("Nickname")
-                        subtitle: I18n.tr("Shown on the lock screen instead of your full name")
+                        subtitle: I18n.tr("Shown on the lock and login screens instead of your full name")
                         Rectangle {
                             width: 208; height: 28; radius: 8
                             color: pal.ctrl
