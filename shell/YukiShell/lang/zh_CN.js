@@ -1165,6 +1165,12 @@ var strings = {
     "Part of YukiShell didn't load": "YukiShell 的部分内容未能载入",
     "It stays off until this is fixed:": "修复以下问题前将保持关闭:",
     "Apps you open or keep in the Dock show up here": "打开的应用和保留在程序坞中的应用会显示在这里",
+    "Nothing": "无",
+    "Top left": "左上角",
+    "Top right": "右上角",
+    "Bottom left": "左下角",
+    "Bottom right": "右下角",
+    "Hot Corners": "触发角",
     "Quick Note": "快速备忘录",
     "Type a note…": "输入备忘…"
 };

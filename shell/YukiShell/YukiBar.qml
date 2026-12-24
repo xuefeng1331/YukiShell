@@ -200,6 +200,11 @@ Scope {
     property bool windowBar: false
     property bool windowBarTitle: true
     property bool windowBarAll: false   // the window buttons on every window, grey on the inactive ones
+    // Desktop & Dock > Hot Corners: what pointing into a screen corner does ("" nothing; HotCorners.qml)
+    property string hotCornerTL: ""
+    property string hotCornerTR: ""
+    property string hotCornerBL: ""
+    property string hotCornerBR: ""
     property real cursorHideIdle: 0
     property bool cursorFollowFocus: true
     property bool cursorWarpWs: false
@@ -445,7 +450,7 @@ Scope {
         "focusFullscreen", "focusAllowUrgent", "lockShowNotifs", "lockWallpaper", "uiSoundVolume", "alertSound",
         "kbRepeatRate", "kbRepeatDelay", "mouseSens", "mouseNatural", "mouseAccel", "tpNatural", "tpTap", "tpDwt", "tpScroll",
         "cursorTheme", "cursorSize", "cursorHideTyping", "cursorHideIdle", "cursorFollowFocus", "cursorWarpWs", "cursorZoom", "cursorShake", "windowBorder", "floatNewWindows",
-        "wsNumerals", "windowBar", "windowBarTitle", "windowBarAll"]
+        "wsNumerals", "windowBar", "windowBarTitle", "windowBarAll", "hotCornerTL", "hotCornerTR", "hotCornerBL", "hotCornerBR"]
     property var barWidgets: ["appleMenu", "appMenus", "workspaces", "volume", "keyboard", "notifications", "privacy", "controlCenter", "clock", "wifi", "bluetooth"]
     function barWidgetEnabled(id) { return barWidgets.indexOf(id) >= 0; }
     function resolvedBarLogoUrl() {

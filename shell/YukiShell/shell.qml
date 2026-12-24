@@ -15,6 +15,7 @@ ShellRoot {
     property var cursorFinder: null
     property var polkitSheet: null
     property var quickNote: null
+    property var hotCorners: null
     FontLoader { id: uiFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Regular.otf") }
     FontLoader { id: uiBoldFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Semibold.otf") }
 
@@ -513,6 +514,7 @@ ShellRoot {
         cursorFinder = makePart("CursorFinder", { hub: sharedHub });
         polkitSheet = makePart("Polkit", { hub: sharedHub });
         quickNote = makePart("QuickNote", { hub: sharedHub });
+        hotCorners = makePart("HotCorners", { hub: sharedHub });
         if (reloadState && yukiBar) yukiBar.reloadNotice(partErrors.length === 0, partErrors.join("\n"), true);
     }
 

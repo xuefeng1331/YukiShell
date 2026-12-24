@@ -1165,6 +1165,12 @@ var strings = {
     "Part of YukiShell didn't load": "YukiShell 일부를 불러오지 못했습니다",
     "It stays off until this is fixed:": "아래 문제를 고칠 때까지 꺼진 상태로 남습니다:",
     "Apps you open or keep in the Dock show up here": "열어 둔 앱이나 Dock에 둔 앱이 여기에 표시됩니다",
+    "Nothing": "없음",
+    "Top left": "왼쪽 위",
+    "Top right": "오른쪽 위",
+    "Bottom left": "왼쪽 아래",
+    "Bottom right": "오른쪽 아래",
+    "Hot Corners": "핫 코너",
     "Quick Note": "빠른 메모",
     "Type a note…": "메모 입력…"
 };

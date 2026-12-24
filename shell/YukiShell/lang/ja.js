@@ -1165,6 +1165,12 @@ var strings = {
     "Part of YukiShell didn't load": "YukiShell の一部を読み込めませんでした",
     "It stays off until this is fixed:": "次の問題が直るまでオフのままです:",
     "Apps you open or keep in the Dock show up here": "開いているアプリや Dock に置いたアプリがここに表示されます",
+    "Nothing": "なし",
+    "Top left": "左上",
+    "Top right": "右上",
+    "Bottom left": "左下",
+    "Bottom right": "右下",
+    "Hot Corners": "ホットコーナー",
     "Quick Note": "クイックメモ",
     "Type a note…": "メモを入力…"
 };

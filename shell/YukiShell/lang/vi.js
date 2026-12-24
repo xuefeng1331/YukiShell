@@ -1123,6 +1123,12 @@ var strings = {
     "Part of YukiShell didn't load": "Một phần YukiShell không tải được",
     "It stays off until this is fixed:": "Phần này sẽ tắt cho đến khi lỗi được sửa:",
     "Apps you open or keep in the Dock show up here": "Ứng dụng đang mở hoặc giữ trên Dock sẽ hiện ở đây",
+    "Nothing": "Không làm gì",
+    "Top left": "Góc trên bên trái",
+    "Top right": "Góc trên bên phải",
+    "Bottom left": "Góc dưới bên trái",
+    "Bottom right": "Góc dưới bên phải",
+    "Hot Corners": "Góc nóng",
     "Quick Note": "Ghi chú nhanh",
     "Type a note…": "Nhập ghi chú…"
 };

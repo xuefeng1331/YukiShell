@@ -133,6 +133,10 @@ Scope {
     readonly property real uiS: bar ? bar.uiScale : 1
     property int margin: 8
     readonly property bool darkMode: true
+    // Settings > Desktop & Dock > Hot Corners: the actions HotCorners.qml runs, and their names
+    readonly property var cornerActs: ["", "mission", "apps", "notifications", "controlcenter", "note", "lock"]
+    readonly property var cornerNames: [I18n.tr("Nothing"), I18n.tr("Mission Control"), I18n.tr("App Exposé"), I18n.tr("Notification Center"),
+                                        I18n.tr("Control Center"), I18n.tr("Quick Note"), I18n.tr("Lock Screen")]
     readonly property bool dockDark: true
     property string dockStyle: "liquid"
     property real glassRim: 0.45
@@ -3654,6 +3658,50 @@ Scope {
                         title: I18n.tr("On every window")
                         subtitle: I18n.tr("The other windows get grey buttons that light up when you point at them.")
                         SSwitch { t: pal; checked: root.bar ? root.bar.windowBarAll : false; onToggled: v => { if (root.bar) root.bar.windowBarAll = v; } }
+                    }
+                }
+                SLabel { t: pal; header: true; text: I18n.tr("Hot Corners") }
+                SCard {
+                    t: pal
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Top left")
+                        SPopUp {
+                            t: pal
+                            model: root.cornerNames
+                            current: Math.max(0, root.cornerActs.indexOf(root.bar ? root.bar.hotCornerTL : ""))
+                            onPicked: i => { if (root.bar) root.bar.hotCornerTL = root.cornerActs[i]; }
+                        }
+                    }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Top right")
+                        SPopUp {
+                            t: pal
+                            model: root.cornerNames
+                            current: Math.max(0, root.cornerActs.indexOf(root.bar ? root.bar.hotCornerTR : ""))
+                            onPicked: i => { if (root.bar) root.bar.hotCornerTR = root.cornerActs[i]; }
+                        }
+                    }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Bottom left")
+                        SPopUp {
+                            t: pal
+                            model: root.cornerNames
+                            current: Math.max(0, root.cornerActs.indexOf(root.bar ? root.bar.hotCornerBL : ""))
+                            onPicked: i => { if (root.bar) root.bar.hotCornerBL = root.cornerActs[i]; }
+                        }
+                    }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Bottom right")
+                        SPopUp {
+                            t: pal
+                            model: root.cornerNames
+                            current: Math.max(0, root.cornerActs.indexOf(root.bar ? root.bar.hotCornerBR : ""))
+                            onPicked: i => { if (root.bar) root.bar.hotCornerBR = root.cornerActs[i]; }
+                        }
                     }
                 }
                 SLabel { t: pal; header: true; text: I18n.tr("Behavior") }

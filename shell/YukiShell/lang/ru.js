@@ -1156,6 +1156,12 @@ var strings = {
     "Part of YukiShell didn't load": "Часть YukiShell не загрузилась",
     "It stays off until this is fixed:": "Она будет отключена, пока это не исправлено:",
     "Apps you open or keep in the Dock show up here": "Здесь появятся открытые и закреплённые в Dock приложения",
+    "Nothing": "Ничего",
+    "Top left": "Слева сверху",
+    "Top right": "Справа сверху",
+    "Bottom left": "Слева снизу",
+    "Bottom right": "Справа снизу",
+    "Hot Corners": "Активные углы",
     "Quick Note": "Быстрая заметка",
     "Type a note…": "Введите заметку…"
 };
