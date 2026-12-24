@@ -4657,7 +4657,9 @@ Scope {
         var rec = {
             nid: id, app: n.appName || "", summary: n.summary || "", body: n.body || "",
             icon: ic || "", urgency: urg, time: Date.now(), fresh: !root.notifOpen,
-            timeout: n.expireTimeout > 0 ? Math.round(n.expireTimeout * 1000) : 0
+            // Quickshell passes the D-Bus value: milliseconds, not the seconds its docs say. At least 1.5 s, or a banner asked
+            // for a few ms would vanish before anyone sees it
+            timeout: n.expireTimeout > 0 ? Math.max(1500, Math.round(n.expireTimeout)) : 0
         };
         notifHist.insert(0, rec);
         NotifGroups.gather(notifHist);
