@@ -4,13 +4,15 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 
 // Hot corners (Settings > Desktop & Dock): push the pointer into a screen corner and hold it there a moment to open Mission
-// Control, the Notification Center, a Quick Note... A one-pixel layer sits in each corner that has an action. Not while a window
+// Control, the Notification Center, a Quick Note... (or, with Activate by Click, click there). A one-pixel layer sits in each
+// corner that has an action. Not while a window
 // is full screen or in Game Mode, so games keep their corners.
 Scope {
     id: root
     property var hub: null
     readonly property var bar: hub ? hub.bar : null
     readonly property var acts: bar ? [bar.hotCornerTL, bar.hotCornerTR, bar.hotCornerBL, bar.hotCornerBR] : ["", "", "", ""]
+    readonly property bool click: bar ? bar.hotCornerClick : false
 
     function run(a) {
         if (!hub) return;
@@ -53,9 +55,10 @@ Scope {
                     // a pointer crossing the corner on its way elsewhere doesn't count; one push, one action, until it leaves. Leaving
                     // means out for a moment: a panel that takes the keyboard (Quick Note) makes Hyprland send the pointer in again
                     property bool armed: true
-                    HoverHandler { id: hv; onHoveredChanged: if (hovered) { if (corner.armed) dwell.restart(); } else { dwell.stop(); rearm.restart(); } }
+                    HoverHandler { id: hv; enabled: !root.click; onHoveredChanged: if (hovered) { if (corner.armed) dwell.restart(); } else { dwell.stop(); rearm.restart(); } }
                     Timer { id: dwell; interval: 150; onTriggered: if (hv.hovered && corner.armed) { corner.armed = false; root.run(corner.act); } }
                     Timer { id: rearm; interval: 300; onTriggered: if (!hv.hovered) corner.armed = true }
+                    TapHandler { enabled: root.click; onTapped: root.run(corner.act) }
                 }
             }
         }

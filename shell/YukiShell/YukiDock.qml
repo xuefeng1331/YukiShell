@@ -3710,6 +3710,16 @@ Scope {
                             onPicked: i => { if (root.bar) root.bar.hotCornerBR = root.cornerActs[i]; }
                         }
                     }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Activate by")
+                        SSegmented {
+                            t: pal
+                            model: ["Hover", "Click"]
+                            current: root.bar && root.bar.hotCornerClick ? 1 : 0
+                            onPicked: i => { if (root.bar) root.bar.hotCornerClick = i === 1; }
+                        }
+                    }
                 }
                 SLabel { t: pal; header: true; text: I18n.tr("Behavior") }
                 Loader { width: parent.width; sourceComponent: paneBehavior }
