@@ -156,7 +156,7 @@ Scope {
             WlrLayershell.namespace: "yukiwinbar"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            mask: Region { item: cluster; regions: [ Region { item: tileMenu.open ? tileMenu : null } ] }
+            mask: Region { item: cluster; regions: [ Region { item: tileMenu.open ? tileHit : null } ] }   // tileHit: the mask doesn't follow tileMenu's scale
 
             readonly property var c: root.active
             readonly property bool here: c && c.monitor !== undefined && modelData && Hyprland.monitorFor(modelData) && Hyprland.monitorFor(modelData).id === c.monitor
@@ -241,6 +241,7 @@ Scope {
                 live: false
                 paintCursor: false
             }
+            Item { id: tileHit; anchors.fill: tileMenu }
             // hover the green light: Move & Resize, like macOS
             Rectangle {
                 id: tileMenu

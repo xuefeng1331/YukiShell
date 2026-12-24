@@ -63,7 +63,8 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "yukinote"
         WlrLayershell.keyboardFocus: root.shown && !root.regrab ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        mask: Region { item: card }
+        // the mask doesn't follow the card's scale: measured as it grows from 0.9, it left the top strip (the close button) dead
+        mask: Region { item: cardHit }
 
         RectangularShadow {
             anchors.fill: card
@@ -73,6 +74,7 @@ Scope {
             color: Qt.rgba(0, 0, 0, 0.5)
             opacity: card.opacity
         }
+        Item { id: cardHit; anchors.fill: card }
         Rectangle {
             id: card
             readonly property real pad: 14 * root.uiS
