@@ -138,6 +138,8 @@ var strings = {
     "Animated wallpaper": "동적 배경화면",
     "Animated wallpaper in glass": "유리 속 동적 배경화면",
     "Full resolution": "전체 해상도",
+    "On every window": "모든 창에 표시",
+    "The other windows get grey buttons that light up when you point at them.": "다른 창에는 회색 버튼이 표시되고, 포인터를 올리면 색이 켜집니다.",
     "Allow": "허용",
     "That password didn't work. Try again.": "암호가 맞지 않습니다. 다시 입력하세요.",
     "Authentication Required": "인증 필요",

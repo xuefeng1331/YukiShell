@@ -346,6 +346,8 @@ var strings = {
     "Real-time glass": "Стекло в реальном времени",
     "Animated wallpaper in glass": "Анимированные обои в стекле",
     "Full resolution": "Полное разрешение",
+    "On every window": "На всех окнах",
+    "The other windows get grey buttons that light up when you point at them.": "У остальных окон серые кнопки, которые загораются при наведении указателя.",
     "Allow": "Разрешить",
     "That password didn't work. Try again.": "Пароль не подошёл. Попробуйте ещё раз.",
     "Authentication Required": "Требуется аутентификация",

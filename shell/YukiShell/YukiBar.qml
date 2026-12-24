@@ -199,6 +199,7 @@ Scope {
     property bool cursorHideTyping: false
     property bool windowBar: false
     property bool windowBarTitle: true
+    property bool windowBarAll: false   // the window buttons on every window, grey on the inactive ones
     property real cursorHideIdle: 0
     property bool cursorFollowFocus: true
     property bool cursorWarpWs: false
@@ -433,7 +434,7 @@ Scope {
         "focusFullscreen", "focusAllowUrgent", "lockShowNotifs", "lockWallpaper", "uiSoundVolume", "alertSound",
         "kbRepeatRate", "kbRepeatDelay", "mouseSens", "mouseNatural", "mouseAccel", "tpNatural", "tpTap", "tpDwt", "tpScroll",
         "cursorTheme", "cursorSize", "cursorHideTyping", "cursorHideIdle", "cursorFollowFocus", "cursorWarpWs", "cursorZoom", "cursorShake", "windowBorder", "floatNewWindows",
-        "wsNumerals", "windowBar", "windowBarTitle"]
+        "wsNumerals", "windowBar", "windowBarTitle", "windowBarAll"]
     property var barWidgets: ["appleMenu", "appMenus", "workspaces", "volume", "keyboard", "notifications", "privacy", "controlCenter", "clock", "wifi", "bluetooth"]
     function barWidgetEnabled(id) { return barWidgets.indexOf(id) >= 0; }
     function resolvedBarLogoUrl() {

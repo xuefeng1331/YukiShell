@@ -601,7 +601,7 @@ Scope {
             { id: "wallpaper",  sec: 2, name: "Wallpaper",       glyph: "wallpaper", c1: "#5AC8FA", c2: "#007AFF", keys: "wallpaper background picture image video animated live motion desktop dynamic" },
             { id: "displays",   sec: 2, name: "Displays",        wg: "sun",        c1: "#3D9BFF", c2: "#0A6CFF", keys: "brightness night shift monitor resolution refresh scale" },
             { id: "battery",    sec: 2, name: (root.bar && !root.bar.hasBattery) ? "Power" : "Battery",         wg: "bolt",       c1: "#4CD964", c2: "#28A745", keys: "power energy charge profile performance game mode gaming fullscreen" },
-            { id: "dock",       sec: 3, name: "Desktop & Dock",  glyph: "dock",     c1: "#2C2C2E", c2: "#1C1C1E", keys: "window border thickness outline size icon magnification zoom spacing margin distance corner radius round square edge hide auto labels indicators bounce settings gear monitor preview app switcher alt tab" },
+            { id: "dock",       sec: 3, name: "Desktop & Dock",  glyph: "dock",     c1: "#2C2C2E", c2: "#1C1C1E", keys: "window border thickness outline size icon magnification zoom spacing margin distance corner radius round square edge hide auto labels indicators bounce settings gear monitor preview app switcher alt tab buttons traffic lights close minimize float floating new windows" },
             { id: "menubar",    sec: 3, name: "Menu Bar",        glyph: "menubar",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "panel bar height clock date seconds 24 hour battery tray search spotlight week first day monday sunday style liquid bluetooth screenshots airpods headphones librepods noise" },
             { id: "controlcenter", sec: 3, name: "Control Center", wg: "cc",       c1: "#8E8E93", c2: "#636366", keys: "modules tiles controls" },
             { id: "widgets",    sec: 3, name: "Widgets",         glyph: "widgets",  c1: "#FF9F0A", c2: "#FF7A00", keys: "desktop widgets weather clock calendar player image photo add remove arrange edit size temperature fahrenheit celsius city location" },
@@ -3628,6 +3628,13 @@ Scope {
                         visible: root.bar ? root.bar.windowBar : false
                         title: I18n.tr("Show the app name")
                         SSwitch { t: pal; checked: root.bar ? root.bar.windowBarTitle : true; onToggled: v => { if (root.bar) root.bar.windowBarTitle = v; } }
+                    }
+                    SRow {
+                        t: pal
+                        visible: root.bar ? root.bar.windowBar : false
+                        title: I18n.tr("On every window")
+                        subtitle: I18n.tr("The other windows get grey buttons that light up when you point at them.")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.windowBarAll : false; onToggled: v => { if (root.bar) root.bar.windowBarAll = v; } }
                     }
                 }
                 SLabel { t: pal; header: true; text: I18n.tr("Behavior") }

@@ -138,6 +138,8 @@ var strings = {
     "Animated wallpaper": "動態桌面圖片",
     "Animated wallpaper in glass": "玻璃中的動態桌面圖片",
     "Full resolution": "完整解析度",
+    "On every window": "在所有視窗上",
+    "The other windows get grey buttons that light up when you point at them.": "其他視窗顯示灰色按鈕，指標移上去時亮起。",
     "Allow": "允許",
     "That password didn't work. Try again.": "密碼不正確，請再試一次。",
     "Authentication Required": "需要驗證",

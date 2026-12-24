@@ -138,6 +138,8 @@ var strings = {
     "Animated wallpaper": "Hình nền động",
     "Animated wallpaper in glass": "Hình nền động trong kính",
     "Full resolution": "Độ phân giải đầy đủ",
+    "On every window": "Trên mọi cửa sổ",
+    "The other windows get grey buttons that light up when you point at them.": "Các cửa sổ khác có nút màu xám, sáng lên khi bạn trỏ chuột vào.",
     "Allow": "Cho phép",
     "That password didn't work. Try again.": "Mật khẩu không đúng. Hãy thử lại.",
     "Authentication Required": "Cần xác thực",

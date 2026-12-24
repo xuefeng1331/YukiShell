@@ -138,6 +138,8 @@ var strings = {
     "Animated wallpaper": "動く壁紙",
     "Animated wallpaper in glass": "ガラスの中の動く壁紙",
     "Full resolution": "フル解像度",
+    "On every window": "すべてのウインドウに表示",
+    "The other windows get grey buttons that light up when you point at them.": "ほかのウインドウには灰色のボタンが付き、ポインタを合わせると色が付きます。",
     "Allow": "許可",
     "That password didn't work. Try again.": "パスワードが正しくありません。もう一度入力してください。",
     "Authentication Required": "認証が必要です",

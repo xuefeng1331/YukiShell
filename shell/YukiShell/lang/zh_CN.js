@@ -138,6 +138,8 @@ var strings = {
     "Animated wallpaper": "动态墙纸",
     "Animated wallpaper in glass": "玻璃中的动态墙纸",
     "Full resolution": "全分辨率",
+    "On every window": "在所有窗口上",
+    "The other windows get grey buttons that light up when you point at them.": "其他窗口显示灰色按钮，指针移上去时亮起。",
     "Allow": "允许",
     "That password didn't work. Try again.": "密码不正确，请重试。",
     "Authentication Required": "需要认证",
