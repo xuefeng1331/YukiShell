@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "I18n.js" as I18n
 
-// Quick Note: a small note over everything, bottom right of the screen you're on (Super+N, a hot corner, or
+// Quick Note: a small note over everything, bottom right of the screen you're on (Super+Shift+N, a hot corner, or
 // `qs -c YukiShell ipc call quicknote toggle`). One plain text file, ~/Documents/Quick Note.txt: saved as you type, read again
 // each time it opens (so an edit made elsewhere shows), Escape or the close button puts it away.
 Scope {
