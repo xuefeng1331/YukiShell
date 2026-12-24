@@ -82,6 +82,11 @@ hl.window_rule({
     match = { class = "^[Cc]hromium$" },
     tile = true,
 })
+-- ...except the windows a page opens (window.open: sign-in popups such as Google's account chooser). Chromium shows those before
+-- their page loads, titled "Untitled", while its own windows open as "New Tab" or with their page's title. They float at the
+-- size of a sign-in page (Hyprland sizes the window for its tile before the title is known, so its own size is lost).
+-- shortcut: matches Chromium's English UI only; add the word for its language if that ever changes
+hl.window_rule({ name = "float-chromium-popups", match = { class = "^[Cc]hromium$", initial_title = "^Untitled - Chromium$" }, float = true, center = true, size = "500 640" })
 
 hl.layer_rule({ name = "yukibarbg", match = { namespace = "^yukibarbg$" }, blur = true, ignore_alpha = 0.05, no_anim = true })
 hl.layer_rule({ name = "yukicursor", match = { namespace = "^yukicursor$" }, no_anim = true })   -- shake to find: the big cursor
