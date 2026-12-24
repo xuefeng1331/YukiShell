@@ -345,6 +345,8 @@ var strings = {
     "Opaque is solid, Acrylic blurs, Liquid Glass refracts.": "Непрозрачное — сплошное, Акрил размывает, Liquid Glass преломляет.",
     "Real-time glass": "Стекло в реальном времени",
     "Animated wallpaper in glass": "Анимированные обои в стекле",
+    "Full resolution": "Полное разрешение",
+    "Sharper glass. The video is played a second time at full size, so it needs hardware video decoding.": "Стекло станет чётче. Видео воспроизводится второй раз в полном размере, поэтому нужно аппаратное декодирование видео.",
     "Plays a video wallpaper inside the glass. Off uses a still frame.": "Видеообои играют внутри стекла. Выкл.: неподвижный кадр.",
     "Only for a live or animated wallpaper. Set one to change this.": "Только для живых или анимированных обоев. Установите их, чтобы изменить.",
     "Live window capture": "Живой захват окон",

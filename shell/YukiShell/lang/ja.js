@@ -137,6 +137,8 @@ var strings = {
     "Animated": "アニメーション",
     "Animated wallpaper": "動く壁紙",
     "Animated wallpaper in glass": "ガラスの中の動く壁紙",
+    "Full resolution": "フル解像度",
+    "Sharper glass. The video is played a second time at full size, so it needs hardware video decoding.": "ガラスがより鮮明になります。動画をフルサイズでもう一度再生するため、ハードウェアによる動画デコードが必要です。",
     "App Switcher (Alt + Tab)": "アプリスイッチャー (Alt + Tab)",
     "Appearance": "外観",
     "Apple menu": "Apple メニュー",

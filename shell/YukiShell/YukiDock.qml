@@ -2178,6 +2178,17 @@ Scope {
                             onToggled: v => { if (root.bar) root.bar.liveWallGlass = v; }
                         }
                     }
+                    SRow {
+                        t: pal
+                        visible: !!root.bar && root.bar.liveWallGlass && root.bar.wallpaperVideo !== ""
+                        title: I18n.tr("Full resolution")
+                        subtitle: I18n.tr("Sharper glass. The video is played a second time at full size, so it needs hardware video decoding.")
+                        SSwitch {
+                            t: pal
+                            checked: root.bar ? root.bar.liveWallGlassFull : false
+                            onToggled: v => { if (root.bar) root.bar.liveWallGlassFull = v; }
+                        }
+                    }
                 }
 
                 SLabel { t: pal; header: true; text: I18n.tr("Top Bar Widgets") }
@@ -5265,6 +5276,17 @@ Scope {
                             enabled: root.bar ? root.bar.wallpaperVideo !== "" : false
                             checked: root.bar ? root.bar.liveWallGlass : false
                             onToggled: v => { if (root.bar) root.bar.liveWallGlass = v; }
+                        }
+                    }
+                    SRow {
+                        t: pal
+                        visible: !!root.bar && root.bar.liveWallGlass && root.bar.wallpaperVideo !== ""
+                        title: I18n.tr("Full resolution")
+                        subtitle: I18n.tr("Sharper glass. The video is played a second time at full size, so it needs hardware video decoding.")
+                        SSwitch {
+                            t: pal
+                            checked: root.bar ? root.bar.liveWallGlassFull : false
+                            onToggled: v => { if (root.bar) root.bar.liveWallGlassFull = v; }
                         }
                     }
                 }

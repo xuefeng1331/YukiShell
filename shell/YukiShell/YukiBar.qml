@@ -366,6 +366,7 @@ Scope {
     property real barBgOpacity: 0.10
     property bool glassRealtime: true
     property bool liveWallGlass: false
+    property bool liveWallGlassFull: false   // the glass plays the full-size copy mpvpaper plays, not the 720 px one
     property bool wallPauseCovered: false
     property bool wallUserPaused: false
     property bool showWallButton: true
@@ -423,7 +424,7 @@ Scope {
     property var fileHits: []
 
     readonly property var settingKeys: ["barEnabled", "accent", "accentUi", "fontFamily", "barHeight", "uiScaleAuto", "uiScaleManual", "glassOpacity",
-        "barStyle", "barGlass", "glassRim", "glassGrain", "glassLiquid", "glassBlur", "barBgOpacity", "glassRealtime", "liveWallGlass", "wallPauseCovered", "wallUserPaused", "showWallButton", "glassDebug", "wallpaperPath", "use24h", "language", "showDate",
+        "barStyle", "barGlass", "glassRim", "glassGrain", "glassLiquid", "glassBlur", "barBgOpacity", "glassRealtime", "liveWallGlass", "liveWallGlassFull", "wallPauseCovered", "wallUserPaused", "showWallButton", "glassDebug", "wallpaperPath", "use24h", "language", "showDate",
         "showSeconds", "showBatteryPercent", "showTray", "showSearch",
         "spotlightEnabled", "reduceMotion", "ccEnabled", "notificationsEnabled", "clockAppEnabled", "ccStyle", "barLogoMode", "barCustomLogoPath", "barWidgets", "weekStart", "terminal", "launcher",
         "filesCmd", "clipboardCmd", "appUsage", "clipHistory", "clipAutoPaste", "emojiRecent", "screenshotDir", "screenshotDesktop", "screenshotSave", "screenshotClipboard", "screenshotNotify", "nightTemp", "ccControls", "ccSizes", "ccPos", "ccRowH", "ccGapPx", "ccOnColor", "ccMigRec", "visOn", "visStyle", "visColor", "visGain", "visCount", "visWidth", "visInCC", "mwGlow", "mwMotion", "mwBar", "mwVisMode", "wallpaperDir", "wallpaperDirs", "wallpaperNoDirs", "wallpaperFavs", "wallpaperCmd", "wallpaperVideo", "wpRestorePath", "uiSounds", "gamingMode", "gamingAuto", "ccMigGame", "lockArtBackground",
@@ -4276,14 +4277,22 @@ Scope {
         Component.onCompleted: setSource(Qt.resolvedUrl("WallPlayer.qml"), { host: root })
         onStatusChanged: if (status === Loader.Error) console.log("[yukibar] YukiVideo plugin not installed: every window plays the glass video itself (tools/build-plugins)")
     }
+    // the file mpvpaper plays: the optimized full-size copy once it is built, the video itself until then
+    FileView {
+        id: wallPlayFile
+        path: Quickshell.env("HOME") + "/.config/hypr-yukishell/yukishell/wallpaper-video-play"
+        watchChanges: true; printErrors: false
+        onFileChanged: reload()
+    }
     readonly property string glassVideo: {
         if (!liveWallGlass || wallpaperVideo === "") return "";
+        if (liveWallGlassFull) { var f = wallPlayFile.text().trim(); return f !== "" ? f : wallpaperVideo; }
         var p = glassProxy[wallpaperVideo];
         if (p) return p;
         return glassProxyFailed[wallpaperVideo] === true ? wallpaperVideo : "";
     }
     function glassProxyEnsure() {
-        if (!liveWallGlass || wallpaperVideo === "" || glassProxy[wallpaperVideo] || glassProxyFailed[wallpaperVideo] === true) return;
+        if (!liveWallGlass || liveWallGlassFull || wallpaperVideo === "" || glassProxy[wallpaperVideo] || glassProxyFailed[wallpaperVideo] === true) return;
         if (glassProxyBuild.running) return;
         glassProxyFor = wallpaperVideo;
         glassProxyBuild.command = ["sh", "-c", [
@@ -4319,6 +4328,7 @@ Scope {
         }
     }
     onLiveWallGlassChanged: glassProxyEnsure()
+    onLiveWallGlassFullChanged: glassProxyEnsure()
     onWallpaperVideoChanged: glassProxyEnsure()
     Timer { interval: 2500; running: true; onTriggered: root.glassProxyEnsure() }
 

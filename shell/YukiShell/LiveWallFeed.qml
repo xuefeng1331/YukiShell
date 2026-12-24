@@ -9,6 +9,7 @@ Item {
     readonly property bool playing: lw.wanted
     property bool got: false
 
+    onPlayingChanged: WallFeed.want(key, playing)
     Component.onCompleted: WallFeed.want(key, playing)
     Component.onDestruction: { WallFeed.release(key); if (f.lw) f.lw.showing = false; }
 

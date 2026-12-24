@@ -137,6 +137,8 @@ var strings = {
     "Animated": "Hoạt ảnh",
     "Animated wallpaper": "Hình nền động",
     "Animated wallpaper in glass": "Hình nền động trong kính",
+    "Full resolution": "Độ phân giải đầy đủ",
+    "Sharper glass. The video is played a second time at full size, so it needs hardware video decoding.": "Kính sắc nét hơn. Video được phát thêm một lần ở kích thước đầy đủ, nên cần giải mã video bằng phần cứng.",
     "App Switcher (Alt + Tab)": "Chuyển đổi ứng dụng (Alt + Tab)",
     "Appearance": "Giao diện",
     "Apple menu": "Menu Apple",

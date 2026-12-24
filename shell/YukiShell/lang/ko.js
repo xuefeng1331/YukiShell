@@ -137,6 +137,8 @@ var strings = {
     "Animated": "애니메이션",
     "Animated wallpaper": "동적 배경화면",
     "Animated wallpaper in glass": "유리 속 동적 배경화면",
+    "Full resolution": "전체 해상도",
+    "Sharper glass. The video is played a second time at full size, so it needs hardware video decoding.": "유리가 더 선명해집니다. 동영상을 전체 크기로 한 번 더 재생하므로 하드웨어 동영상 디코딩이 필요합니다.",
     "App Switcher (Alt + Tab)": "앱 전환기 (Alt + Tab)",
     "Appearance": "외관",
     "Apple menu": "Apple 메뉴",

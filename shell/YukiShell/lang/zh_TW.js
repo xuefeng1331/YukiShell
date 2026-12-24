@@ -137,6 +137,8 @@ var strings = {
     "Animated": "動畫",
     "Animated wallpaper": "動態桌面圖片",
     "Animated wallpaper in glass": "玻璃中的動態桌面圖片",
+    "Full resolution": "完整解析度",
+    "Sharper glass. The video is played a second time at full size, so it needs hardware video decoding.": "玻璃效果更清晰。影片會以完整尺寸再播放一次，因此需要硬體影片解碼。",
     "App Switcher (Alt + Tab)": "App 切換器 (Alt + Tab)",
     "Appearance": "外觀",
     "Apple menu": "蘋果選單",
