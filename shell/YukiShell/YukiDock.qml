@@ -1250,7 +1250,7 @@ Scope {
                     WheelScroll {}
                     id: navFlick
                     layer.enabled: true
-                    layer.effect: MultiEffect { maskEnabled: true; maskSource: navFeather }
+                    layer.effect: MultiEffect { maskEnabled: true; maskSource: navFeather; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }   // 0.5 + spread 1: a 0-1 ramp (the default is all or nothing)
                     x: 12; y: acct.visible ? 164 : 100
                     width: parent.width - 24
                     height: parent.height - y - 12
@@ -1452,18 +1452,20 @@ Scope {
                 id: flickFeather
                 visible: false; layer.enabled: true
                 width: flick.width; height: flick.height
-                readonly property real fp: Math.min(0.32, 46 / Math.max(1, height))
+                // rows scrolled up vanish under the title bar (its pill and title end 44 px down) and fade back in below it; the
+                // fade used to end 46 px down, so a row under the title still showed through at about half strength
+                function p(px) { return Math.min(1, px / Math.max(1, height)); }
                 readonly property real amt: Math.max(0, Math.min(1, flick.contentY / 18))
                 function a(base) { return 1 - amt * (1 - base); }
                 Rectangle {
                     anchors.fill: parent
                     gradient: Gradient {
-                        GradientStop { position: 0.0;                    color: Qt.rgba(0, 0, 0, flickFeather.a(0.0)) }
-                        GradientStop { position: flickFeather.fp * 0.25; color: Qt.rgba(0, 0, 0, flickFeather.a(0.04)) }
-                        GradientStop { position: flickFeather.fp * 0.50; color: Qt.rgba(0, 0, 0, flickFeather.a(0.30)) }
-                        GradientStop { position: flickFeather.fp * 0.75; color: Qt.rgba(0, 0, 0, flickFeather.a(0.72)) }
-                        GradientStop { position: flickFeather.fp;        color: "black" }
-                        GradientStop { position: 1.0;                    color: "black" }
+                        GradientStop { position: 0.0;                 color: Qt.rgba(0, 0, 0, flickFeather.a(0.0)) }
+                        GradientStop { position: flickFeather.p(44);  color: Qt.rgba(0, 0, 0, flickFeather.a(0.0)) }
+                        GradientStop { position: flickFeather.p(51);  color: Qt.rgba(0, 0, 0, flickFeather.a(0.3)) }
+                        GradientStop { position: flickFeather.p(58);  color: Qt.rgba(0, 0, 0, flickFeather.a(0.75)) }
+                        GradientStop { position: flickFeather.p(64);  color: "black" }
+                        GradientStop { position: 1.0;                 color: "black" }
                     }
                 }
             }
@@ -1471,7 +1473,7 @@ Scope {
                 WheelScroll {}
                 id: flick
                 layer.enabled: true
-                layer.effect: MultiEffect { maskEnabled: true; maskSource: flickFeather }
+                layer.effect: MultiEffect { maskEnabled: true; maskSource: flickFeather; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }   // 0.5 + spread 1: a 0-1 ramp (the default is all or nothing)
                 x: sidebar.x + sidebar.width + 1
                 y: 1
                 width: parent.width - sidebar.x - sidebar.width - 2
