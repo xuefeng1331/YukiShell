@@ -47,10 +47,10 @@ What you get:
 
 Mauve and pink accents, a lot of glass, and an animated wallpaper if you want one.
 
-The current version is **v2.7**: dropdowns in Settings open out of themselves and fit their choices, you can set a nickname
-for the lock screen, a reload shows a themed notice that says what failed, the Dock preview shows your own wallpaper, and a
-slider's value fades after you drag it.
-See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.7).
+The current version is **v2.8**: Stage Manager, hot corners and a Quick Note, your phone in the menu bar with its photos one
+click away, window buttons on every window, a wallpaper per monitor, the login screen shows your nickname and updates itself,
+and right-clicking the screen's top-left corner no longer crashes the shell.
+See [what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.8).
 
 ## Contents
 
