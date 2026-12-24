@@ -1278,7 +1278,23 @@ Scope {
                     dark: pal.dark
                     open: row !== null
                     opacity: prefsWindow.active ? 1 : 0.55
-                    Behavior on y { enabled: navMark.shown; NumberAnimation { duration: 340; easing.type: Easing.OutBack; easing.overshoot: 1.25 } }
+                    Behavior on y {
+                        enabled: navMark.shown
+                        // OutBack overshoots by a share of the distance, so a jump down the whole list flew far past its row
+                        onTargetValueChanged: navMark.bounce = navMark.bounceFor(Math.abs(targetValue - navMark.y))
+                        NumberAnimation { duration: 340; easing.type: Easing.OutBack; easing.overshoot: navMark.bounce }
+                    }
+                    property real bounce: 1.25
+                    // the OutBack strength whose peak overshoot, 4s³/27(s+1)² of the distance d, stays within 6 px
+                    function bounceFor(d) {
+                        var lo = 0, hi = 1.25;
+                        if (d * 4 * hi * hi * hi / (27 * (hi + 1) * (hi + 1)) <= 6) return hi;
+                        for (var i = 0; i < 20; i++) {
+                            var s = (lo + hi) / 2;
+                            if (d * 4 * s * s * s / (27 * (s + 1) * (s + 1)) > 6) hi = s; else lo = s;
+                        }
+                        return lo;
+                    }
                     Behavior on opacity { NumberAnimation { duration: 150 } }
                     property bool shown: false
                     Component.onCompleted: Qt.callLater(function () { navMark.shown = true; })
