@@ -425,7 +425,7 @@ Scope {
 
     readonly property var settingKeys: ["barEnabled", "accent", "accentUi", "fontFamily", "barHeight", "uiScaleAuto", "uiScaleManual", "glassOpacity",
         "barStyle", "barGlass", "glassRim", "glassGrain", "glassLiquid", "glassBlur", "barBgOpacity", "glassRealtime", "liveWallGlass", "liveWallGlassFull", "wallPauseCovered", "wallUserPaused", "showWallButton", "glassDebug", "wallpaperPath", "use24h", "language", "showDate",
-        "showSeconds", "showBatteryPercent", "showTray", "showSearch", "showAirPods",
+        "showSeconds", "showBatteryPercent", "showTray", "showSearch", "showAirPods", "polkitSheet",
         "spotlightEnabled", "reduceMotion", "ccEnabled", "notificationsEnabled", "clockAppEnabled", "ccStyle", "barLogoMode", "barCustomLogoPath", "barWidgets", "weekStart", "terminal", "launcher",
         "filesCmd", "clipboardCmd", "appUsage", "clipHistory", "clipAutoPaste", "emojiRecent", "screenshotDir", "screenshotDesktop", "screenshotSave", "screenshotClipboard", "screenshotNotify", "nightTemp", "ccControls", "ccSizes", "ccPos", "ccRowH", "ccGapPx", "ccOnColor", "ccMigRec", "visOn", "visStyle", "visColor", "visGain", "visCount", "visWidth", "visInCC", "mwGlow", "mwMotion", "mwBar", "mwVisMode", "wallpaperDir", "wallpaperDirs", "wallpaperNoDirs", "wallpaperFavs", "wallpaperCmd", "wallpaperVideo", "wpRestorePath", "uiSounds", "gamingMode", "gamingAuto", "ccMigGame", "lockArtBackground",
         "lockClockStyle", "switcherStyle", "lockClockFont", "lockClockWeight", "lockClockMaterial", "lockClockIntensity", "lockClockTint", "lockClockDate", "lockNickname", "autoContrast", "wallpaperAppearance", "wpPairLight", "wpPairDark",
@@ -2338,6 +2338,7 @@ Scope {
     // LibrePods publishes its state on a Unix socket: one JSON line now and one on every change. The same connection takes
     // commands ("listening_mode 2", "conversation_detect 1", "connect <mac>", "open").
     property bool showAirPods: true
+    property bool polkitSheet: false   // Settings > Users & Groups: password prompts in the shell's own sheet (Polkit.qml)
     property var pods: ({})
     property int podsPendingMode: 0            // the mode just picked, shown until LibrePods reports it (the AirPods take ~0.5 s)
     readonly property bool podsUp: podsSock.connected && pods.saved !== undefined

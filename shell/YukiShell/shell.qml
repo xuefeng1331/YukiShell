@@ -13,6 +13,7 @@ ShellRoot {
     property var missionControl: null
     property var windowBar: null
     property var cursorFinder: null
+    property var polkitSheet: null
     FontLoader { id: uiFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Regular.otf") }
     FontLoader { id: uiBoldFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Semibold.otf") }
 
@@ -508,6 +509,7 @@ ShellRoot {
         missionControl = makePart("MissionControl", { hub: sharedHub });
         windowBar = makePart("WindowBar", { hub: sharedHub });
         cursorFinder = makePart("CursorFinder", { hub: sharedHub });
+        polkitSheet = makePart("Polkit", { hub: sharedHub });
         if (reloadState && yukiBar) yukiBar.reloadNotice(partErrors.length === 0, partErrors.join("\n"), true);
     }
 

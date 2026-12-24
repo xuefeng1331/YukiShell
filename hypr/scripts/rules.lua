@@ -86,6 +86,7 @@ hl.window_rule({
 hl.layer_rule({ name = "yukibarbg", match = { namespace = "^yukibarbg$" }, blur = true, ignore_alpha = 0.05, no_anim = true })
 hl.layer_rule({ name = "yukicursor", match = { namespace = "^yukicursor$" }, no_anim = true })   -- shake to find: the big cursor
 hl.layer_rule({ name = "yukishell-clock-alert", match = { namespace = "^yukishell-clock-alert$" }, blur = true, ignore_alpha = 0.45 })
+hl.layer_rule({ name = "yukipolkit", match = { namespace = "^yukipolkit$" }, blur = true, ignore_alpha = 0.6, no_anim = true })   -- the password sheet
 
 -- Games keep out of the 900x560 floating size (a game can set itself up at the size it first gets and break): they open as
 -- Hyprland would open them. Steam starts every game, native or Proton, with SteamAppId / SteamGameId in its environment; Proton
