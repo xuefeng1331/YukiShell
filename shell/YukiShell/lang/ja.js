@@ -717,7 +717,7 @@ var strings = {
     "Test notification": "テスト通知",
     "Text": "テキスト",
     "The blur behind the Dock comes from your Hyprland layer rule.": "Dock の背後のぼかしは Hyprland のレイヤールールによるものです。",
-    "The Dock, the lock screen controls and new widgets go here": "Dock、ロック画面のコントロール、新しいウィジェットはここに置かれます",
+    "The Dock, the widgets, the desktop icons and the lock screen controls go here": "Dock、ウィジェット、デスクトップのアイコン、ロック画面のコントロールはここに置かれます",
     "The bar refracts what's under it. Needs the Liquid Glass style.": "メニューバーが下にあるものを屈折させます。Liquid Glass スタイルが必要です。",
     "Thin": "細い",
     "This computer is discoverable as \"": "このコンピュータは次の名前で検出できます：\"",

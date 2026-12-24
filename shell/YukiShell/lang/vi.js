@@ -717,7 +717,7 @@ var strings = {
     "Test notification": "Thông báo thử",
     "Text": "Văn bản",
     "The blur behind the Dock comes from your Hyprland layer rule.": "Độ mờ phía sau Dock đến từ quy tắc layer của Hyprland.",
-    "The Dock, the lock screen controls and new widgets go here": "Dock, các điều khiển trên màn hình khóa và tiện ích mới sẽ nằm ở đây",
+    "The Dock, the widgets, the desktop icons and the lock screen controls go here": "Dock, tiện ích, biểu tượng màn hình nền và các điều khiển trên màn hình khóa sẽ nằm ở đây",
     "The bar refracts what's under it. Needs the Liquid Glass style.": "Thanh menu khúc xạ những gì bên dưới. Cần kiểu Liquid Glass.",
     "Thin": "Mảnh",
     "This computer is discoverable as \"": "Máy tính này có thể được tìm thấy với tên \"",

@@ -21,6 +21,7 @@ Scope {
     id: root
     property var hub: null
     readonly property var dock: hub ? hub.dock : null
+    readonly property string mainName: { var m = hub && hub.mainScreen ? hub.mainScreen : (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null); return m ? m.name : ""; }
     readonly property var bar: hub ? hub.bar : null
     readonly property string fam: dock ? dock.fontFamily : "Open Runde"
     readonly property color accent: dock ? dock.accent : "#0A84FF"
@@ -79,7 +80,7 @@ Scope {
     // a Player widget's button area (the only part of the widgets layer that takes clicks); 0 when not on this screen
     function playerRect(screenName, i, k) {
         var wd = hub ? hub.widgets : null;
-        if (!wd || Quickshell.screens.length === 0 || screenName !== Quickshell.screens[0].name) return 0;
+        if (!wd || !isMainScreen(screenName)) return 0;
         return wd.pr(i, k);
     }
 
@@ -97,8 +98,8 @@ Scope {
     }
     function widgetRects(screenName) {
         var w = hub ? hub.widgets : null, screens = Quickshell.screens, out = [];
-        // Widgets are currently hosted on the primary screen; other monitors have no widget footprint to reserve.
-        if (!w || !w.model || screens.length === 0 || screenName !== screens[0].name) return out;
+        // the widgets live on the main display; other monitors have no widget footprint to reserve
+        if (!w || !w.model || !isMainScreen(screenName)) return out;
         // a widget being dragged or resized counts where it will land, so the icons make room while it moves
         var gh = w.dragGhost;
         for (var i = 0; i < w.model.count; i++) {
@@ -175,12 +176,14 @@ Scope {
         return cells;
     }
     // as on a Mac, the icons live on the main display only (the one with the widgets); the others show just the wallpaper
-    function isMainScreen(screenName) { return Quickshell.screens.length > 0 && screenName === Quickshell.screens[0].name; }
+    function isMainScreen(screenName) { return screenName !== "" && screenName === mainName; }
     function computeLayout(screenName, screenW, screenH) {
         if (!isMainScreen(screenName)) return ({});
         var cells = gridCells(screenName, screenW, screenH), result = ({}), taken = ({});
         for (var i = 0; i < items.length; i++) {
             var name = items[i].name, wanted = places[positionKey(screenName, name)];
+            // the main display is off or unplugged and another screen stands in: keep its layout instead of scrambling the icons
+            if (!wanted && dock && dock.monitorPrimary && screenName !== dock.monitorPrimary) wanted = places[positionKey(dock.monitorPrimary, name)];
             if (!wanted) wanted = places[name];
             var best = null, bestDistance = Infinity;
             for (var j = 0; j < cells.length; j++) {

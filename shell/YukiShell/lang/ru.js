@@ -406,7 +406,7 @@ var strings = {
     "Resolution": "Разрешение",
     "Refresh rate": "Частота обновления",
     "Main display": "Основной дисплей",
-    "The Dock, the lock screen controls and new widgets go here": "Здесь будут Dock, элементы экрана блокировки и новые виджеты",
+    "The Dock, the widgets, the desktop icons and the lock screen controls go here": "Здесь будут Dock, виджеты, значки на рабочем столе и элементы экрана блокировки",
     "Keep Changes": "Оставить",
     "Revert": "Вернуть",
     "Menu Bar and widget size": "Размер строки меню и виджетов",

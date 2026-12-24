@@ -717,7 +717,7 @@ var strings = {
     "Test notification": "테스트 알림",
     "Text": "텍스트",
     "The blur behind the Dock comes from your Hyprland layer rule.": "Dock 뒤의 흐림 효과는 Hyprland 레이어 규칙에서 적용됩니다.",
-    "The Dock, the lock screen controls and new widgets go here": "Dock, 잠금 화면 제어 항목, 새 위젯이 여기에 놓입니다",
+    "The Dock, the widgets, the desktop icons and the lock screen controls go here": "Dock, 위젯, 데스크탑 아이콘과 잠금 화면 제어 항목이 여기에 놓입니다",
     "The bar refracts what's under it. Needs the Liquid Glass style.": "메뉴 막대가 아래에 있는 것을 굴절시킵니다. Liquid Glass 스타일이 필요합니다.",
     "Thin": "얇게",
     "This computer is discoverable as \"": "이 컴퓨터는 다음 이름으로 검색할 수 있습니다: \"",

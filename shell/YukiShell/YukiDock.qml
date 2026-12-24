@@ -115,6 +115,12 @@ Scope {
     readonly property bool captureHold: hub ? hub.captureHold : false
     function setLook(k, v) { root[k] = v; if (bar) bar[k] = v; }
     property string monitor: ""
+    // "Primary Only" on a monitor that is off or unplugged: the Dock goes to the main display instead of nowhere
+    readonly property string dockScreen: {
+        var ss = Quickshell.screens;
+        for (var i = 0; i < ss.length; i++) if (ss[i].name === monitor) return monitor;
+        return hub && hub.mainScreen ? hub.mainScreen.name : (ss.length > 0 ? ss[0].name : "");
+    }
     property int iconSize: 48
     readonly property real labelK: Math.max(0.7, Math.min(2.2, iconSize / 52))
     property real magnification: 1.5
@@ -2805,7 +2811,7 @@ Scope {
                             current: root.monitor === "" ? 0 : 1
                             onPicked: i => {
                                 if (i === 0) root.monitor = "";
-                                else if (Quickshell.screens.length > 0) root.monitor = Quickshell.screens[0].name;
+                                else if (root.hub && root.hub.mainScreen) root.monitor = root.hub.mainScreen.name;
                             }
                         }
                     }
@@ -4037,7 +4043,7 @@ Scope {
                     visible: root.monList.length > 1
                     SRow {
                         t: pal; title: I18n.tr("Main display")
-                        subtitle: I18n.tr("The Dock, the lock screen controls and new widgets go here")
+                        subtitle: I18n.tr("The Dock, the widgets, the desktop icons and the lock screen controls go here")
                         SSegmented {
                             t: pal
                             model: root.monList.map(function (m) { return m.name; })
@@ -6498,7 +6504,7 @@ Scope {
             id: win
             required property var modelData
             screen: modelData
-            visible: root.monitor === "" || modelData.name === root.monitor
+            visible: root.monitor === "" || modelData.name === root.dockScreen
 
             anchors { left: true; right: true; bottom: true }
             implicitHeight: root.windowHeight

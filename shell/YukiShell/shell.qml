@@ -217,17 +217,23 @@ ShellRoot {
         Timer { id: wpKick; interval: 250; onTriggered: sharedHub.refreshWallpaper() }
         function refreshWallpaper() { if (!wpProc.running) wpProc.running = true; }
 
+        // the main display: Displays → Main display while it is connected, else the first screen. The widgets, the desktop
+        // icons, the menus' copies of them and the wallpaper clock live there
+        readonly property var mainScreen: {
+            var ss = Quickshell.screens, want = dock ? dock.monitorPrimary : "";
+            for (var i = 0; i < ss.length; i++) if (ss[i].name === want) return ss[i];
+            return ss.length > 0 ? ss[0] : null;
+        }
         property bool wallpaperReady: false
         readonly property string firstWallpaperUrl: {
             if (!bar) return "";
-            var s = Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "";
-            return bar.fileUrl(bar.wallpaperFor(s));
+            return bar.fileUrl(bar.wallpaperFor(mainScreen ? mainScreen.name : ""));
         }
         Image {
             visible: false
             asynchronous: true
             source: sharedHub.firstWallpaperUrl
-            sourceSize.width: Quickshell.screens.length > 0 ? Quickshell.screens[0].width : 1920
+            sourceSize.width: sharedHub.mainScreen ? sharedHub.mainScreen.width : 1920
             onStatusChanged: if (status === Image.Ready || status === Image.Error) sharedHub.wallpaperReady = true
         }
         Timer { interval: 2500; running: true; onTriggered: sharedHub.wallpaperReady = true }

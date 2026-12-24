@@ -88,6 +88,7 @@ Scope {
     id: root
 
     property var hub: null
+    readonly property var mainScreen: hub && hub.mainScreen ? hub.mainScreen : (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)   // where the widgets and desktop icons live
     readonly property bool captureQuiet: hub ? hub.captureQuiet : recording
     readonly property bool captureHeld: hub ? hub.glassHold : false
 
@@ -4176,12 +4177,12 @@ Scope {
         property real pos: 0
         property real at: 0
     }
-    readonly property bool wallClockWanted: glassVideo !== "" && Quickshell.screens.length > 0 && !wallIdle(Quickshell.screens[0].name)
+    readonly property bool wallClockWanted: glassVideo !== "" && !!mainScreen && !wallIdle(mainScreen.name)
     onWallClockWantedChanged: { if (!wallClockWanted) { wallClock.ok = false; mpvSock.connected = false; } }
     property real wallClockAsked: 0
     Socket {
         id: mpvSock
-        path: Quickshell.screens.length > 0 ? Quickshell.env("XDG_RUNTIME_DIR") + "/yukishell-mpv-" + Quickshell.screens[0].name + ".sock" : ""
+        path: mainScreen ? Quickshell.env("XDG_RUNTIME_DIR") + "/yukishell-mpv-" + mainScreen.name + ".sock" : ""
         parser: SplitParser {
             onRead: line => {
                 var o; try { o = JSON.parse(line); } catch (e) { return; }
@@ -4495,8 +4496,7 @@ Scope {
     property string awwwWallpaperPath: ""
     readonly property string dominantWallpaperPath: {
         if (root.awwwWallpaperPath !== "") return root.awwwWallpaperPath;
-        var screens = Quickshell.screens;
-        return root.wallpaperFor(screens && screens.length ? screens[0].name : "");
+        return root.wallpaperFor(root.mainScreen ? root.mainScreen.name : "");
     }
     property bool wallpaperSampleForce: true
     onWallpaperPathChanged: { wallpaperSampleForce = true; wallpaperColorTimer.restart(); }
@@ -4529,7 +4529,7 @@ Scope {
                 }
                 if (path.indexOf("~/") === 0) path = Quickshell.env("HOME") + path.substring(1);
                 if (root.awwwWallpaperPath !== path) root.awwwWallpaperPath = path;
-                var fallback = root.wallpaperFor(Quickshell.screens && Quickshell.screens.length ? Quickshell.screens[0].name : "");
+                var fallback = root.wallpaperFor(root.mainScreen ? root.mainScreen.name : "");
                 var p = path || fallback;
                 if (p.indexOf("file://") === 0) p = decodeURIComponent(p.substring(7));
                 if (p === "") return;
@@ -5755,7 +5755,7 @@ Scope {
                 Capture {
                     id: screenSnap
                     x: 0; y: 0
-                    width: win.modelData.width; height: win.modelData.height
+                    width: win.modelData ? win.modelData.width : 0; height: win.modelData ? win.modelData.height : 0
                     opacity: 0
                     source: root.liquidActive && !root.captureQuiet && !glassBackdrop.item ? win.modelData : null
                     live: false
@@ -5848,7 +5848,7 @@ Scope {
                         }
 
                         Repeater {
-                            model: (root.hub && root.hub.widgets && Quickshell.screens.length > 0 && win.modelData?.name === Quickshell.screens[0].name)
+                            model: (root.hub && root.hub.widgets && root.mainScreen && win.modelData?.name === root.mainScreen.name)
                                    ? root.hub.widgets.model : null
                             delegate: Item {
                                 id: mw
@@ -6061,7 +6061,7 @@ Scope {
                 // after letting go the icon drops into the number
                 Item {
                     id: dragGhost
-                    readonly property var scr: perScreen.modelData
+                    readonly property var scr: perScreen.modelData || ({ x: 0, y: 0, width: 0, height: 0 })   // null for a moment while a monitor is unplugged
                     readonly property bool dropping: dropAnim.running
                     readonly property real t: dropping ? 1 : root.dragT
                     function mix(a, b, k) { return a + (b - a) * k; }
@@ -6417,7 +6417,7 @@ Scope {
                         Item {
                             id: wallBtn
                             readonly property bool shown: root.showWallButton && root.videoWall
-                            readonly property bool idle: root.wallIdle(win.modelData.name)
+                            readonly property bool idle: root.wallIdle(win.modelData ? win.modelData.name : "")
                             visible: shown
                             width: shown ? 28 : 0; height: 28
                             BarHover { glass: ui.barTileGlass; id: wallHl; dark: bpal.dark; area: wallMa; hot: wallMa.containsMouse; pressed: wallMa.pressed }

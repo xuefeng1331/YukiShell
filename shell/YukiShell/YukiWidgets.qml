@@ -9,6 +9,7 @@ Scope {
     id: root
 
     property var hub: null
+    readonly property var mainScreen: hub && hub.mainScreen ? hub.mainScreen : (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)   // the widgets live on the main display
     readonly property var dock: hub ? hub.dock : null
 
     property bool editing: false
@@ -79,8 +80,8 @@ Scope {
     readonly property var visSrc: hub ? hub.vis : null
     // the Player's bars keep moving under ordinary (often see-through) windows; they rest only where nobody can see them:
     // under a fullscreen window, and in Gaming mode
-    readonly property bool visPaused: !!(hub && hub.bar) && Quickshell.screens.length > 0
-        && (hub.bar.gaming || hub.bar.screenFullscreen[Quickshell.screens[0].name] === true)
+    readonly property bool visPaused: !!(hub && hub.bar) && !!mainScreen
+        && (hub.bar.gaming || hub.bar.screenFullscreen[mainScreen.name] === true)
     readonly property bool visOn: (hub && hub.bar) ? hub.bar.visOn : false
     readonly property int weekStart: (hub && hub.bar) ? hub.bar.weekStart : 1   // Settings → Menu Bar → First day of the week
     readonly property string visStyle: (hub && hub.bar) ? hub.bar.visStyle : "bars"
@@ -102,7 +103,7 @@ Scope {
     readonly property int gridRight: 28
     readonly property int gridBottom: 24
     function screenSize() {
-        var scr = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
+        var scr = root.mainScreen;
         return [scr ? scr.width : 1920, scr ? scr.height : 1080];
     }
     function gridInfo(screenW, screenH) {
@@ -620,7 +621,7 @@ Scope {
     readonly property string liveWallVideo: (dock && dock.glassLive && hub && hub.bar) ? hub.bar.glassVideo : ""
     readonly property bool liveWallPaused: {
         if (!hub || !hub.bar) return false;
-        return Quickshell.screens.length > 0 ? hub.bar.wallIdle(Quickshell.screens[0].name) : hub.bar.gaming;
+        return root.mainScreen ? hub.bar.wallIdle(root.mainScreen.name) : hub.bar.gaming;
     }
     readonly property var wallpaperMap: hub ? hub.wallpaperMap : ({})
     function wallpaperFor(screenName) {
@@ -637,7 +638,7 @@ Scope {
     }
 
     Variants {
-        model: (root.ready && Quickshell.screens.length > 0 && (root.widgetCount > 0 || root.editing)) ? [Quickshell.screens[0]] : []
+        model: (root.ready && root.mainScreen && (root.widgetCount > 0 || root.editing)) ? [root.mainScreen] : []
 
         PanelWindow {
             id: win

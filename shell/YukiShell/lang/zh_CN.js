@@ -717,7 +717,7 @@ var strings = {
     "Test notification": "测试通知",
     "Text": "文本",
     "The blur behind the Dock comes from your Hyprland layer rule.": "程序坞背后的模糊来自你的 Hyprland 图层规则。",
-    "The Dock, the lock screen controls and new widgets go here": "程序坞、锁定屏幕控制项和新小组件会放在这里",
+    "The Dock, the widgets, the desktop icons and the lock screen controls go here": "程序坞、小组件、桌面图标和锁定屏幕控制项会放在这里",
     "The bar refracts what's under it. Needs the Liquid Glass style.": "菜单栏折射其下方的内容。需要 Liquid Glass 样式。",
     "Thin": "细",
     "This computer is discoverable as \"": "此电脑的可发现名称为 \"",
