@@ -10,6 +10,7 @@ import "ColorUtil.js" as ColorUtil
 
 Window {
     id: win
+    RightClickGuard {}
 
     title: "YukiShell Picker"
     width: 1120

@@ -643,6 +643,7 @@ Scope {
 
         PanelWindow {
             id: win
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             anchors { left: true; right: true; top: true; bottom: true }

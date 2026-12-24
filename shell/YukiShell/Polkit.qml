@@ -91,6 +91,7 @@ Scope {
             }
 
             PanelWindow {
+                RightClickGuard {}
                 visible: s.showing
                 screen: s.targetScreen
                 color: "transparent"

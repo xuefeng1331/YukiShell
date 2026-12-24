@@ -147,6 +147,7 @@ Scope {
         model: root.enabled ? Quickshell.screens : []
         PanelWindow {
             id: w
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             anchors { top: true; bottom: true; left: true; right: true }
@@ -355,6 +356,7 @@ Scope {
         model: root.others
         PanelWindow {
             id: ow
+            RightClickGuard {}
             required property string modelData
             readonly property var c: root.clientBy[modelData] || null
             readonly property var scr: {

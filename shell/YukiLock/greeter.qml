@@ -222,6 +222,7 @@ ShellRoot {
         model: root.ready ? Quickshell.screens : []
         PanelWindow {
             id: pw
+            TapHandler { acceptedButtons: Qt.RightButton }   // a right-press at pixel 0,0 that nothing takes crashes Qt 6.12 (see YukiShell/RightClickGuard.qml)
             required property var modelData
             readonly property bool primary: modelData === Quickshell.screens[0]
             screen: modelData

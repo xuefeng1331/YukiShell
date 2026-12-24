@@ -618,6 +618,7 @@ Scope {
         model: root.enabled ? Quickshell.screens : []
         PanelWindow {
             id: w
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             property int widgetRevision: root.hub && root.hub.widgets ? root.hub.widgets.rev : 0
@@ -977,6 +978,7 @@ Scope {
                 // instead), holding the right button and letting go on a row picks it, and the arrow keys, Return and Escape work.
                 PanelWindow {
                     id: menuWin
+                    RightClickGuard {}
                     screen: w.modelData
                     visible: dctx.open || dctx.prog > 0
                     anchors { top: true; bottom: true; left: true; right: true }
@@ -1257,6 +1259,7 @@ Scope {
                 // is over a still of the screen taken as one opens. Hidden while a sheet's file dialog is up, so the dialog is usable.
                 PanelWindow {
                     id: sheetWin
+                    RightClickGuard {}
                     screen: w.modelData
                     visible: w.sheetShown && !root.picking
                     anchors { top: true; bottom: true; left: true; right: true }

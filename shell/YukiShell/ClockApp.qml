@@ -265,6 +265,7 @@ Scope {
 
     PanelWindow {
         id: banner
+        RightClickGuard {}
         screen: {
             var n = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
             for (var i = 0; i < Quickshell.screens.length; i++) if (Quickshell.screens[i].name === n) return Quickshell.screens[i];
@@ -369,6 +370,7 @@ Scope {
 
     Window {
         id: win
+        RightClickGuard {}
         title: "Clock"
         width: 780; height: 540
         minimumWidth: 640; minimumHeight: 460

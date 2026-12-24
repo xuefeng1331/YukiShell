@@ -126,6 +126,7 @@ Scope {
         model: Quickshell.screens
         PanelWindow {
             id: w
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             readonly property var mon: root.monFor(modelData.name)

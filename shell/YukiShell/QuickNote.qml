@@ -51,6 +51,7 @@ Scope {
 
     PanelWindow {
         id: win
+        RightClickGuard {}
         visible: root.shown || card.opacity > 0.01
         screen: root.onScreen
         color: "transparent"

@@ -46,6 +46,7 @@ Scope {
     Variants {
         model: (df.enabled && !df.cycling) ? Quickshell.screens : []
         PanelWindow {
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             anchors { left: true; right: true; top: true; bottom: true }

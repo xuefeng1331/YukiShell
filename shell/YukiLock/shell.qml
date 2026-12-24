@@ -229,6 +229,7 @@ ShellRoot {
 
         WlSessionLockSurface {
             id: surf
+            TapHandler { acceptedButtons: Qt.RightButton }   // a right-press at pixel 0,0 that nothing takes crashes Qt 6.12 (see YukiShell/RightClickGuard.qml)
             color: "transparent"
             LockScreen {
                 anchors.fill: parent
@@ -242,6 +243,7 @@ ShellRoot {
         model: root.preview ? Quickshell.screens : []
         PanelWindow {
             id: pw
+            TapHandler { acceptedButtons: Qt.RightButton }   // a right-press at pixel 0,0 that nothing takes crashes Qt 6.12 (see YukiShell/RightClickGuard.qml)
             required property var modelData
             screen: modelData
             anchors { top: true; bottom: true; left: true; right: true }

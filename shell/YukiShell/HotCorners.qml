@@ -38,6 +38,7 @@ Scope {
                 model: [0, 1, 2, 3]   // top left, top right, bottom left, bottom right
                 PanelWindow {
                     id: corner
+                    RightClickGuard {}
                     required property int modelData
                     readonly property string act: String(root.acts[modelData] || "")
                     visible: act !== "" && !scr.blocked && !root.lifting

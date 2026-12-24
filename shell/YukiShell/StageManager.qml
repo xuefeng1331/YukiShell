@@ -130,6 +130,7 @@ Scope {
         model: Quickshell.screens
         PanelWindow {
             id: strip
+            RightClickGuard {}
             required property var modelData
             readonly property bool here: Hyprland.focusedMonitor !== null && Hyprland.focusedMonitor.name === modelData.name
             readonly property bool blocked: !root.bar || root.bar.gaming || root.bar.screenFullscreen[modelData.name] === true

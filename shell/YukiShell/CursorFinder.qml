@@ -56,6 +56,7 @@ Scope {
         model: Quickshell.screens
         PanelWindow {
             id: w
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             visible: root.mapped

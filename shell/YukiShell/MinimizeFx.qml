@@ -83,6 +83,7 @@ Scope {
         model: Quickshell.screens
         PanelWindow {
             id: ow
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             readonly property bool mine: fx.job !== null && fx.job.screen === modelData.name

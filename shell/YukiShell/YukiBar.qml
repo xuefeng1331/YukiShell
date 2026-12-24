@@ -4121,6 +4121,7 @@ Scope {
         model: root.shotOpen ? Quickshell.screens : []
         PanelWindow {
             id: shw
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             anchors { left: true; right: true; top: true; bottom: true }
@@ -5567,6 +5568,7 @@ Scope {
 
         PanelWindow {
             id: barBgWin
+            RightClickGuard {}
             screen: perScreen.modelData
             visible: root.barBgOpacity > 0.001
             anchors { left: true; right: true; top: true }
@@ -5588,6 +5590,7 @@ Scope {
         // While a bar menu is open, a click its own window can't catch closes it too: below that window (it stops popRoom under the
         // bar) and on the other screens. Overlay, so it also works over a fullscreen window there. Spotlight covers its own screen.
         PanelWindow {
+            RightClickGuard {}
             readonly property bool own: root.popScreen === perScreen.modelData.name
             screen: perScreen.modelData
             visible: root.popScreen !== "" && implicitHeight > 0
@@ -5621,6 +5624,7 @@ Scope {
             WlrLayershell.keyboardFocus: ((ui.pop === "wifi" || (ui.pop === "cc" && ui.ccPage === "wifi")) && ui.wifiPrompt !== "") ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             mask: Region { item: maskItem; Region { item: toastMask } }
+            RightClickGuard {}
 
             Item {
                 id: ui
@@ -10208,6 +10212,7 @@ Scope {
         // volume / brightness OSD: its own Overlay window, because the bar's Top layer sits under fullscreen windows and hid it there
         PanelWindow {
             id: osdWin
+            RightClickGuard {}
             screen: perScreen.modelData
             visible: ui.toastScreen && (root.osdVisible || levelOsd.opacity > 0 || root.reloadShown || reloadToast.opacity > 0)
             onVisibleChanged: root.popCount += (visible ? 1 : -1)
@@ -10389,6 +10394,7 @@ Scope {
 
         PanelWindow {
             id: swWin
+            RightClickGuard {}
             screen: perScreen.modelData
             visible: (root.swOpen && ui.toastScreen) || swPanel.opacity > 0
             onVisibleChanged: root.popCount += (visible ? 1 : -1)
@@ -10554,6 +10560,7 @@ Scope {
 
         PanelWindow {
             id: wpWin
+            RightClickGuard {}
             screen: perScreen.modelData
             visible: (root.wpOpen && ui.toastScreen) || wpPanel.opacity > 0
             onVisibleChanged: root.popCount += (visible ? 1 : -1)
@@ -10968,6 +10975,7 @@ Scope {
 
         PanelWindow {
             id: spotWin
+            RightClickGuard {}
             screen: perScreen.modelData
             visible: root.spotlightEnabled
             readonly property bool openish: ui.pop === "spot" || spot.vis > 0

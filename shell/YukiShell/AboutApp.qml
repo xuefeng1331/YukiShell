@@ -57,6 +57,7 @@ Scope {
 
     Window {
         id: win
+        RightClickGuard {}
         title: "About This Linux"
         readonly property real uiS: root.bar ? root.bar.uiScale : 1
         readonly property int wantH: Math.round((Math.ceil(content.implicitHeight) + 40 + 26) * uiS)

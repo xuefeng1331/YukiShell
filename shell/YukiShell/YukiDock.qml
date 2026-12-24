@@ -559,6 +559,7 @@ Scope {
 
     Window {
         id: prefsWindow
+        RightClickGuard {}
         title: "YukiShell Settings"
         width: 800
         height: 880
@@ -6660,6 +6661,7 @@ Scope {
 
         PanelWindow {
             id: win
+            RightClickGuard {}
             required property var modelData
             screen: modelData
             visible: root.monitor === "" || modelData.name === root.dockScreen
@@ -6678,6 +6680,7 @@ Scope {
 
             // the Dock's window ends a little above the Dock: while its menu is open, a click higher up the screen closes it too
             PanelWindow {
+                RightClickGuard {}
                 screen: win.modelData
                 visible: win.visible && ui.menuOpen
                 anchors { left: true; right: true; top: true }
@@ -6692,6 +6695,7 @@ Scope {
 
             PanelWindow {
                 id: tearWin
+                RightClickGuard {}
                 screen: win.modelData
                 visible: ui.tearing || tearLaunch.running || tearHome.running || ghostFade.running || oldOut.running
                 anchors { left: true; right: true; top: true; bottom: true }
