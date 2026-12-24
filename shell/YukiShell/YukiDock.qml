@@ -4375,7 +4375,7 @@ Scope {
                     SRow {
                         t: pal; title: I18n.tr("Output volume")
                         subtitle: root.bar ? (root.bar.muted ? I18n.tr("Muted") : Math.round(root.bar.volume * 100) + "%") : ""
-                        SSlider { t: pal; resetValue: 0.5; value: root.bar ? (root.bar.muted ? 0 : root.bar.volume) : 0; onMoved: v => { if (root.bar) root.bar.setVolume(v); } }
+                        SSlider { t: pal; value: root.bar ? (root.bar.muted ? 0 : root.bar.volume) : 0; onMoved: v => { if (root.bar) root.bar.setVolume(v); } }
                     }
                     SRow {
                         t: pal; title: I18n.tr("Mute")
@@ -4422,7 +4422,7 @@ Scope {
                     SRow {
                         t: pal; title: I18n.tr("Input volume")
                         subtitle: sndPane.src && sndPane.src.audio ? (sndPane.src.audio.muted ? I18n.tr("Muted") : Math.round(sndPane.src.audio.volume * 100) + "%") : ""
-                        SSlider { t: pal; resetValue: 1.0; value: sndPane.src && sndPane.src.audio ? sndPane.src.audio.volume : 0; onMoved: v => { if (sndPane.src && sndPane.src.audio) sndPane.src.audio.volume = v; } }
+                        SSlider { t: pal; value: sndPane.src && sndPane.src.audio ? sndPane.src.audio.volume : 0; onMoved: v => { if (sndPane.src && sndPane.src.audio) sndPane.src.audio.volume = v; } }
                     }
                     SRow {
                         t: pal; title: I18n.tr("Mute microphone")
