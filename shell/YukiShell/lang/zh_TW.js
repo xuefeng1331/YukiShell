@@ -1171,6 +1171,8 @@ var strings = {
     "Bottom left": "左下角",
     "Bottom right": "右下角",
     "Hot Corners": "熱點",
+    "Stage Manager": "幕前調度",
+    "One app at a time on each desktop. The others wait in a strip on the left: click one to bring it forward.": "每個桌面一次只顯示一個 App。其他 App 在左側條帶中等候：按一下即可將其帶到前面。",
     "Quick Note": "快速備忘錄",
     "Type a note…": "輸入備忘…"
 };

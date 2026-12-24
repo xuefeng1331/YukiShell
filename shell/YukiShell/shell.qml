@@ -16,6 +16,7 @@ ShellRoot {
     property var polkitSheet: null
     property var quickNote: null
     property var hotCorners: null
+    property var stageManager: null
     FontLoader { id: uiFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Regular.otf") }
     FontLoader { id: uiBoldFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Semibold.otf") }
 
@@ -155,6 +156,7 @@ ShellRoot {
         property bool barWantsGeo: false
         property bool dockWantsGeo: false
         property bool winBarWantsGeo: false
+        property bool stageWantsGeo: false
         property bool barWantsWallpaper: false
         property bool dockWantsWallpaper: false
         property bool widgetsWantWallpaper: false
@@ -340,7 +342,7 @@ ShellRoot {
         Timer {
             interval: sharedHub.geoHot ? 90 : 250
             repeat: true
-            running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo || sharedHub.winBarWantsGeo) && !sharedHub.ipcOk
+            running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo || sharedHub.winBarWantsGeo || sharedHub.stageWantsGeo) && !sharedHub.ipcOk
             triggeredOnStart: true
             onTriggered: if (!geoProc.running) geoProc.running = true
         }
@@ -407,7 +409,7 @@ ShellRoot {
         Timer {
             interval: sharedHub.geoHot ? 16 : 400
             repeat: true
-            running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo || sharedHub.winBarWantsGeo) && !sharedHub.ipcBroken
+            running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo || sharedHub.winBarWantsGeo || sharedHub.stageWantsGeo) && !sharedHub.ipcBroken
             triggeredOnStart: true
             onTriggered: sharedHub.ipcPoll()
         }
@@ -515,6 +517,7 @@ ShellRoot {
         polkitSheet = makePart("Polkit", { hub: sharedHub });
         quickNote = makePart("QuickNote", { hub: sharedHub });
         hotCorners = makePart("HotCorners", { hub: sharedHub });
+        stageManager = makePart("StageManager", { hub: sharedHub });
         if (reloadState && yukiBar) yukiBar.reloadNotice(partErrors.length === 0, partErrors.join("\n"), true);
     }
 
@@ -550,6 +553,10 @@ ShellRoot {
         function close(): void { if (missionControl) missionControl.close(); }
         function app(cls: string): void { if (missionControl) missionControl.showApp(cls); }
         function appActive(): void { if (missionControl) missionControl.showActiveApp(); }
+    }
+    IpcHandler {
+        target: "stagemanager"
+        function toggle(): void { if (yukiBar) yukiBar.stageManager = !yukiBar.stageManager; }
     }
     IpcHandler {
         target: "quicknote"

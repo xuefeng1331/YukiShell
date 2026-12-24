@@ -1162,6 +1162,8 @@ var strings = {
     "Bottom left": "Слева снизу",
     "Bottom right": "Справа снизу",
     "Hot Corners": "Активные углы",
+    "Stage Manager": "Постановщик",
+    "One app at a time on each desktop. The others wait in a strip on the left: click one to bring it forward.": "На каждом рабочем столе — одно приложение за раз. Остальные ждут в полосе слева: нажмите на одно, чтобы вывести его вперёд.",
     "Quick Note": "Быстрая заметка",
     "Type a note…": "Введите заметку…"
 };

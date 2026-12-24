@@ -1171,6 +1171,8 @@ var strings = {
     "Bottom left": "左下",
     "Bottom right": "右下",
     "Hot Corners": "ホットコーナー",
+    "Stage Manager": "ステージマネージャ",
+    "One app at a time on each desktop. The others wait in a strip on the left: click one to bring it forward.": "デスクトップごとに一度に 1 つのアプリだけを表示します。ほかのアプリは左側に並んで待ち、クリックすると前面に出ます。",
     "Quick Note": "クイックメモ",
     "Type a note…": "メモを入力…"
 };

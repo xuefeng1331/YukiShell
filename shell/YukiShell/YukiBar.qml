@@ -205,6 +205,7 @@ Scope {
     property string hotCornerTR: ""
     property string hotCornerBL: ""
     property string hotCornerBR: ""
+    property bool stageManager: false   // Desktop & Dock > Stage Manager: one app at a time, the others in a strip (StageManager.qml)
     property real cursorHideIdle: 0
     property bool cursorFollowFocus: true
     property bool cursorWarpWs: false
@@ -450,7 +451,7 @@ Scope {
         "focusFullscreen", "focusAllowUrgent", "lockShowNotifs", "lockWallpaper", "uiSoundVolume", "alertSound",
         "kbRepeatRate", "kbRepeatDelay", "mouseSens", "mouseNatural", "mouseAccel", "tpNatural", "tpTap", "tpDwt", "tpScroll",
         "cursorTheme", "cursorSize", "cursorHideTyping", "cursorHideIdle", "cursorFollowFocus", "cursorWarpWs", "cursorZoom", "cursorShake", "windowBorder", "floatNewWindows",
-        "wsNumerals", "windowBar", "windowBarTitle", "windowBarAll", "hotCornerTL", "hotCornerTR", "hotCornerBL", "hotCornerBR"]
+        "wsNumerals", "windowBar", "windowBarTitle", "windowBarAll", "hotCornerTL", "hotCornerTR", "hotCornerBL", "hotCornerBR", "stageManager"]
     property var barWidgets: ["appleMenu", "appMenus", "workspaces", "volume", "keyboard", "notifications", "privacy", "controlCenter", "clock", "wifi", "bluetooth"]
     function barWidgetEnabled(id) { return barWidgets.indexOf(id) >= 0; }
     function resolvedBarLogoUrl() {

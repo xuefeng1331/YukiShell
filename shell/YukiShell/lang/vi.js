@@ -1129,6 +1129,8 @@ var strings = {
     "Bottom left": "Góc dưới bên trái",
     "Bottom right": "Góc dưới bên phải",
     "Hot Corners": "Góc nóng",
+    "Stage Manager": "Stage Manager",
+    "One app at a time on each desktop. The others wait in a strip on the left: click one to bring it forward.": "Mỗi màn hình nền chỉ hiện một ứng dụng. Các ứng dụng khác chờ ở dải bên trái: bấm vào một ứng dụng để đưa nó lên trước.",
     "Quick Note": "Ghi chú nhanh",
     "Type a note…": "Nhập ghi chú…"
 };

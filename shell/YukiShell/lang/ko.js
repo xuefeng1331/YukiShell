@@ -1171,6 +1171,8 @@ var strings = {
     "Bottom left": "왼쪽 아래",
     "Bottom right": "오른쪽 아래",
     "Hot Corners": "핫 코너",
+    "Stage Manager": "스테이지 매니저",
+    "One app at a time on each desktop. The others wait in a strip on the left: click one to bring it forward.": "데스크탑마다 한 번에 하나의 앱만 표시합니다. 다른 앱은 왼쪽에 줄지어 기다리며, 클릭하면 앞으로 가져옵니다.",
     "Quick Note": "빠른 메모",
     "Type a note…": "메모 입력…"
 };

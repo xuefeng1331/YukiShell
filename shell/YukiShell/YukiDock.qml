@@ -3659,6 +3659,12 @@ Scope {
                         subtitle: I18n.tr("The other windows get grey buttons that light up when you point at them.")
                         SSwitch { t: pal; checked: root.bar ? root.bar.windowBarAll : false; onToggled: v => { if (root.bar) root.bar.windowBarAll = v; } }
                     }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Stage Manager")
+                        subtitle: I18n.tr("One app at a time on each desktop. The others wait in a strip on the left: click one to bring it forward.")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.stageManager : false; onToggled: v => { if (root.bar) root.bar.stageManager = v; } }
+                    }
                 }
                 SLabel { t: pal; header: true; text: I18n.tr("Hot Corners") }
                 SCard {
