@@ -739,6 +739,9 @@ var strings = {
     "Education & Science": "Образование и наука",
     "Utilities": "Утилиты",
     "All": "Все",
+    "Both": "Оба",
+    "Left": "Левый",
+    "Right": "Правый",
 
     "Add a Widget": "Добавить виджет",
     "Calendar": "Календарь",

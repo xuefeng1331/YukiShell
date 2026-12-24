@@ -22,6 +22,7 @@ ShellRoot {
         property var monData: []
         property var glassClients: []
         property var wallpaperMap: ({})
+        property var wallOwn: ({})   // a monitor's own wallpaper (the picker's Left / Right): { "<OUTPUT>": { still, file } }
         property var winAlphaFile: ({})
         property real kittyBgAlpha: 1
         readonly property var winAlphaMap: {

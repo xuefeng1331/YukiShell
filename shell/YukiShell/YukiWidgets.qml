@@ -618,14 +618,15 @@ Scope {
     }
     Binding { target: root.hub; property: "widgetsWantWallpaper"; value: root.anyLiquid }
 
-    readonly property string liveWallVideo: (dock && dock.glassLive && hub && hub.bar) ? hub.bar.glassVideo : ""
+    readonly property string liveWallVideo: (dock && dock.glassLive && hub && hub.bar && !(mainScreen && hub.wallOwn[mainScreen.name])) ? hub.bar.glassVideo : ""
     readonly property bool liveWallPaused: {
         if (!hub || !hub.bar) return false;
         return root.mainScreen ? hub.bar.wallIdle(root.mainScreen.name) : hub.bar.gaming;
     }
     readonly property var wallpaperMap: hub ? hub.wallpaperMap : ({})
     function wallpaperFor(screenName) {
-        var p = (dock && dock.wallpaperPath !== "") ? dock.wallpaperPath
+        var own = hub ? hub.wallOwn[screenName] : null;
+        var p = own && own.still ? own.still : (dock && dock.wallpaperPath !== "") ? dock.wallpaperPath
               : (wallpaperMap["wallpaper.monitors." + screenName] || wallpaperMap["wallpaper.last"]
                  || wallpaperMap["wallpaper.default"] || "");
         if (p.indexOf("~/") === 0) p = Quickshell.env("HOME") + p.substring(1);

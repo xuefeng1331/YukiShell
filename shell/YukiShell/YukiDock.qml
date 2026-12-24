@@ -6425,7 +6425,8 @@ Scope {
     Binding { target: root.hub; property: "dockWantsWallpaper"; value: root.liquidBase }
     onWallpaperMapChanged: console.log("[yukidock-glass] wallpaper sources:", JSON.stringify(wallpaperMap))
     function wallpaperFor(screenName) {
-        var p = wallpaperPath !== "" ? wallpaperPath
+        var own = hub ? hub.wallOwn[screenName] : null;
+        var p = own && own.still ? own.still : wallpaperPath !== "" ? wallpaperPath
               : (wallpaperMap["wallpaper.monitors." + screenName] || wallpaperMap["wallpaper.last"]
                  || wallpaperMap["wallpaper.default"] || "");
         if (p.indexOf("~/") === 0) p = Quickshell.env("HOME") + p.substring(1);
@@ -6914,7 +6915,7 @@ Scope {
                         }
                         LiveWall {
                             anchors.fill: parent
-                            video: root.bar ? root.bar.glassVideo : ""
+                            video: root.bar && !root.hub.wallOwn[win.modelData.name] ? root.bar.glassVideo : ""
                             live: root.glassLive
                             paused: !!root.bar && root.bar.wallIdle(win.modelData.name)
                             clock: root.bar ? root.bar.wallClock : null

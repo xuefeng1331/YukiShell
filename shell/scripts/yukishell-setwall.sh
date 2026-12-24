@@ -1,5 +1,16 @@
 #!/bin/sh
+# yukishell-setwall.sh <file>            the wallpaper for every monitor (a picture, or a video played by mpvpaper)
+#   --restore                            play the saved video again (login, a monitor plugged in)
+#   --prepare <video> | --prepare-all <video>...   only build the cached copies
+#   --stop-video                         stop the every-monitor video (monitors with their own wallpaper keep theirs)
+#   --every <picture> [awww options]     draw a picture on every monitor that has no wallpaper of its own
+# A wallpaper for ONE monitor, on top of the every-monitor one (the picker's Left / Right):
+#   --output <OUTPUT> <file>             set it (prints the still image)
+#   --outputs-clear                      drop them all (the caller then sets the every-monitor wallpaper)
+#   --outputs-restore                    put them back (login, after the every-monitor wallpaper changed, a monitor plugged in)
+#   --outputs-list                       "<OUTPUT>\t<still image>\t<file>" per monitor that has its own (for the glass)
 state="$HOME/.config/hypr-yukishell/yukishell/wallpaper-video"
+wodir="$HOME/.config/hypr-yukishell/yukishell/wall-out"   # <OUTPUT> = its file, <OUTPUT>.still = its picture or video frame
 cache="$HOME/.cache/yukishell"
 mkdir -p "$HOME/.config/hypr-yukishell/yukishell" "$cache/frames" "$cache/anim"
 
@@ -120,26 +131,35 @@ awww_ready() {
 }
 
 supfile="$cache/wallsup.pid"
+# sh has no local variables: the helpers below use _names, so they never overwrite the caller's $f, $o or $p
+player_out() { tr '\0' '\n' 2>/dev/null < "/proc/$1/cmdline" | sed -n 's|.*/yukishell-mpv-\(.*\)\.sock$|\1|p' | head -n1; }
+all_players() { for _p in $(pgrep -x mpvpaper); do _o=$(player_out "$_p"); [ -n "$_o" ] && [ -e "$wodir/$_o" ] && continue; echo "$_p"; done; }
+players_on() { for _p in $(pgrep -x mpvpaper); do [ "$(player_out "$_p")" = "$1" ] && echo "$_p"; done; }
+kill_pids() {   # "$@" = the function that lists them
+    _k=$("$@"); [ -n "$_k" ] || return 0
+    kill -CONT $_k 2>/dev/null; kill -TERM $_k 2>/dev/null
+    for _i in 1 2 3 4 5; do [ -n "$("$@")" ] || return 0; sleep 0.1; done
+    _k=$("$@"); [ -n "$_k" ] && kill -KILL $_k 2>/dev/null
+    return 0
+}
 stop_video() {
     if [ -f "$supfile" ]; then
         while read -r g; do
-            [ -n "$g" ] && tr '\0' ' ' < "/proc/$g/cmdline" 2>/dev/null | grep -q ' wallsup ' && kill -TERM -- "-$g" 2>/dev/null
+            [ -n "$g" ] && tr '\0' ' ' 2>/dev/null < "/proc/$g/cmdline" | grep -q ' wallsup ' && kill -TERM -- "-$g" 2>/dev/null
         done < "$supfile"
         rm -f "$supfile"
     fi
-    pkill -CONT -x mpvpaper 2>/dev/null
-    pkill -TERM -x mpvpaper 2>/dev/null
-    for i in 1 2 3 4 5; do pgrep -x mpvpaper >/dev/null || break; sleep 0.1; done
-    pkill -KILL -x mpvpaper 2>/dev/null
+    kill_pids all_players
 }
 
 video_running() {
     [ "$(cat "$state" 2>/dev/null)" = "$1" ] && [ -f "$supfile" ] || return 1
     for o in $(hyprctl -j monitors 2>/dev/null | jq -r '.[].name' 2>/dev/null); do   # a monitor plugged in later has no player yet
+        [ -e "$wodir/$o" ] && continue
         [ -S "${XDG_RUNTIME_DIR:-/tmp}/yukishell-mpv-$o.sock" ] || return 1
     done
     while read -r g; do
-        [ -n "$g" ] && tr '\0' ' ' < "/proc/$g/cmdline" 2>/dev/null | grep -q ' wallsup ' && pgrep -x mpvpaper >/dev/null && return 0
+        [ -n "$g" ] && tr '\0' ' ' 2>/dev/null < "/proc/$g/cmdline" | grep -q ' wallsup ' && pgrep -x mpvpaper >/dev/null && return 0
     done < "$supfile"
     return 1
 }
@@ -157,8 +177,8 @@ start_video() {
         playfile="$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play"
         for out in "$@"; do
             (
-                fails=0
-                while [ "$(cat "$state" 2>/dev/null)" = "$src" ] && [ "$fails" -lt 5 ]; do
+                fails=0; own="$HOME/.config/hypr-yukishell/yukishell/wall-out/$out"
+                while [ "$(cat "$state" 2>/dev/null)" = "$src" ] && [ "$fails" -lt 5 ] && [ ! -e "$own" ]; do
                     t=$(date +%s)
                     rm -f "$run/yukishell-mpv-$out.sock"      # a stale socket (player was killed) would fool the wait below
                     # a fresh player starts playing, but the shell only sends "pause" when ITS state changes: if the desktop is already
@@ -173,6 +193,7 @@ start_video() {
                     p=$(cat "$playfile" 2>/dev/null); [ -s "$p" ] || p="$play"
                     mpvpaper -o "$opts$hzopt input-ipc-server=$run/yukishell-mpv-$out.sock" "$out" "$p" >/dev/null 2>&1 </dev/null
                     [ "$(cat "$state" 2>/dev/null)" = "$src" ] || exit 0
+                    [ -e "$own" ] && exit 0
                     [ $(( $(date +%s) - t )) -lt 10 ] && fails=$((fails + 1)) || fails=0
                     sleep 1
                 done
@@ -181,11 +202,13 @@ start_video() {
         wait
     ' wallsup "$src" "$play" "$state" "$MPV_OPTS" "$supfile" "$run" "$(dirname "$(readlink -f "$0")")/yukishell-wallpause.sh" $outs >/dev/null 2>&1 </dev/null 8>&- &
 }
-swap_video() {
-    printf '%s\n' "$1" > "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play"
+swap_video() {   # $1 file; $2 = only that monitor's own player
+    if [ -n "$2" ]; then printf '%s\n' "$1" > "$wodir/$2.play"; else printf '%s\n' "$1" > "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play"; fi
     command -v python3 >/dev/null 2>&1 || return 0
     for sock in "${XDG_RUNTIME_DIR:-/tmp}"/yukishell-mpv-*.sock; do
         [ -S "$sock" ] || continue
+        _o=${sock##*/yukishell-mpv-}; _o=${_o%.sock}
+        if [ -n "$2" ]; then [ "$_o" = "$2" ] || continue; else [ -e "$wodir/$_o" ] && continue; fi
         python3 -I - "$sock" "$1" <<'PY' >/dev/null 2>&1
 import json, socket, sys
 s = socket.socket(socket.AF_UNIX)
@@ -217,6 +240,109 @@ PY
 
 change_video() { with_lock "$cache/wallpaper-start.lock" "$@"; }
 
+# ── one monitor's own wallpaper ──
+out_list() { for _p in "$wodir"/*; do [ -f "$_p" ] || continue; case "$_p" in *.still|*.play) continue ;; esac; basename "$_p"; done; }
+out_connected() { hyprctl -j monitors 2>/dev/null | jq -e --arg o "$1" 'any(.[]; .name == $o)' >/dev/null; }
+out_alive() {
+    _g=$(cat "$cache/wallsup-$1.pid" 2>/dev/null); case "$_g" in ""|*[!0-9]*) return 1 ;; esac
+    tr '\0' ' ' 2>/dev/null < "/proc/$_g/cmdline" | grep -q ' wallsup-out '
+}
+out_stop() {    # its supervisor, then its player
+    out_alive "$1" && kill -TERM -- "-$(cat "$cache/wallsup-$1.pid")" 2>/dev/null
+    rm -f -- "${cache:?}/wallsup-${1:?}.pid"
+    kill_pids players_on "$1"
+    rm -f -- "${XDG_RUNTIME_DIR:-/tmp}/yukishell-mpv-${1:?}.sock"   # a stale socket would make the every-monitor video look running there
+}
+out_start() {   # $1 output, $2 file, $3 file to play: a player that comes back if it dies, while $2 is that monitor's wallpaper
+    printf '%s\n' "$3" > "$wodir/$1.play"
+    setsid sh -c '
+        echo $$ > "$1"; own="$2"; src="$3"; opts="$4"; run="$5"; out="$6"; pausebin="$7"; fails=0
+        while [ "$(cat "$own" 2>/dev/null)" = "$src" ] && [ "$fails" -lt 5 ]; do
+            t=$(date +%s)
+            rm -f -- "${run:?}/yukishell-mpv-${out:?}.sock"
+            (
+                n=0; while [ ! -S "$run/yukishell-mpv-$out.sock" ] && [ "$n" -lt 40 ]; do n=$((n + 1)); sleep 0.25; done
+                grep -qx "$out" "$run/yukishell-wallpaused" 2>/dev/null && "$pausebin" "$out" pause
+            ) >/dev/null 2>&1 </dev/null &
+            hz=$(hyprctl -j monitors 2>/dev/null | jq -r --arg o "$out" ".[] | select(.name == \$o) | .refreshRate" 2>/dev/null | head -n1)
+            case "$hz" in [0-9]*) hzopt=" display-fps-override=$hz" ;; *) hzopt="" ;; esac
+            p=$(cat "$own.play" 2>/dev/null); [ -s "$p" ] || p="$src"
+            mpvpaper -o "$opts$hzopt input-ipc-server=$run/yukishell-mpv-$out.sock" "$out" "$p" >/dev/null 2>&1 </dev/null
+            [ "$(cat "$own" 2>/dev/null)" = "$src" ] || exit 0
+            [ $(( $(date +%s) - t )) -lt 10 ] && fails=$((fails + 1)) || fails=0
+            sleep 1
+        done
+    ' wallsup-out "$cache/wallsup-$1.pid" "$wodir/$1" "$2" "$MPV_OPTS" "${XDG_RUNTIME_DIR:-/tmp}" "$1" "$(dirname "$(readlink -f "$0")")/yukishell-wallpause.sh" >/dev/null 2>&1 </dev/null 8>&- &
+}
+out_video() {   # $1 output, $2 video: play it now (the optimized copy once it exists)
+    [ "$(cat "$wodir/$1" 2>/dev/null)" = "$2" ] || return 0      # another wallpaper was picked meanwhile
+    out_stop "$1"
+    _c=$(anim_path "$2"); if valid_video "$_c"; then out_start "$1" "$2" "$_c"; else out_start "$1" "$2" "$2"; fi
+}
+out_apply() {   # $1 output, $2 file, $3 = restore: a video that is still playing stays as it is
+    _ao="$1"; _af="$2"
+    if is_video "$_af"; then
+        share_copy "$_af"
+        _as=$(frame_for "$_af")
+        printf '%s\n' "$_as" > "$wodir/$_ao.still"
+        awww_ready && [ -s "$_as" ] && awww img -o "$_ao" "$_as" --transition-type grow --transition-duration 0.8 >/dev/null 2>&1
+        printf '%s\n' "$_as"
+        [ "$3" = restore ] && out_alive "$_ao" && [ -n "$(players_on "$_ao")" ] && return 0
+        (
+            change_video out_video "$_ao" "$_af"
+            _ac=$(anim_path "$_af"); valid_video "$_ac" && exit 0
+            _ac=$(anim_for "$_af")
+            [ "$(cat "$wodir/$_ao" 2>/dev/null)" = "$_af" ] && [ "$_ac" != "$_af" ] && change_video swap_video "$_ac" "$_ao"
+        ) >/dev/null 2>&1 </dev/null &
+    else
+        change_video out_stop "$_ao"
+        rm -f -- "${wodir:?}/${_ao:?}.play"
+        printf '%s\n' "$_af" > "$wodir/$_ao.still"
+        awww_ready && awww img -o "$_ao" "$_af" --transition-type grow --transition-duration 0.9 >/dev/null 2>&1
+        printf '%s\n' "$_af"
+    fi
+}
+awww_every() {  # $1 picture, then awww options: every monitor without a wallpaper of its own that isn't showing it already
+    _f="$1"; shift
+    _q=$(awww query 2>/dev/null)
+    [ -n "$_q" ] || { awww img "$_f" "$@"; return; }        # lines look like ": HDMI-A-1: 1920x1080, ... image: <path>"
+    _l=$(printf '%s\n' "$_q" | while IFS= read -r _r; do
+            _o=${_r#: }; _o=${_o%%:*}; [ -n "$_o" ] || continue
+            [ -e "$wodir/$_o" ] && continue
+            [ "${_r##*image: }" = "$_f" ] && continue
+            printf '%s,' "$_o"
+        done)
+    [ -n "$_l" ] || return 0
+    awww img -o "${_l%,}" "$_f" "$@"
+}
+
+case "$1" in
+    --output)
+        o="$2"; f="$3"
+        [ -f "$f" ] || { echo "no such file: $f" >&2; exit 1; }
+        case "$o" in ""|*/*|.*) echo "bad monitor name: $o" >&2; exit 1 ;; esac
+        out_connected "$o" || { echo "no such monitor: $o" >&2; exit 1; }
+        mkdir -p "$wodir"
+        printf '%s\n' "$f" > "$wodir/$o"      # first, so the every-monitor player stands down there
+        out_apply "$o" "$f"; exit 0 ;;
+    --outputs-clear)
+        for o in $(out_list); do rm -f -- "${wodir:?}/${o:?}" "${wodir:?}/${o:?}.still" "${wodir:?}/${o:?}.play"; change_video out_stop "$o"; done
+        exit 0 ;;
+    --outputs-restore)
+        for o in $(out_list); do
+            f=$(cat "$wodir/$o"); [ -f "$f" ] || continue
+            out_connected "$o" && out_apply "$o" "$f" restore >/dev/null
+        done
+        exit 0 ;;
+    --outputs-list)
+        for o in $(out_list); do printf '%s\t%s\t%s\n' "$o" "$(cat "$wodir/$o.still" 2>/dev/null)" "$(cat "$wodir/$o")"; done; exit 0 ;;
+    --every)
+        shift; awww_ready && awww_every "$@"; exit $? ;;
+    --stop-video)
+        rm -f -- "$state" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-glass"
+        change_video stop_video; exit 0 ;;
+esac
+
 case "$1" in
     --prepare-all)
         shift
@@ -244,7 +370,7 @@ if is_video "$f"; then
     printf '%s\n' "$f" > "$state"
     put_still() {
         if awww_ready && [ -s "$still" ] && ! { [ "$1" = --restore ] && awww query 2>/dev/null | grep -qF -- "$still"; }; then
-            awww img "$still" --transition-type grow --transition-duration 0.8 >/dev/null 2>&1
+            awww_every "$still" --transition-type grow --transition-duration 0.8 >/dev/null 2>&1
         fi
     }
     if [ "$1" = --restore ]; then put_still --restore >/dev/null 2>&1 </dev/null & else put_still; fi
@@ -265,7 +391,7 @@ if is_video "$f"; then
 else
     rm -f "$state" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-glass"
     change_video stop_video
-    awww_ready && awww img "$f" --transition-type grow --transition-duration 0.9 >/dev/null 2>&1
+    awww_ready && awww_every "$f" --transition-type grow --transition-duration 0.9 >/dev/null 2>&1
     printf '%s\n' "$f"
 fi
 # the login screen shows it too (a video's still frame)

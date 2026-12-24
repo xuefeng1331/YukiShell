@@ -4164,7 +4164,7 @@ Scope {
         }
     }
 
-    readonly property bool videoWall: wallpaperVideo !== ""
+    readonly property bool videoWall: wallpaperVideo !== "" || Object.keys(wallOwn).some(o => wpIsVideo(wallOwn[o].file))
     property var wallPaused: ({})
     property string wallCovList: "?"
     property var screenCovered: ({})
@@ -4177,7 +4177,7 @@ Scope {
         property real pos: 0
         property real at: 0
     }
-    readonly property bool wallClockWanted: glassVideo !== "" && !!mainScreen && !wallIdle(mainScreen.name)
+    readonly property bool wallClockWanted: glassVideo !== "" && !!mainScreen && !wallOwn[mainScreen.name] && !wallIdle(mainScreen.name)
     onWallClockWantedChanged: { if (!wallClockWanted) { wallClock.ok = false; mpvSock.connected = false; } }
     property real wallClockAsked: 0
     Socket {
@@ -4470,9 +4470,11 @@ Scope {
     }
 
     readonly property var wallpaperMap: hub ? hub.wallpaperMap : ({})
+    readonly property var wallOwn: hub ? hub.wallOwn : ({})
     Binding { target: root.hub; property: "barWantsWallpaper"; value: root.liquidBase }
     function wallpaperFor(screenName) {
-        var p = wallpaperPath !== "" ? wallpaperPath
+        var own = wallOwn[screenName];
+        var p = own && own.still ? own.still : wallpaperPath !== "" ? wallpaperPath
               : (wallpaperMap["wallpaper.monitors." + screenName] || wallpaperMap["wallpaper.last"]
                  || wallpaperMap["wallpaper.default"] || "");
         if (p.indexOf("~/") === 0) p = Quickshell.env("HOME") + p.substring(1);
@@ -4947,16 +4949,8 @@ Scope {
         return m[2].toLowerCase() === "light" ? { light: path, dark: cand } : { light: cand, dark: path };
     }
     function hhmmToMin(t) { var m = /T(\d+):(\d+)/.exec(t || ""); return m ? parseInt(m[1]) * 60 + parseInt(m[2]) : -1; }
-    readonly property string stopVideoScript: [
-        'state="$HOME/.config/hypr-yukishell/yukishell/wallpaper-video"',
-        'rm -f "$state" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-play" "$HOME/.config/hypr-yukishell/yukishell/wallpaper-video-glass"',
-        'supfile="$HOME/.cache/yukishell/wallsup.pid"',
-        'if [ -f "$supfile" ]; then g=$(cat "$supfile" 2>/dev/null); case "$g" in ""|*[!0-9]*) ;; *) kill -TERM -- "-$g" 2>/dev/null ;; esac; rm -f "$supfile"; fi',
-        'pkill -CONT -x mpvpaper >/dev/null 2>&1',
-        'pkill -TERM -x mpvpaper >/dev/null 2>&1',
-        'for i in 1 2 3 4 5; do pgrep -x mpvpaper >/dev/null || break; sleep 0.1; done',
-        'pkill -KILL -x mpvpaper >/dev/null 2>&1'
-    ].join("\n")
+    // the every-monitor video stops; a monitor with its own wallpaper keeps it (the script knows which players are whose)
+    readonly property string stopVideoScript: 'sw="$HOME/.config/hypr-yukishell/scripts/yukishell-setwall.sh"; [ -x "$sw" ] && "$sw" --stop-video'
     readonly property string awwwScript: [
         'p="$1"',
         root.stopVideoScript,
@@ -4965,7 +4959,7 @@ Scope {
         '    if command -v awww-daemon >/dev/null 2>&1; then setsid awww-daemon >/dev/null 2>&1 & fi',
         '    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do awww query >/dev/null 2>&1 && break; sleep 0.3; done',
         '  fi',
-        '  if awww img "$p" --transition-type fade --transition-duration 0.7; then echo "applied with: awww"; exit 0; fi',
+        '  if "$sw" --every "$p" --transition-type fade --transition-duration 0.7; then echo "applied with: awww"; exit 0; fi',
         'fi',
         'if command -v swww >/dev/null 2>&1 && swww query >/dev/null 2>&1 && swww img "$p" --transition-type fade --transition-duration 0.7; then echo "applied with: swww"; exit 0; fi',
         'if command -v noctalia >/dev/null 2>&1 && noctalia msg wallpaper-set "$p" >/dev/null 2>&1; then echo "applied with: noctalia"; exit 0; fi',
@@ -4979,6 +4973,7 @@ Scope {
         'exit 1'
     ].join("\n")
     property string wpAppliedPair: ""
+    property string wpClearNext: ""   // a light/dark pair for every monitor: drop the own ones in the same run, before drawing
     function wpApplyAppearance() {
         if (!wpHasPair) return;
         var mode = wallpaperAppearance === "auto" ? (darkMode ? "dark" : "light") : wallpaperAppearance;
@@ -4995,7 +4990,8 @@ Scope {
         try { if (root.hub && root.hub.dock) root.hub.dock.wallpaperPath = p; } catch (e) {}
         if (p === root.wpAppliedPair) return;
         root.wpAppliedPair = p;
-        wpApplyProc.command = ["sh", "-c", root.awwwScript, "sh", p];
+        wpApplyProc.command = ["sh", "-c", root.wpClearNext + root.awwwScript, "sh", p];
+        root.wpClearNext = "";
         wpApplyProc.running = true;
     }
     onWallpaperAppearanceChanged: wpApplyAppearance()
@@ -5008,13 +5004,54 @@ Scope {
     }
     Timer { interval: 2500; running: true; onTriggered: root.wpApplyAppearance() }
 
+    // the picker's Both / Left / Right (with 3+ monitors All / their names): "" = every monitor, else the output that gets its own wallpaper
+    property string wpTarget: ""
+    readonly property var wpTargets: {
+        var ss = Quickshell.screens.slice().sort((a, b) => a.x - b.x || a.y - b.y), r = [];
+        for (var i = 0; i < ss.length; i++) r.push(ss[i].name);
+        return r;
+    }
+    function wpPick(path) {
+        if (wpTarget !== "" && wpTargets.indexOf(wpTarget) >= 0) wpApplyOut(wpTarget, path);
+        else wpApply(path);
+    }
+    property var wpOutNext: null   // a pick made while the last one is still applying (a video's still can take seconds)
+    function wpApplyOut(out, path) {
+        if (wallOwnProc.running) { wpOutNext = [out, path]; return; }
+        var m = Object.assign({}, wallOwn);
+        m[out] = { file: path, still: wpIsVideo(path) ? (m[out] ? m[out].still : "") : path };   // a picture shows at once; a video's still comes back from the script
+        if (hub) hub.wallOwn = m;
+        wallOwnProc.command = ["sh", "-c", '"$1" --output "$2" "$3" >/dev/null; exec "$1" --outputs-list', "sh", setwallScript, out, path];
+        wallOwnProc.running = true;
+    }
+    function wallOwnRefresh(restore) {
+        if (wallOwnProc.running) return;
+        wallOwnProc.command = ["sh", "-c", '[ -x "$1" ] || exit 0; [ "$2" = restore ] && "$1" --outputs-restore; exec "$1" --outputs-list', "sh", setwallScript, restore ? "restore" : ""];
+        wallOwnProc.running = true;
+    }
+    Process {
+        id: wallOwnProc
+        onExited: if (root.wpOutNext) { var n = root.wpOutNext; root.wpOutNext = null; root.wpApplyOut(n[0], n[1]); }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var m = {}, l = text.split("\n");
+                for (var i = 0; i < l.length; i++) { var f = l[i].split("\t"); if (f.length >= 3 && f[0] !== "") m[f[0]] = { still: f[1], file: f[2] }; }
+                if (root.hub && JSON.stringify(m) !== JSON.stringify(root.hub.wallOwn)) root.hub.wallOwn = m;
+            }
+        }
+        stderr: StdioCollector { onStreamFinished: if (text.trim() !== "") console.log("[wallpaper] error:", text.trim()) }
+    }
     function wpApply(path) {
+        // a wallpaper for every monitor drops their own ones first (the picker's Both, Settings, IPC)
+        var clear = Object.keys(wallOwn).length > 0 ? '"$HOME/.config/hypr-yukishell/scripts/yukishell-setwall.sh" --outputs-clear\n' : "";
+        if (clear !== "" && hub) hub.wallOwn = ({});
         var pair = wpPairOf(path);
+        root.wpClearNext = clear;
         if (pair) { wpPairLight = pair.light; wpPairDark = pair.dark; root.wpAppliedPair = ""; wpApplyAppearance(); return; }
         wpPairLight = ""; wpPairDark = ""; root.wpAppliedPair = "";
         if (root.wpIsVideo(path)) {
             root.wallpaperVideo = path;
-            setwallProc.command = [root.setwallScript, path];
+            setwallProc.command = ["sh", "-c", clear + 'exec "$1" "$2"', "sh", root.setwallScript, path];
             setwallProc.running = true;
             return;
         }
@@ -5023,11 +5060,12 @@ Scope {
         root.wallpaperPath = path;
         try { if (root.hub && root.hub.dock) root.hub.dock.wallpaperPath = path; } catch (e) {}
         var cmd = (root.wallpaperCmd || "").trim();
-        var script = cmd !== "" ? root.stopVideoScript + "\n" + cmd.split("{}").join('"$1"') : root.awwwScript;
+        var script = clear + (cmd !== "" ? root.stopVideoScript + "\n" + cmd.split("{}").join('"$1"') : root.awwwScript);
         wpApplyProc.command = ["sh", "-c", script, "sh", path];
         wpApplyProc.running = true;
     }
     function wpRestore() {
+        wallOwnRefresh(true);
         if (wpHasPair) return;
         if (wallpaperVideo !== "") {
             setwallProc.command = ["sh", "-c", '[ -x "$1" ] && exec "$1" "$2"', "sh", setwallScript, wallpaperVideo];
@@ -5840,7 +5878,8 @@ Scope {
                             id: barWall
                             z: -2
                             anchors.fill: parent
-                            video: root.glassVideo
+                            // shortcut: a monitor with its own wallpaper refracts its still, even when that is a video; play it here too if anyone asks
+                            video: root.wallOwn[win.modelData?.name] ? "" : root.glassVideo
                             live: true
                             paused: root.wallIdle(win.modelData?.name) || !bd.hostShown
                             startDelay: bd.onDemand ? 250 : -1
@@ -10047,9 +10086,20 @@ Scope {
                             Text { anchors.centerIn: parent; text: I18n.tr("Add Folder\u2026"); color: pal.fg; font.family: root.fontForWeight(Font.Medium, pal.fam); font.pixelSize: 12; font.weight: Font.Medium }
                             MouseArea { id: wpChooseMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.wpPickFolder() }
                         }
+                        PSeg {
+                            id: wpWhere
+                            t: pal
+                            visible: root.wpTargets.length >= 2
+                            anchors.left: wpTitle.right; anchors.leftMargin: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            segWidth: 96
+                            model: root.wpTargets.length === 2 ? ["Both", "Left", "Right"] : ["All"].concat(root.wpTargets)
+                            current: Math.max(0, root.wpTargets.indexOf(root.wpTarget) + 1)
+                            onPicked: index => root.wpTarget = index === 0 ? "" : root.wpTargets[index - 1]
+                        }
                         ListView {
                             id: wpChips
-                            anchors.left: wpTitle.right; anchors.leftMargin: 18
+                            anchors.left: wpWhere.visible ? wpWhere.right : wpTitle.right; anchors.leftMargin: 18
                             anchors.right: wpChoose.left; anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
                             height: 30
@@ -10109,7 +10159,7 @@ Scope {
                             onTextChanged: if (root.wpQuery !== text) root.wpQuery = text
                             Keys.onDownPressed: wpGrid.forceActiveFocus()
                             Keys.onReturnPressed: {
-                                if (root.wpShown.length > 0) { root.wpApply(root.wpShown[Math.max(0, wpGrid.currentIndex)].path); root.wpOpen = false; }
+                                if (root.wpShown.length > 0) { root.wpPick(root.wpShown[Math.max(0, wpGrid.currentIndex)].path); root.wpOpen = false; }
                             }
                             Text {
                                 visible: wpSearch.text === "" && !wpSearch.activeFocus
@@ -10160,7 +10210,7 @@ Scope {
                         Keys.onPressed: event => {
                             var ok = currentIndex >= 0 && currentIndex < root.wpShown.length;
                             if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && ok) {
-                                root.wpApply(root.wpShown[currentIndex].path); root.wpOpen = false; event.accepted = true;
+                                root.wpPick(root.wpShown[currentIndex].path); root.wpOpen = false; event.accepted = true;
                             } else if (event.key === Qt.Key_Space && ok) {
                                 root.wpToggleFav(root.wpShown[currentIndex].path); event.accepted = true;
                             } else if (event.key === Qt.Key_Slash || (event.text.length === 1 && event.text > " " && event.text !== "\u007f"
@@ -10178,7 +10228,9 @@ Scope {
                             required property var modelData
                             width: wpGrid.cellWidth; height: wpGrid.cellHeight
                             readonly property bool sel: wpGrid.currentIndex === index
-                            readonly property bool cur: modelData.video ? root.wallpaperVideo === modelData.path
+                            readonly property var own: root.wallOwn[root.wpTarget]
+                            readonly property bool cur: own ? own.file === modelData.path
+                                                      : modelData.video ? root.wallpaperVideo === modelData.path
                                                                         : (root.wallpaperVideo === "" && root.wallpaperPath === modelData.path)
                             Item {
                                 id: wcBox
@@ -10265,7 +10317,7 @@ Scope {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     onPositionChanged: wpGrid.currentIndex = wc.index
-                                    onClicked: { root.wpApply(wc.modelData.path); root.wpOpen = false; }
+                                    onClicked: { root.wpPick(wc.modelData.path); root.wpOpen = false; }
                                 }
                                 Rectangle {
                                     anchors.right: parent.right; anchors.top: parent.top
