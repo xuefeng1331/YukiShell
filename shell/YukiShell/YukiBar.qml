@@ -5502,6 +5502,8 @@ Scope {
                 readonly property bool toastsShown: toastScreen && notifToasts.count > 0
                 onToastsShownChanged: if (toastsShown && pop === "") root.measureTone(win.modelData.x + ui.width - 374, win.modelData.y + root.barH + 8, 364, 90)
 
+                // AppIndicator items that ignore Activate (Steam): a left click opens their menu, as in Plasma. Matched by id; no flag tells them apart
+                function trayMenuOnLeft(item) { return !!item && (item.onlyMenu || ["steam"].indexOf(String(item.id).toLowerCase()) >= 0); }
                 function openTray(item, x) {
                     if (!item || !item.hasMenu) return;
                     if (pop === "tray" && trayItem === item) { pop = ""; return; }
@@ -6401,7 +6403,7 @@ Scope {
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                     onClicked: mouse => {
                                         var p = tray.mapToItem(ui, 0, 0);
-                                        if (mouse.button === Qt.RightButton || (mouse.button === Qt.LeftButton && tray.modelData.onlyMenu))
+                                        if (mouse.button === Qt.RightButton || (mouse.button === Qt.LeftButton && ui.trayMenuOnLeft(tray.modelData)))
                                             ui.openTray(tray.modelData, p.x);
                                         else if (mouse.button === Qt.MiddleButton)
                                             tray.modelData.secondaryActivate();
@@ -6455,7 +6457,7 @@ Scope {
                                 onClicked: mouse => {
                                     var it = imBtn.item;
                                     if (!it) return;
-                                    if (mouse.button === Qt.RightButton || (mouse.button === Qt.LeftButton && it.onlyMenu)) ui.openTray(it, imBtn.mapToItem(ui, 0, 0).x);
+                                    if (mouse.button === Qt.RightButton || (mouse.button === Qt.LeftButton && ui.trayMenuOnLeft(it))) ui.openTray(it, imBtn.mapToItem(ui, 0, 0).x);
                                     else if (mouse.button === Qt.MiddleButton) it.secondaryActivate();
                                     else it.activate();
                                 }
