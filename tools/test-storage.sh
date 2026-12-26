@@ -23,6 +23,7 @@ printf '#!/bin/sh\ntouch "%s/ran"\n' "$t" > "$t/evil"; chmod +x "$t/evil"
 git -C "$c/yay/tool" config core.fsmonitor "$t/evil"; git init -q "$c/yay/moved"; echo x > "$c/yay/moved/junk"; git -C "$c/yay/moved" config core.worktree "$HOME/Documents"
 
 out=$(python3 -I "$s" sizes); get() { printf '%s\n' "$out" | awk -F'\t' -v k="$1" '$1 == k { print $2 }'; }
+[ "$(python3 -I "$s" sizes freed | grep -v '^disk')" = "$(printf '%s\n' "$out" | grep -v '^disk')" ] || fail "sizes freed says something else"
 [ "$(get packages)" = 1610612736 ] || fail "packages size: $(get packages)"
 [ "$(get aur)" -ge 300000 ] || fail "aur size: $(get aur)"
 [ "$(get trash)" -ge 5000 ] || fail "trash size: $(get trash)"

@@ -2038,21 +2038,22 @@ Scope {
                 property var sizes: ({})
                 property string armed: ""
                 property string error: ""
-                readonly property string busy: cleanProc.running ? cleanProc.item : ""
+                readonly property string busy: cleanProc.running ? cleanProc.item : trashEmptier.running ? "trash" : ""
                 function size(n) { return root.bar ? root.bar.fmtSize(n) : ""; }
+                // freed: after cleaning. One that is still running saw the old state
+                function measure(freed) { sizeProc.running = false; sizeProc.command = ["python3", "-I", stor.script, "sizes"].concat(freed ? ["freed"] : []); sizeProc.running = true; }
                 function clean(item) {
                     if (armed !== item) { armed = item; storArm.restart(); return; }
                     armed = ""; error = "";
-                    if (item === "trash") { root.emptyTrash(); storAgain.restart(); return; }
+                    if (item === "trash") { root.emptyTrash(); return; }
                     cleanProc.item = item; cleanProc.running = true;
                 }
-                Component.onCompleted: sizeProc.running = true
+                Component.onCompleted: measure(false)
+                Connections { target: trashEmptier; function onExited() { stor.measure(true); } }
                 Timer { id: storArm; interval: 4000; onTriggered: stor.armed = "" }
-                Timer { id: storAgain; interval: 1500; onTriggered: sizeProc.running = true }
                 Process {
                     id: sizeProc
                     property var found: []
-                    command: ["python3", "-I", stor.script, "sizes"]
                     onRunningChanged: if (running) found = []
                     stdout: SplitParser {
                         onRead: line => {
@@ -2069,7 +2070,7 @@ Scope {
                     command: ["python3", "-I", stor.script, "clean", item]
                     onExited: code => {   // 126 and 127: the password was not given
                         stor.error = code === 0 || code === 126 || code === 127 ? "" : code === 3 ? I18n.tr("Packages are being installed. Try again when that's done.") : I18n.tr("Couldn't clean this up.");
-                        sizeProc.running = true;
+                        stor.measure(true);
                     }
                 }
                 SCard {
@@ -6409,14 +6410,19 @@ Scope {
     Timer { interval: 3000; repeat: true; running: root.showTrash && root.trashPoll; onTriggered: root.trashCheck() }
     // Empty Trash: KDE's ktrash when there is one (it also clears other drives' trashes and keeps Dolphin in step), else the XDG folders.
     // (Not gio: without gvfs `gio trash --empty` reports success and does nothing.)
-    function emptyTrash() {
-        Quickshell.execDetached(["sh", "-c",
+    Process {
+        id: trashEmptier
+        command: ["sh", "-c",
             "command -v ktrash6 >/dev/null 2>&1 && ktrash6 --empty && exit 0; "
             + "command -v ktrash5 >/dev/null 2>&1 && ktrash5 --empty && exit 0; "
             + "d=\"${XDG_DATA_HOME:-$HOME/.local/share}/Trash\"; "
             + "chmod -R u+w \"$d/files\" 2>/dev/null; "
             + "find \"$d/files\" \"$d/info\" -mindepth 1 -delete 2>/dev/null; "
-            + "rm -f \"$d/directorysizes\""]);
+            + "rm -f \"$d/directorysizes\""]
+        onExited: root.trashCheck()
+    }
+    function emptyTrash() {
+        trashEmptier.running = true;
         trashAfterEmpty.restart();
         trashEmptyAnimAll();
         if (bar) bar.playSound("trash", 0.8);

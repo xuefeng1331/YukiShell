@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Settings > Storage: how full the disks are, what can be freed, and freeing it.
-  yukishell-storage.py sizes         prints "disk <used> <total> <mount>" and "<item> <bytes>" lines (tab separated) as they are known
+  yukishell-storage.py sizes [freed] prints "disk <used> <total> <mount>" and "<item> <bytes>" lines (tab separated) as they are known;
+                                     freed: right after cleaning, btrfs only counts that in up to 30 s later unless it is synced
   yukishell-storage.py clean <item>  packages | aur | thumbnails | wallpapers
 Only the places below are ever touched, nothing in them that a program has open, and nothing while packages are being installed."""
 import os, re, shutil, subprocess, sys
@@ -128,7 +129,9 @@ def clean(item):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a == ["sizes"]:
+    if a in (["sizes"], ["sizes", "freed"]):
+        if a[1:]:
+            run("sync", "-f", HOME, "/")
         sizes()
     elif len(a) == 2 and a[0] == "clean" and (a[1] in FILES or a[1] == "packages"):
         sys.exit(clean(a[1]))
