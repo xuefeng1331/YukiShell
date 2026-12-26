@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Wayland
+import "OwnWindows.js" as OwnWindows
 
 // A ScreencopyView that recovers: a failed capture (the window resized or went full screen) ends recording for good otherwise
 ScreencopyView {
@@ -14,14 +15,17 @@ ScreencopyView {
     readonly property var target: kicked ? null : source
     readonly property bool letting: held !== target
     captureSource: held
-    onTargetChanged: if (held === null) held = target; else letGo.restart();
-    Component.onCompleted: held = target
-    Timer { id: letGo; interval: 250; onTriggered: { v.held = v.target; if (v.kicked && v.held === null) rearm.restart(); } }
+    onTargetChanged: if (held === null && !mustWait()) held = target; else letGo.restart();
+    Component.onCompleted: if (mustWait()) letGo.restart(); else held = target;
+    Timer { id: letGo; interval: 250; onTriggered: { if (v.mustWait()) { restart(); return; } v.held = v.target; if (v.kicked && v.held === null) rearm.restart(); } }
+    // taking on a source asks for its first frame at once (a screen has no appId, and can't be gone like a window)
+    function mustWait() { return !!target && target.appId !== undefined && Date.now() < OwnWindows.quietUntil; }
     onSourceChanged: tries = 0
     onHasContentChanged: {
         if (hasContent) tries = 0;
         else if (source !== null && !kicked) kick();
     }
+    function shoot() { if (captureSource !== null && !letting && Date.now() >= OwnWindows.quietUntil) captureFrame(); }
     function kick() { kicked = true; }   // detached once the grace is over, attached again 250 ms after that
 
     // paced frames for the glass (see swapAt in shell.qml): with pace set to the hub, a Capture that is wanted asks for a frame when
@@ -35,7 +39,7 @@ ScreencopyView {
     Timer { id: gapT; onTriggered: v.ask() }
     function ask() {
         if (!wanted || captureSource === null || letting) return;
-        var n = Date.now(), left = askedAt + minGap - n;
+        var n = Date.now(), left = Math.max(askedAt + minGap, OwnWindows.quietUntil) - n;
         if (left > 0) { gapT.interval = left; gapT.restart(); return; }
         if (pace && !pace.copyOk()) return;   // the copyNow after our frames settle asks again
         askedAt = n;

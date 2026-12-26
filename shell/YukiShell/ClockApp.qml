@@ -8,6 +8,7 @@ import Quickshell.Hyprland
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
 import "ColorUtil.js" as ColorUtil
+import "OwnWindows.js" as OwnWindows
 
 Scope {
     id: root
@@ -369,6 +370,7 @@ Scope {
     }
 
     Window {
+        onVisibleChanged: if (!visible) OwnWindows.closed()
         id: win
         RightClickGuard {}
         title: "Clock"

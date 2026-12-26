@@ -7,6 +7,7 @@ import Quickshell.Widgets
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
 import "ColorUtil.js" as ColorUtil
+import "OwnWindows.js" as OwnWindows
 
 Window {
     id: win
@@ -167,6 +168,7 @@ Window {
         }
     }
     onVisibleChanged: {
+        if (!visible) OwnWindows.closed();
         if (visible) placesProc.running = true;
         else if (callback) finish("");
     }

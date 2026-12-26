@@ -7,6 +7,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
+import "OwnWindows.js" as OwnWindows
 
 Scope {
     id: root
@@ -70,7 +71,7 @@ Scope {
         color: "transparent"
         flags: Qt.Window | Qt.FramelessWindowHint
 
-        onVisibleChanged: if (visible) { root.refresh(); floatTries = 0; floatTimer.restart(); }
+        onVisibleChanged: if (visible) { root.refresh(); floatTries = 0; floatTimer.restart(); } else OwnWindows.closed()
         property int floatTries: 0
         onWidthChanged: if (visible) { floatTries = 0; floatTimer.restart(); }
         onHeightChanged: if (visible) { floatTries = 0; floatTimer.restart(); }

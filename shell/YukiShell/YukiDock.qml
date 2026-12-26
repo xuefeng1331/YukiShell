@@ -12,6 +12,8 @@ import "Version.js" as Version
 import "Launch.js" as Launch
 import "Fonts.js" as Fonts
 import "ColorUtil.js" as ColorUtil
+import "OwnWindows.js" as OwnWindows
+import "SettingsFile.js" as SettingsFile
 
 Scope {
     id: root
@@ -890,7 +892,7 @@ Scope {
 
         Shortcut { sequences: ["Escape", "Ctrl+W"]; onActivated: { if (appSheet.open) appSheet.open = false; else if (cropSheet.open) cropSheet.open = false; else prefsWindow.visible = false; } }
 
-        onVisibleChanged: { if (!visible) kbStop(); if (visible) { showNormal(); applyScaledSize(); floatTries = 0; floatTimer.restart(); if (root.glassState === "idle") root.startGlass(); } }
+        onVisibleChanged: { if (!visible) { OwnWindows.closed(); kbStop(); } if (visible) { showNormal(); applyScaledSize(); floatTries = 0; floatTimer.restart(); if (root.glassState === "idle") root.startGlass(); } }
         property int floatTries: 0
         readonly property int preferredWidth: Math.round(800 * root.uiS)
         readonly property int preferredHeight: Math.round(880 * root.uiS)
@@ -7025,7 +7027,7 @@ Scope {
                         Timer {
                             interval: 33; repeat: true; triggeredOnStart: true
                             running: tearGhost.isWin && tearWin.visible && tearGhost.visible && gsv.captureSource !== null
-                            onTriggered: if (!gsv.letting && typeof gsv.captureFrame === "function") gsv.captureFrame()   // none while letting go (MacShell #41)
+                            onTriggered: gsv.shoot()
                         }
                         layer.enabled: true
                         layer.effect: MultiEffect { maskEnabled: true; maskSource: gsvMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
@@ -7802,12 +7804,12 @@ Scope {
                                             Timer {
                                                 interval: hh.hovered ? 100 : 6000; repeat: true
                                                 running: !ui.tucked && !root.previewHold && !cell.closingWin && sv.captureSource !== null
-                                                onTriggered: if (!sv.letting && typeof sv.captureFrame === "function") sv.captureFrame()
+                                                onTriggered: sv.shoot()
                                             }
                                             Timer {
                                                 id: settleShot
                                                 interval: 450
-                                                onTriggered: if (!ui.tucked && !cell.closingWin && sv.captureSource !== null && !sv.letting && typeof sv.captureFrame === "function") sv.captureFrame()
+                                                onTriggered: if (!ui.tucked && !cell.closingWin) sv.shoot()
                                             }
                                             Connections {
                                                 target: ui

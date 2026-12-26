@@ -6394,7 +6394,7 @@ Scope {
                         function recapture() {
                             for (var q = 0; q < wrep.count; q++) {
                                 var it = wrep.itemAt(q);
-                                if (it && it.cap && it.cap.captureSource !== null && !it.cap.letting && typeof it.cap.captureFrame === "function") it.cap.captureFrame();
+                                if (it && it.cap) it.cap.shoot();
                             }
                         }
                         Connections {

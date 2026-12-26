@@ -6,8 +6,10 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
+import "OwnWindows.js" as OwnWindows
 
 Window {
+    onVisibleChanged: if (!visible) OwnWindows.closed()
     id: win
     RightClickGuard {}
     required property var host              // YukiWidgets
