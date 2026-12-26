@@ -35,6 +35,7 @@ row optional hyprsunset     hyprsunset           "Night Shift"
 row optional powerprofilesctl power-profiles-daemon "power mode"
 row optional inotifywait    inotify-tools        "wallpaper folders update by themselves (otherwise they are re-read now and then while a picker is open)"
 row optional wtype          wtype                "typing emoji from Spotlight"
+row optional paccache       pacman-contrib       "clearing old package versions in Settings > Storage"
 row optional fcitx5         fcitx5               "Vietnamese / Chinese typing (plus fcitx5-bamboo, fcitx5-chinese-addons)"
 row optional dolphin        dolphin              "Super+E file manager"
 row optional chromium       chromium             "Super+W browser"
@@ -51,8 +52,8 @@ if command -v mpv >/dev/null 2>&1 && ! ls /etc/mpv/scripts/mpris.so /usr/share/m
     printf '  %-8s %-16s pacman -S %-18s %s\n' missing mpv-mpris mpv-mpris "mpv in the Now Playing widget and on the media keys"
     found=1
 fi
-if command -v fcitx5 >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1 && ! python3 -c "import gi" >/dev/null 2>&1; then
-    printf '  %-8s %-16s pacman -S %-18s %s\n' missing python-gobject python-gobject "the input method icon on the menu bar follows Ctrl+Space"
+if command -v python3 >/dev/null 2>&1 && ! python3 -c "import gi" >/dev/null 2>&1; then
+    printf '  %-8s %-16s pacman -S %-18s %s\n' missing python-gobject python-gobject "apps that open at login; the input method icon on the menu bar follows Ctrl+Space"
     found=1
 fi
 [ "$found" = 0 ] && echo "  everything the rice uses is installed."
