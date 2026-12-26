@@ -24,7 +24,7 @@ Scope {
     readonly property string boldFontFamily: hub && hub.boldFontFamily ? hub.boldFontFamily : "Open Runde Semibold"
     readonly property string configDir: Quickshell.env("HOME") + "/.config/hypr-yukishell/yukiwidgets"
 
-    readonly property real glassOpacity: dock ? dock.glassOpacity : 0.42
+    readonly property real glassOpacity: dock ? dock.paneTint : 0.42
     readonly property real glassBlur: dock ? dock.glassBlur + dock.dockBlurBoost : 5
     readonly property real glassLiquid: dock ? dock.glassLiquid : 1.0
     readonly property real glassRim: dock ? dock.glassRim : 0.45

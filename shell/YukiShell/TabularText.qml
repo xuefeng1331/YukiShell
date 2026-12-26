@@ -11,6 +11,7 @@ Item {
     property int horizontalAlignment: Text.AlignLeft
     property int verticalAlignment: Text.AlignVCenter
     property int renderType: Text.QtRendering
+    property bool hideColons: false     // the clock's flashing separators: they keep their place
     readonly property var parts: text.match(/\d|\D+/g) || []
     readonly property real digitW: {
         var w = 0, follow = fm.font;     // advanceWidth() alone isn't run again when the font changes
@@ -38,6 +39,7 @@ Item {
                 text: part
                 font: tt.font
                 color: tt.color
+                opacity: tt.hideColons && part === ":" ? 0 : 1
                 renderType: tt.renderType
             }
         }

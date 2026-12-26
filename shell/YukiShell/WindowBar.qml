@@ -278,7 +278,7 @@ Scope {
                     rimTint: 1
                     ringW: 0
                     cornerR: tileMenu.radius
-                    tint: root.dock ? root.dock.glassOpacity : 0.42
+                    tint: root.dock ? root.dock.paneTint : 0.42
                     thickness: 22
                     strength: root.dock ? root.dock.glassLiquidEff : 1
                     rim: root.dock ? root.dock.glassRimEff : 0.45

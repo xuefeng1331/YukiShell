@@ -298,7 +298,7 @@ Scope {
             opacity: on ? 1 : 0
             transform: Translate { id: slide; x: bannerCard.on ? 0 : 60; Behavior on x { NumberAnimation { duration: 520; easing.type: Easing.OutQuint } } }
             Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
-            readonly property real bgA: (root.bar && root.bar.barStyle === "normal") ? 0.94 : 0.82
+            readonly property real bgA: (root.bar && root.bar.panelStyle === "normal") ? 0.94 : 0.82
             // Liquid Glass like the notification banners; the plain card when the glass is off
             readonly property bool liquid: !!root.dock && root.dock.liquidActive && bannerSnap.hasContent
             color: liquid ? "transparent" : (root.darkMode ? Qt.rgba(0.17, 0.17, 0.18, bgA) : Qt.rgba(0.97, 0.97, 0.98, bgA))
@@ -384,7 +384,7 @@ Scope {
         QtObject {
             id: pal
             readonly property bool dark: root.darkMode
-            readonly property real bgA: (root.bar && root.bar.barStyle === "normal") ? 1 : 0.86
+            readonly property real bgA: (root.bar && root.bar.panelStyle === "normal") ? 1 : 0.86
             readonly property color bg: dark ? Qt.rgba(0.110, 0.110, 0.118, bgA) : Qt.rgba(0.949, 0.949, 0.969, bgA)
             readonly property color bar: dark ? "#2A2A2C" : "#E8E8ED"
             readonly property color card: dark ? "#2C2C2E" : "#FFFFFF"

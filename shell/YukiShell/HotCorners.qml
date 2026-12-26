@@ -21,6 +21,7 @@ Scope {
         else if (a === "notifications") { if (bar) bar.notifPopRequest(true); }
         else if (a === "controlcenter") { if (bar) bar.ccRequest(true); }
         else if (a === "note") { if (hub.note) hub.note.toggle(); }
+        else if (a === "desktop") hub.showDesktop("");
         else if (a === "lock") Quickshell.execDetached(["sh", Quickshell.env("HOME") + "/.config/quickshell/YukiLock/lock-via-ipc.sh"]);
     }
 

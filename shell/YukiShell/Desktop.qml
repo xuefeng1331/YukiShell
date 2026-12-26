@@ -824,6 +824,7 @@ Scope {
                     property string collapseTo: ""        // click on one of several selected icons (no drag) → select just it
                     property var baseSel: ({})            // selection a marquee starts from
                     property bool moved: false
+                    property bool plain: false            // a click on the bare wallpaper that had nothing else to do
                     property bool ignoring: false         // the press landed on a widget: the desktop does nothing (no menu, no selection)
 
                     onPressed: mouse => {
@@ -834,6 +835,7 @@ Scope {
                         if (ignoring) return;
                         addMode = (mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0;
                         pressedItem = w.iconAt(mouse.x, mouse.y);
+                        plain = !pressedItem && !addMode && !dctx.open && root.selectionCount === 0;
                         dctx.item = undefined;
                         if (pressedItem) {
                             if (addMode) root.toggleSelect(pressedItem.path);
@@ -876,6 +878,7 @@ Scope {
                         if (ignoring) return;
                         if (w.dragActive) w.finishDrag(mouse.x, mouse.y);
                         else if (!moved && collapseTo !== "") root.selectOnly(collapseTo);
+                        else if (!moved && plain && root.hub && root.hub.bar && root.hub.bar.clickWallpaper) root.hub.showDesktop(w.modelData.name);
                         w.marqueeActive = false;
                         pressedItem = null;
                     }
@@ -1060,7 +1063,7 @@ Scope {
                             rimTint: 1
                             ringW: 0
                             cornerR: 14 * dctx.k
-                            tint: root.dock ? root.dock.glassOpacity : 0.42
+                            tint: root.dock ? root.dock.paneTint : 0.42
                             thickness: 22
                             strength: root.dock ? root.dock.glassLiquidEff : 1
                             rim: root.dock ? root.dock.glassRimEff : 0.45

@@ -81,6 +81,7 @@ import "Tile.js" as Tile
 import "NotifGroups.js" as NotifGroups
 import "Otp.js" as Otp
 import "Lookup.js" as Lookup
+import "SysStats.js" as SysStats
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
 import "ColorUtil.js" as ColorUtil
@@ -96,6 +97,7 @@ Scope {
     property bool barEnabled: true
     property bool spotlightEnabled: true
     property bool reduceMotion: false
+    property bool reduceTransparency: false
     property bool ccEnabled: true
     property string ccStyle: "tiles"
     property bool notificationsEnabled: true
@@ -134,7 +136,7 @@ Scope {
     readonly property int barH: Math.max(14, Math.round(barHeight * uiScale))
     // Hyprland keeps the bar's strip in the monitor rule (hypr/scripts/monitor.lua) where it can: a restart of the shell then
     // leaves the windows alone (the bar's own exclusive zone went away with it, every window grew and shrank back)
-    readonly property int barWantTop: barEnabled ? barH : 0
+    readonly property int barWantTop: barEnabled && !barAutoHide ? barH : 0
     FileView {
         id: barReserveFile
         path: Quickshell.env("XDG_RUNTIME_DIR") + "/hypr/" + Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") + "/yukishell-bar"
@@ -172,13 +174,15 @@ Scope {
     readonly property real barWidgetScale: Math.max(0.45, Math.min(1.55, barHeight / 28 * uiScale))
     readonly property real barPopupScale: Math.max(0.5, Math.min(1.25, (1 + (barHeight - 28) / 60) * uiScale))
     property real glassOpacity: 0.42
+    readonly property real paneTint: reduceTransparency ? 4 : glassOpacity   // how solid panels are drawn: with Reduce transparency on, past 1 whatever a panel scales it by
     property string barStyle: "liquid"
     property real glassRim: 0.45
     property real glassGrain: 0.015
     property real glassLiquid: 1.5
     property real glassBlur: 6
     // menuStyle "blur" is Acrylic: the Liquid Glass pipeline without refraction or rim, blurred 24 more; "normal" is a plain panel
-    readonly property bool acrylic: barStyle === "blur"
+    readonly property string panelStyle: reduceTransparency ? "normal" : barStyle   // what is drawn; barStyle is what was picked
+    readonly property bool acrylic: panelStyle === "blur"
     readonly property real glassLiquidEff: acrylic ? 0 : glassLiquid
     readonly property real glassRimEff: acrylic ? 0 : glassRim
     readonly property real glassBlurEff: acrylic ? glassBlur + 24 : glassBlur
@@ -227,6 +231,13 @@ Scope {
             + " }, input = { follow_mouse = " + (cursorFollowFocus ? 1 : 0) + ", focus_on_close = " + (cursorFollowFocus ? 1 : 0) + " } })"
             + " if SHAKE_TO_FIND then SHAKE_TO_FIND(" + b(cursorShake) + ") end"]);
     }
+    // Reduce motion also stops Hyprland's own window animations; it is read again after a config reload, which switches them back on.
+    // MOTION_REDUCED: only what this turned off is turned on again, not what Game Mode or your own config turned off
+    function applyMotion() {
+        Quickshell.execDetached(["hyprctl", "eval", reduceMotion ? "MOTION_REDUCED = true hl.config({ animations = { enabled = false } })"
+            : "if MOTION_REDUCED then MOTION_REDUCED = nil hl.config({ animations = { enabled = true } }) end"]);
+    }
+    onReduceMotionChanged: if (settingsReady) applyMotion()
     property int windowBorder: 1
     onAccentChanged: if (settingsReady) borderApplyT.restart()
     onWindowBorderChanged: if (settingsReady) borderApplyT.restart()
@@ -397,6 +408,12 @@ Scope {
     onLanguageChanged: Qt.uiLanguage = language === "auto" ? "" : language
     property bool showDate: true
     property bool showSeconds: true
+    property bool clockFlash: false        // the ":" of the clock blinks
+    property bool trayFold: false          // other apps' icons sit behind an arrow
+    property bool trayOpen: false          // ... which is open now
+    property bool barAutoHide: false
+    property bool clickWallpaper: false    // clicking the wallpaper shows the desktop (shell.qml showDesktop)
+    property var barStats: []              // the system monitor: any of "cpu", "memory", "temp", "net"
     property bool showBatteryPercent: false
     property bool showTray: true
     property bool showSearch: true
@@ -435,6 +452,43 @@ Scope {
     property var otherConnections: []
     property string keyboardLayout: "EN"
     property var kbLayouts: []
+
+    // The bar's system monitor. /proc is read in this process, so it starts no programs; a game keeps the processor to itself
+    property int cpuPct: 0
+    property int memPct: 0
+    property int cpuTemp: 0
+    property string tempPath: ""
+    property real netDown: 0
+    property real netUp: 0
+    property var cpuWas: null
+    property var netWas: null
+    function setBarStat(id, on) { barStats = ["cpu", "memory", "temp", "net"].filter(function (k) { return k === id ? on : root.barStats.indexOf(k) >= 0; }); }
+    function readStats() {
+        statFile.reload(); memFile.reload(); netFile.reload();
+        var c = SysStats.cpu(statFile.text(), cpuWas), n = SysStats.net(netFile.text()), now = Date.now();
+        cpuWas = c.now; cpuPct = c.pct;
+        memPct = SysStats.memory(memFile.text());
+        var secs = netWas ? (now - netWas.at) / 1000 : 0;
+        netDown = secs > 0 ? (n.rx - netWas.rx) / secs : 0;
+        netUp = secs > 0 ? (n.tx - netWas.tx) / secs : 0;
+        netWas = { rx: n.rx, tx: n.tx, at: now };
+        if (tempPath !== "") { tempFile.reload(); cpuTemp = Math.round((parseInt(tempFile.text()) || 0) / 1000); }
+    }
+    Timer {
+        interval: 2000; repeat: true; triggeredOnStart: true
+        running: root.barEnabled && root.barStats.length > 0 && !root.gaming
+        onRunningChanged: if (running) { root.cpuWas = root.netWas = null; tempFind.running = true; }
+        onTriggered: root.readStats()
+    }
+    FileView { id: statFile; path: "/proc/stat"; preload: false; blockAllReads: true; printErrors: false }
+    FileView { id: memFile; path: "/proc/meminfo"; preload: false; blockAllReads: true; printErrors: false }
+    FileView { id: netFile; path: "/proc/net/dev"; preload: false; blockAllReads: true; printErrors: false }
+    FileView { id: tempFile; path: root.tempPath; preload: false; blockAllReads: true; printErrors: false }
+    Process {   // the processor's own sensor: Intel, AMD, ARM boards
+        id: tempFind
+        command: ["sh", "-c", 'for n in coretemp k10temp zenpower cpu_thermal; do for h in /sys/class/hwmon/hwmon*; do read -r x < "$h/name" && [ "$x" = $n ] && [ -r "$h/temp1_input" ] && { printf %s "$h/temp1_input"; exit; }; done; done 2>/dev/null']
+        stdout: StdioCollector { onStreamFinished: root.tempPath = text }
+    }
     property int kbIndex: 0
     property string kbMain: ""
     property string recordFile: ""
@@ -445,8 +499,8 @@ Scope {
 
     readonly property var settingKeys: ["barEnabled", "accent", "accentUi", "fontFamily", "barHeight", "uiScaleAuto", "uiScaleManual", "glassOpacity",
         "barStyle", "barGlass", "glassRim", "glassGrain", "glassLiquid", "glassBlur", "barBgOpacity", "glassRealtime", "liveWallGlass", "liveWallGlassFull", "wallPauseCovered", "wallUserPaused", "showWallButton", "glassDebug", "wallpaperPath", "use24h", "language", "showDate",
-        "showSeconds", "showBatteryPercent", "showTray", "showSearch", "showAirPods", "polkitSheet",
-        "spotlightEnabled", "reduceMotion", "ccEnabled", "notificationsEnabled", "clockAppEnabled", "ccStyle", "barLogoMode", "barCustomLogoPath", "barWidgets", "weekStart", "terminal", "launcher",
+        "showSeconds", "clockFlash", "showBatteryPercent", "showTray", "trayFold", "barStats", "barAutoHide", "clickWallpaper", "showSearch", "showAirPods", "polkitSheet",
+        "spotlightEnabled", "reduceMotion", "reduceTransparency", "ccEnabled", "notificationsEnabled", "clockAppEnabled", "ccStyle", "barLogoMode", "barCustomLogoPath", "barWidgets", "weekStart", "terminal", "launcher",
         "filesCmd", "clipboardCmd", "appUsage", "clipHistory", "clipAutoPaste", "emojiRecent", "screenshotDir", "screenshotDesktop", "screenshotSave", "screenshotClipboard", "screenshotNotify", "nightTemp", "ccControls", "ccSizes", "ccPos", "ccRowH", "ccGapPx", "ccOnColor", "ccMigRec", "visOn", "visStyle", "visColor", "visGain", "visCount", "visWidth", "visInCC", "mwGlow", "mwMotion", "mwBar", "mwVisMode", "wallpaperDir", "wallpaperDirs", "wallpaperNoDirs", "wallpaperFavs", "wallpaperCmd", "wallpaperVideo", "wpRestorePath", "uiSounds", "gamingMode", "gamingAuto", "ccMigGame", "lockArtBackground",
         "lockClockStyle", "switcherStyle", "lockClockFont", "lockClockWeight", "lockClockMaterial", "lockClockIntensity", "lockClockTint", "lockClockDate", "lockNickname", "autoContrast", "wallpaperAppearance", "wpPairLight", "wpPairDark",
         "idleLockMins", "idleScreenMins", "kbLayout", "notifDnd", "dnd", "nightOn", "keepAwake", "notifBannerSecs", "notifMutedApps", "notifAppsSeen", "focusSchedule", "focusFrom", "focusTo",
@@ -1003,6 +1057,21 @@ Scope {
                 ctx.beginPath(); ctx.arc(9, 8.4, 5, 0.12, PI - 0.12, false); ctx.stroke();
                 line(9, 13.4, 9, 16); line(6.2, 16, 11.8, 16);
                 if (flag) line(2.5, 2.5, 15.5, 15.5);
+            } else if (k === "capslock") {
+                rpoly([9, 2, 16, 9.4, 12.2, 9.4, 12.2, 12.4, 5.8, 12.4, 5.8, 9.4, 2, 9.4], 0.6); ctx.stroke();
+                line(5.8, 15.6, 12.2, 15.6);
+            } else if (k === "cpu") {
+                rrect(4, 4, 10, 10, 2); ctx.stroke();
+                rrect(7, 7, 4, 4, 0.8); ctx.fill();
+                for (var pin = 6.5; pin < 12; pin += 2.5) { line(pin, 1.6, pin, 4); line(pin, 14, pin, 16.4); line(1.6, pin, 4, pin); line(14, pin, 16.4, pin); }
+            } else if (k === "memory") {
+                rrect(1.6, 4.6, 14.8, 7.6, 1.6); ctx.stroke();
+                line(5, 7.2, 5, 9.6); line(9, 7.2, 9, 9.6); line(13, 7.2, 13, 9.6);
+                line(4, 14.6, 4, 12.2); line(9, 14.6, 9, 12.2); line(14, 14.6, 14, 12.2);
+            } else if (k === "temp") {
+                ctx.beginPath(); ctx.moveTo(7, 10.2); ctx.lineTo(7, 3.8); ctx.arc(9, 3.8, 2, PI, 0, false); ctx.lineTo(11, 10.2);
+                ctx.arc(9, 13, 3.4, -0.94, PI + 0.94, false); ctx.stroke();
+                circ(9, 13, 1.5); ctx.fill(); line(9, 12, 9, 6.6);
             } else if (k === "headphones") {
                 ctx.beginPath(); ctx.arc(9, 9.8, 5.9, PI, 0, false); ctx.stroke();
                 rrect(2.5, 9.4, 3.3, 5.8, 1.5); ctx.fill();
@@ -1284,7 +1353,7 @@ Scope {
             liquid: root.liquidActive
             shaderUrl: root.glassShaderUrl
             dark: root.effDark
-            tint: root.glassOpacity
+            tint: root.paneTint
             strength: root.glassLiquidEff
             rim: root.glassRimEff
             rimTint: 1
@@ -1999,7 +2068,7 @@ Scope {
         glassLiquid: root.glassLiquidEff
         glassRim: root.glassRimEff
         glassGrain: root.glassGrain
-        glassTint: root.glassOpacity
+        glassTint: root.paneTint
         borderTint: root.menuBorderColor
         onGlassFailed: root.glassState = "failed"
     }
@@ -2018,7 +2087,7 @@ Scope {
         glassLiquid: root.glassLiquidEff
         glassRim: root.glassRimEff
         glassGrain: root.glassGrain
-        glassTint: root.glassOpacity
+        glassTint: root.paneTint
         borderTint: root.menuBorderColor
         onGlassFailed: root.glassState = "failed"
     }
@@ -2055,7 +2124,7 @@ Scope {
         }
     }
 
-    SystemClock { id: clock; precision: root.showSeconds ? SystemClock.Seconds : SystemClock.Minutes }
+    SystemClock { id: clock; precision: root.showSeconds || root.clockFlash ? SystemClock.Seconds : SystemClock.Minutes }
 
     readonly property string clockText: {
         var d = clock.date;
@@ -2111,6 +2180,7 @@ Scope {
     property bool osdVisible: false
     property string osdKind: "volume"
     property real osdValue: 0
+    property string osdText: ""       // set: the popup says this instead of showing a level
     property real osdQuietVolUntil: 0
     property real osdQuietBrightUntil: 0
     function osdQuiet(kind, ms) {
@@ -2132,10 +2202,24 @@ Scope {
         if (!osdReady) return;
         if (Date.now() < (kind === "brightness" ? osdQuietBrightUntil : osdQuietVolUntil)) return;
         if (kind === "volume") playSound("pop", 0.55 + 0.45 * Math.max(0, Math.min(1, value)));
-        osdKind = kind;
+        osdKind = kind; osdText = "";
         osdValue = Math.max(0, Math.min(1, value));
         osdVisible = true;
         osdTimer.restart();
+    }
+    // Caps Lock, the microphone key, the input language: the same popup with words, and no sound
+    function showNote(kind, text) { if (!osdReady) return; osdKind = kind; osdText = text; osdVisible = true; osdTimer.restart(); }
+    // the key itself is bound in hypr/scripts/shell.lua (on release, when the new state is in)
+    Process {
+        id: capsProc
+        command: ["hyprctl", "devices", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var on = false;
+                try { on = JSON.parse(text).keyboards.some(function (k) { return k.main && k.capsLock; }); } catch (e) { return; }
+                root.showNote("capslock", on ? I18n.tr("Caps Lock On") : I18n.tr("Caps Lock Off"));
+            }
+        }
     }
     property real sinkSince: 0   // Quickshell drops the default sink for ~0.1 s when a short-lived audio client quits (Steam's Wine helper); its comeback isn't a volume change
     onSinkChanged: sinkSince = Date.now()
@@ -2734,7 +2818,11 @@ Scope {
         sink.audio.muted = !sink.audio.muted;
         showOsd("volume", sink.audio.muted ? 0 : sink.audio.volume);
     }
-    function hwMicMute() { if (micSource && micSource.audio) micSource.audio.muted = !micSource.audio.muted; }
+    function hwMicMute() {
+        if (!micSource || !micSource.audio) return;
+        micSource.audio.muted = !micSource.audio.muted;
+        showNote("mic", micSource.audio.muted ? I18n.tr("Microphone Off") : I18n.tr("Microphone On"));
+    }
     function hwBrightness(d) {
         brightness = Math.max(0.01, Math.min(1, Math.round((brightness + d) * 100) / 100));
         brightUser();
@@ -2884,9 +2972,11 @@ Scope {
                 var d = String(event.data), c = d.indexOf(",");
                 if (c < 0) return;
                 var lay = d.substring(c + 1).trim();
+                var was = root.keyboardLayout;
                 root.kbSetActive(lay, undefined);
+                if (root.kbLayouts.length > 1 && root.keyboardLayout !== was) root.showNote("keyboard", lay);
                 kbEventRefresh.restart();
-            } else if (event.name === "configreloaded") { root.refreshKeyboardLayout(); if (root.settingsReady) { borderApplyT.restart(); cursorApplyT.restart(); } }
+            } else if (event.name === "configreloaded") { root.refreshKeyboardLayout(); if (root.settingsReady) { borderApplyT.restart(); cursorApplyT.restart(); if (root.reduceMotion) root.applyMotion(); } }
             else if (event.name === "custom" && event.data.indexOf("yukidrag ") === 0) root.dragEvent(event.data.split(" "));
         }
     }
@@ -3461,6 +3551,7 @@ Scope {
         function volumeDown(): void { root.hwVolume(-0.05); }
         function mute(): void { root.hwMute(); }
         function micMute(): void { root.hwMicMute(); }
+        function capsLock(): void { if (!capsProc.running) capsProc.running = true; }
         function brightnessUp(): void { root.hwBrightness(0.05); }
         function brightnessDown(): void { root.hwBrightness(-0.05); }
     }
@@ -3505,7 +3596,7 @@ Scope {
         if (clipHistory && barEnabled && settingsReady) clipProbe.running = true;
         else { clipWatchText.running = false; clipWatchImg.running = false; }
     }
-    onSettingsReadyChanged: { clipStart(); emojiEnsure(); barReserveT.restart(); }
+    onSettingsReadyChanged: { if (settingsReady) applyMotion(); clipStart(); emojiEnsure(); barReserveT.restart(); }
     onClipHistoryChanged: clipStart()
     Process {
         id: clipProbe
@@ -3826,6 +3917,8 @@ Scope {
             { title: I18n.tr("Lock Screen"), glyph: "lock", run: function () { root.lockScreen(); } },
             { title: I18n.tr("Sleep"), glyph: "moon", run: function () { root.sleepMachine(); } },
             { title: I18n.tr("System Settings\u2026"), glyph: "gear", run: function () { openSettings(); } },
+            { title: I18n.tr("Force Quit Applications"), glyph: "close", run: function () { if (hub.forceQuit) hub.forceQuit.open(); } },
+            { title: I18n.tr("Show Desktop"), glyph: "monitor", run: function () { hub.showDesktop(""); } },
             { title: I18n.tr("Log Out"), glyph: "logout", confirm: true, run: function () { root.logOut(); } },
             { title: I18n.tr("Restart"), glyph: "restart", confirm: true, run: function () { sh("systemctl reboot"); } },
             { title: I18n.tr("Shut Down"), glyph: "power", confirm: true, run: function () { sh("systemctl poweroff"); } }
@@ -4063,6 +4156,7 @@ Scope {
             }), "m_about"));
             m.push(msep());
             m.push(ico(mi("System Settings\u2026", hk("System Settings"), function () { root.openSettings(); }), "gear"));
+            m.push(ico(mi("Force Quit\u2026", hk("Force Quit Applications"), function () { if (hub.forceQuit) hub.forceQuit.open(); }), "close"));
             m.push(msep());
             m.push(ico(mi("Sleep", "", function () { root.sleepMachine(); }), "moon"));
             m.push(ico(mc("Restart\u2026", function () { sh("systemctl reboot"); }), "m_restart"));
@@ -4378,7 +4472,7 @@ Scope {
                         anchors.fill: parent; z: -1
                         backdrop: frozenGlass; shaderUrl: root.glassShaderUrl; liquid: root.liquidActive; dark: true
                         bx: parent.x; by: parent.y; cornerR: height / 2
-                        tint: root.glassOpacity; thickness: 14; strength: root.glassLiquidEff; rim: root.glassRimEff
+                        tint: root.paneTint; thickness: 14; strength: root.glassLiquidEff; rim: root.glassRimEff
                         grain: root.glassGrain; blur: root.glassBlurEff; shadowAmt: 0; flatInner: 1
                     }
                     Text {
@@ -4399,7 +4493,7 @@ Scope {
                         anchors.fill: parent; z: -1
                         backdrop: frozenGlass; shaderUrl: root.glassShaderUrl; liquid: root.liquidActive; dark: true
                         bx: parent.x; by: parent.y; cornerR: height / 2
-                        tint: root.glassOpacity; thickness: 14; strength: root.glassLiquidEff; rim: root.glassRimEff
+                        tint: root.paneTint; thickness: 14; strength: root.glassLiquidEff; rim: root.glassRimEff
                         grain: root.glassGrain; blur: root.glassBlurEff; shadowAmt: 0; flatInner: 1
                     }
                     Text {
@@ -4715,13 +4809,13 @@ Scope {
             inputApplyT.restart();
             cursorApplyT.restart();
             borderApplyT.restart();
-            if (root.barStyle !== "normal") root.startGlass();
+            if (root.panelStyle !== "normal") root.startGlass();
         }
-        onLoadFailed: { root.ccMigRec = true; root.ccMigGame = true; root.settingsReady = true; if (root.barStyle !== "normal") root.startGlass(); }
+        onLoadFailed: { root.ccMigRec = true; root.ccMigGame = true; root.settingsReady = true; if (root.panelStyle !== "normal") root.startGlass(); }
     }
 
     property string glassState: "idle"
-    readonly property bool liquidBase: barStyle !== "normal" && glassState === "ready" && !gaming
+    readonly property bool liquidBase: panelStyle !== "normal" && glassState === "ready" && !gaming
     property bool glassWarm: false
     readonly property bool glassWarmWanted: liquidBase && (!hub || hub.wallpaperReady)
     onGlassWarmWantedChanged: { if (glassWarmWanted) glassWarmT.restart(); else { glassWarmT.stop(); glassWarm = false; } }
@@ -4731,7 +4825,7 @@ Scope {
     readonly property string glassShaderOut: configDir + "/liquidglass.frag.qsb"
     readonly property url glassShaderUrl: "file://" + glassShaderOut
 
-    onBarStyleChanged: if (barStyle !== "normal") startGlass()
+    onPanelStyleChanged: if (panelStyle !== "normal") startGlass()
     onGlassStateChanged: console.log("[yukibar-glass] state:", glassState)
     function startGlass() {
         if (glassState === "ready" || glassState === "building") return;
@@ -5743,7 +5837,8 @@ Scope {
             id: barBgWin
             RightClickGuard {}
             screen: perScreen.modelData
-            visible: root.barBgOpacity > 0.001
+            readonly property real a: root.reduceTransparency ? 1 : root.barBgOpacity
+            visible: a > 0.001 && !win.barAway
             anchors { left: true; right: true; top: true }
             implicitHeight: root.barH
             color: "transparent"
@@ -5756,7 +5851,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                color: root.darkMode ? Qt.rgba(0.10, 0.10, 0.11, root.barBgOpacity) : Qt.rgba(1, 1, 1, root.barBgOpacity)
+                color: root.darkMode ? Qt.rgba(0.10, 0.10, 0.11, barBgWin.a) : Qt.rgba(1, 1, 1, barBgWin.a)
             }
         }
 
@@ -5790,7 +5885,7 @@ Scope {
             // where Hyprland reserves the strip the bar only lies over it; Normal with a zone would sit below that strip. Never
             // written there: Quickshell sets Normal on every exclusiveZone write, and a reload of the shell writes it again
             exclusionMode: root.barReserved(perScreen.modelData.name) ? ExclusionMode.Ignore : ExclusionMode.Normal
-            Binding on exclusiveZone { when: !root.barReserved(perScreen.modelData.name); value: root.barEnabled ? root.barH : 0; restoreMode: Binding.RestoreNone }
+            Binding on exclusiveZone { when: !root.barReserved(perScreen.modelData.name); value: root.barWantTop; restoreMode: Binding.RestoreNone }
 
             WlrLayershell.namespace: "yukibar"
             WlrLayershell.layer: WlrLayer.Top
@@ -5799,6 +5894,11 @@ Scope {
                                          : WlrKeyboardFocus.None)
 
             mask: Region { item: maskItem; Region { item: toastMask } }
+
+            // auto-hide: the pointer at the top edge brings the bar down, an open menu or a dragged window keeps it there
+            property bool barNear: false
+            readonly property bool barAway: root.barAutoHide && !barNear && ui.pop === "" && root.drag === null
+            Timer { id: barLeave; interval: 400; onTriggered: if (!barEdge.near) win.barNear = false }
             RightClickGuard {}
 
             Item {
@@ -5806,6 +5906,11 @@ Scope {
                 // each glass window reports its frames: window copies for the glass wait until our last frame is on screen (swapAt in shell.qml)
                 Connections { target: ui.Window.window; function onFrameSwapped() { if (root.hub) root.hub.noteSwap(); } }   // paces window copies (shell.qml)
                 anchors.fill: parent
+                HoverHandler {   // here, around every button: a button under the pointer keeps hover from anything beside it
+                    id: barEdge
+                    readonly property bool near: hovered && point.position.y <= root.barH
+                    onNearChanged: if (near) { barLeave.stop(); win.barNear = true; } else barLeave.restart()
+                }
 
                 property string pop: ""
                 property bool spWas: false      // the last pop was Spotlight (onPopChanged has no old value)
@@ -6255,7 +6360,7 @@ Scope {
                                     }
                                     Timer { id: hushT; onTriggered: sv.hush = root.captureQuiet }
                                     readonly property bool glassUp: bd.inUse
-                                    readonly property bool onBar: root.barGlass && root.liquidActive && gw.y < root.barH + 4
+                                    readonly property bool onBar: root.barGlass && root.liquidActive && !win.barAway && gw.y < root.barH + 4
                                     // only windows the glass can show (its panels plus the blur and bend margin) or the bar sits on: a changing window
                                     // elsewhere (a video beside Control Center) cost a copy and a glass redraw per frame, for nothing on screen
                                     readonly property bool need: !gw.gone && !root.captureHeld && bd.hostShown && (!sv.hush || gw.onGlass)
@@ -6333,7 +6438,7 @@ Scope {
                     id: maskItem
                     x: 0; y: 0
                     width: ui.width
-                    height: (ui.pop !== "" && ui.pop !== "spot") ? ui.height : root.barH
+                    height: (ui.pop !== "" && ui.pop !== "spot") ? ui.height : win.barAway ? 2 : root.barH
                 }
 
                 ShaderEffectSource {
@@ -6364,7 +6469,7 @@ Scope {
                     liquid: root.liquidActive && ui.glassSrc !== null
                     shaderUrl: root.glassShaderUrl
                     dark: !root.barTextDark
-                    tint: root.glassOpacity * 0.6
+                    tint: root.paneTint * 0.6
                     strength: root.glassLiquidEff
                     blur: root.glassBlurEff
                     rim: root.glassRimEff
@@ -6380,8 +6485,8 @@ Scope {
 
                 GGlass {
                     id: barGlassStrip
-                    visible: root.barGlass && barCtx.liquid
-                    x: 0; y: 0
+                    visible: root.barGlass && barCtx.liquid && barBg.visible
+                    x: 0; y: barBg.y
                     width: ui.width
                     height: root.barH
                     gx: barCtx
@@ -6463,9 +6568,10 @@ Scope {
                 }
                 Rectangle {
                     id: barBg
-                    visible: root.barEnabled
+                    visible: root.barEnabled && y > -root.barH
                     z: 20
-                    x: 0; y: 0
+                    x: 0; y: win.barAway ? -root.barH : 0
+                    Behavior on y { enabled: root.barAutoHide && !root.reduceMotion; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                     width: ui.width
                     height: root.barH
                     color: "transparent"
@@ -6685,6 +6791,51 @@ Scope {
                         // a list, not a Repeater: an icon whose app quits fades out in its place, then its slot shrinks to nothing (a new
                         // one opens its slot, then fades in). The row is anchored right, so the list narrows with the slot and the other
                         // icons stay still
+                        Item {
+                            id: statsBtn
+                            visible: root.barStats.length > 0
+                            width: visible ? statsRow.width + 14 : 0; height: 28
+                            BarHover { glass: ui.barTileGlass; id: statsHl; dark: bpal.dark; area: statsMa; hot: statsMa.containsMouse; pressed: statsMa.pressed; open: false }
+                            Row {
+                                id: statsRow
+                                anchors.centerIn: parent
+                                spacing: 9
+                                Repeater {
+                                    model: root.barStats.filter(function (k) { return k !== "temp" || root.tempPath !== ""; })
+                                    Row {
+                                        id: st
+                                        required property string modelData
+                                        readonly property bool net: modelData === "net"
+                                        // busy or hot: red
+                                        readonly property bool high: modelData === "cpu" ? root.cpuPct >= 90 : modelData === "memory" ? root.memPct >= 90 : modelData === "temp" && root.cpuTemp >= 90
+                                        spacing: 4
+                                        height: 28
+                                        Glyph { visible: !st.net; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; kind: st.net ? "" : st.modelData; color: st.high ? "#FF453A" : bpal.fg }
+                                        component Num: TabularText {   // as wide as its sample, so the icons beside it stay put
+                                            property string sample
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: Math.max(implicitWidth, room.implicitWidth)
+                                            horizontalAlignment: Text.AlignRight
+                                            color: st.high ? "#FF453A" : bpal.fg
+                                            font.family: Fonts.forWeight(Font.DemiBold, root.boldFontFamily); font.pixelSize: 12; font.weight: Font.DemiBold
+                                            TabularText { id: room; visible: false; text: parent.sample; font: parent.font }
+                                        }
+                                        Num { visible: !st.net; sample: st.modelData === "temp" ? "88\u00b0" : "88%"
+                                              text: st.modelData === "cpu" ? root.cpuPct + "%" : st.modelData === "memory" ? root.memPct + "%" : root.cpuTemp + "\u00b0" }
+                                        Num { visible: st.net; sample: "\u2193 888 MB/s"; text: "\u2193 " + SysStats.rate(root.netDown) }
+                                        Num { visible: st.net; sample: "\u2191 888 MB/s"; text: "\u2191 " + SysStats.rate(root.netUp) }
+                                    }
+                                }
+                            }
+                            MouseArea { id: statsMa; anchors.fill: parent; hoverEnabled: true; onClicked: { ui.pop = ""; if (root.hub && root.hub.forceQuit) root.hub.forceQuit.toggle(); } }
+                        }
+                        Item {
+                            id: trayClip
+                            property real open: !root.trayFold || root.trayOpen ? 1 : 0
+                            Behavior on open { enabled: !root.reduceMotion; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                            width: trayList.width * open; height: 28
+                            clip: open < 1
+                            enabled: open === 1
                         ListView {
                             id: trayList
                             model: root.showTray ? SystemTray.items : null
@@ -6754,6 +6905,16 @@ Scope {
                                     }
                                 }
                             }
+                        }
+
+                        }
+                        Item {
+                            id: trayArrow
+                            visible: root.trayFold && trayList.contentWidth > 0
+                            width: visible ? 20 : 0; height: 28
+                            BarHover { glass: ui.barTileGlass; id: arrowHl; dark: bpal.dark; area: arrowMa; hot: arrowMa.containsMouse; pressed: arrowMa.pressed; open: false }
+                            Glyph { anchors.centerIn: parent; scale: arrowHl.lift; width: 11; height: 11; kind: root.trayOpen ? "chevR" : "chevL"; color: bpal.fg }
+                            MouseArea { id: arrowMa; anchors.fill: parent; hoverEnabled: true; onClicked: { ui.pop = ""; root.trayOpen = !root.trayOpen; } }
                         }
 
                         Item {
@@ -6979,6 +7140,7 @@ Scope {
                                 anchors.centerIn: parent
                                 scale: 1 + (clockHl.lift - 1) * 0.4
                                 text: root.clockText
+                                hideColons: root.clockFlash && clock.seconds % 2 === 1
                                 color: bpal.fg
                                 font.family: Fonts.forWeight(Font.DemiBold, root.boldFontFamily)
                                 font.pixelSize: 14
@@ -7241,7 +7403,7 @@ Scope {
                         dark: root.effDark
                         bx: kbPop.x; by: kbPop.y
                         cornerR: 22
-                        tint: root.glassOpacity
+                        tint: root.paneTint
                         thickness: 22
                         strength: root.glassLiquidEff
                         rim: root.glassRimEff
@@ -7392,7 +7554,7 @@ Scope {
                                     dark: root.effDark
                                     bx: toastArea.x + toast.x + tslab.x; by: toastArea.y + toast.y
                                     cornerR: Math.min(24 + (1 - toast.tc) * 40, height / 2)
-                                    tint: root.glassOpacity
+                                    tint: root.paneTint
                                     thickness: 22
                                     strength: 0.7 * root.glassLiquidEff
                                     rim: root.glassRimEff
@@ -7830,7 +7992,7 @@ Scope {
                         rimTint: 1
                         ringW: 0
                         cornerR: 14
-                        tint: root.glassOpacity
+                        tint: root.paneTint
                         thickness: 22
                         strength: root.glassLiquidEff
                         rim: root.glassRimEff
@@ -8031,7 +8193,7 @@ Scope {
                         rimTint: 1
                         ringW: 0
                         cornerR: 14
-                        tint: root.glassOpacity
+                        tint: root.paneTint
                         thickness: 22
                         strength: root.glassLiquidEff
                         rim: root.glassRimEff
@@ -9527,7 +9689,7 @@ Scope {
                         liquid: root.liquidActive
                         shaderUrl: root.glassShaderUrl
                         dark: root.ccDark
-                        tint: root.ccStyle === "macos" ? root.glassOpacity * 0.30 : root.glassOpacity
+                        tint: root.ccStyle === "macos" ? root.paneTint * 0.30 : root.paneTint
                         strength: root.ccStyle === "macos" ? root.glassLiquidEff * 0.30 : root.glassLiquidEff
                         rim: root.ccStyle === "macos" ? root.glassRimEff * 0.4 : root.glassRimEff
                         rimTint: 1
@@ -10442,7 +10604,7 @@ Scope {
                 }
                 Item {
                     id: levelOsd
-                    width: 256; height: 67
+                    width: root.osdText !== "" ? Math.ceil(osdWords.implicitWidth) + 58 + 24 : 256; height: 67
                     x: osdRoot.width - width - 22
                     y: root.barH + 14
                     visible: ui.toastScreen && opacity > 0
@@ -10459,7 +10621,7 @@ Scope {
                         dark: root.effDark
                         bx: levelOsd.x; by: levelOsd.y
                         cornerR: height / 2
-                        tint: root.glassOpacity
+                        tint: root.paneTint
                         thickness: 22
                         strength: 0.8 * root.glassLiquidEff
                         rim: root.glassRimEff
@@ -10476,12 +10638,22 @@ Scope {
                     Glyph {
                         x: 20; anchors.verticalCenter: parent.verticalCenter
                         width: 24; height: 24
-                        kind: root.osdKind === "brightness" ? "sun" : "speaker"
+                        kind: root.osdText !== "" ? root.osdKind : root.osdKind === "brightness" ? "sun" : "speaker"
+                        flag: root.osdKind === "mic" && root.micMuted
                         level: root.osdKind === "brightness" ? 3 : (root.osdValue <= 0 ? 0 : root.osdValue < 0.34 ? 1 : (root.osdValue < 0.67 ? 2 : 3))
                         color: pal.fg
                     }
+                    Text {
+                        id: osdWords
+                        visible: root.osdText !== ""
+                        x: 58; anchors.verticalCenter: parent.verticalCenter
+                        text: root.osdText
+                        color: pal.fg
+                        font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: 15; font.weight: Font.DemiBold
+                    }
                     Row {
                         id: osdBar
+                        visible: root.osdText === ""
                         x: 62; anchors.verticalCenter: parent.verticalCenter
                         readonly property int n: 22
                         readonly property real segW: (levelOsd.width - 62 - 24 - (n - 1) * 3) / n
@@ -10522,7 +10694,7 @@ Scope {
                         dark: root.effDark
                         bx: reloadToast.x; by: reloadToast.y
                         cornerR: root.reloadOk ? height / 2 : 16
-                        tint: root.glassOpacity
+                        tint: root.paneTint
                         thickness: 22
                         strength: 0.8 * root.glassLiquidEff
                         rim: root.glassRimEff
@@ -10666,7 +10838,7 @@ Scope {
                         dark: root.effDark
                         bx: swPanel.x; by: swPanel.y
                         cornerR: 26
-                        tint: swPanel.style === "frosted" ? Math.max(0.5, root.glassOpacity) : root.glassOpacity
+                        tint: swPanel.style === "frosted" ? Math.max(0.5, root.paneTint) : root.paneTint
                         thickness: swPanel.style === "frosted" ? 6 : 20
                         strength: swPanel.style === "frosted" ? 0.0 : 0.75 * root.glassLiquidEff
                         rim: swPanel.style === "frosted" ? 0.15 : root.glassRimEff
@@ -10821,7 +10993,7 @@ Scope {
                         dark: root.effDark
                         bx: wpPanel.x; by: wpPanel.y
                         cornerR: 28
-                        tint: root.glassOpacity
+                        tint: root.paneTint
                         thickness: 22
                         strength: 0.75 * root.glassLiquidEff
                         rim: root.glassRimEff
@@ -11334,7 +11506,7 @@ Scope {
                     liquid: root.liquidActive
                     shaderUrl: root.glassShaderUrl
                     dark: spotPal.dark
-                    tint: root.glassOpacity
+                    tint: root.paneTint
                     strength: root.glassLiquidEff
                     rim: root.glassRimEff
                     rimTint: 1

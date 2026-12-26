@@ -32,6 +32,8 @@ bind("SUPER + G",       hl.dsp.exec_cmd(qs .. "gaming toggle"), "Game Mode")
 bind("SUPER + comma",   hl.dsp.exec_cmd(qs .. "notifications open"), "Notifications")
 bind("SUPER + A",       hl.dsp.exec_cmd(qs .. "controlcenter toggle"), "Control Center")
 bind("SUPER + SHIFT + N", hl.dsp.exec_cmd(qs .. "quicknote toggle"), "Quick Note")   -- Super+N moves focus down (binds.lua)
+bind("SUPER + ALT + Escape", hl.dsp.exec_cmd(qs .. "forcequit toggle"), "Force Quit Applications")
+bind("SUPER + D",       hl.dsp.exec_cmd(qs .. "windows desktop"), "Show Desktop")
 bind("SUPER + ALT + up",   hl.dsp.exec_cmd(qs .. "missioncontrol toggle"), "Mission Control")
 bind("SUPER + ALT + down", hl.dsp.exec_cmd(qs .. "missioncontrol appActive"), "App Exposé")
 bind("SUPER + CTRL + F", hl.dsp.exec_cmd(qs .. "tile to fill"), "Fill")
@@ -78,6 +80,9 @@ for _, k in ipairs(hwkeys) do
     pcall(hl.unbind, k[1])
     bind(k[1], hl.dsp.exec_cmd(k[2]), k.desc, { locked = true, repeating = k[3], fixed = true })
 end
+
+-- Caps Lock shows its state; the key keeps working as it does. On release: by then the keyboard has the new state
+hl.bind("Caps_Lock", hl.dsp.exec_cmd(qs .. "hardware capsLock"), { release = true, non_consuming = true, ignore_mods = true })
 
 section("System")
 

@@ -133,9 +133,9 @@ Scope {
     property int margin: 8
     readonly property bool darkMode: true
     // Settings > Desktop & Dock > Hot Corners: the actions HotCorners.qml runs, and their names
-    readonly property var cornerActs: ["", "mission", "apps", "notifications", "controlcenter", "note", "lock"]
+    readonly property var cornerActs: ["", "mission", "apps", "notifications", "controlcenter", "note", "desktop", "lock"]
     readonly property var cornerNames: [I18n.tr("Nothing"), I18n.tr("Mission Control"), I18n.tr("App Exposé"), I18n.tr("Notification Center"),
-                                        I18n.tr("Control Center"), I18n.tr("Quick Note"), I18n.tr("Lock Screen")]
+                                        I18n.tr("Control Center"), I18n.tr("Quick Note"), I18n.tr("Show Desktop"), I18n.tr("Lock Screen")]
     readonly property bool dockDark: true
     property string dockStyle: "liquid"
     property real glassRim: 0.45
@@ -148,6 +148,7 @@ Scope {
     property bool glassDebug: false
     property string wallpaperPath: ""
     property real glassOpacity: 0.42
+    readonly property real paneTint: bar && bar.reduceTransparency ? 4 : glassOpacity
     property string hideMode: "windows"
     property int faceVer: 0
     property bool showSettings: true
@@ -328,7 +329,7 @@ Scope {
         glassLiquid: root.glassLiquid
         glassRim: root.glassRim
         glassGrain: root.glassGrain
-        glassTint: root.glassOpacity
+        glassTint: root.paneTint
         borderTint: root.bar ? root.bar.menuBorderColor : "#8A9AB5"
         onGlassFailed: root.glassState = "failed"
     }
@@ -351,7 +352,7 @@ Scope {
         glassLiquid: root.glassLiquid
         glassRim: root.glassRim
         glassGrain: root.glassGrain
-        glassTint: root.glassOpacity
+        glassTint: root.paneTint
         borderTint: root.bar ? root.bar.menuBorderColor : "#8A9AB5"
         onGlassFailed: root.glassState = "failed"
         showValue: true
@@ -396,7 +397,7 @@ Scope {
         glassLiquid: root.glassLiquid
         glassRim: root.glassRim
         glassGrain: root.glassGrain
-        glassTint: root.glassOpacity
+        glassTint: root.paneTint
         borderTint: root.bar ? root.bar.menuBorderColor : "#8A9AB5"
         onGlassFailed: root.glassState = "failed"
     }
@@ -548,7 +549,7 @@ Scope {
     readonly property var filePicker: filePickerWin
     FilePicker {
         id: filePickerWin
-        frost: root.bar ? root.bar.barStyle !== "normal" : true
+        frost: root.bar ? root.bar.panelStyle !== "normal" : true
         dark: root.darkMode
         fam: root.fontFamily
         accent: root.accent
@@ -604,11 +605,12 @@ Scope {
             { id: "network",    sec: 1, name: "Network",         wg: "ethernet",   c1: "#3D9BFF", c2: "#0A6CFF", keys: "ethernet ip address vpn tailscale connection" },
             { id: "general",    sec: 2, name: "General",         glyph: "behavior", c1: "#8E8E93", c2: "#636366", keys: "backup export import settings file language shell enable disable dock menu bar panel show hide off on" },
             { id: "appearance", sec: 2, name: "Appearance",      glyph: "appearance", c1: "#3A3A3C", c2: "#1C1C1E", keys: "theme accent color glass liquid apple style blur font spotlight top bar menus" },
+            { id: "accessibility", sec: 2, name: "Accessibility", wg: "accessibility", c1: "#3D9BFF", c2: "#0A6CFF", keys: "reduce motion animations transparency glass opaque zoom magnify cursor size text" },
             { id: "wallpaper",  sec: 2, name: "Wallpaper",       glyph: "wallpaper", c1: "#5AC8FA", c2: "#007AFF", keys: "wallpaper background picture image video animated live motion desktop dynamic" },
             { id: "displays",   sec: 2, name: "Displays",        wg: "sun",        c1: "#3D9BFF", c2: "#0A6CFF", keys: "brightness night shift monitor resolution refresh scale" },
             { id: "battery",    sec: 2, name: (root.bar && !root.bar.hasBattery) ? "Power" : "Battery",         wg: "bolt",       c1: "#4CD964", c2: "#28A745", keys: "power energy charge profile performance game mode gaming fullscreen" },
             { id: "dock",       sec: 3, name: "Desktop & Dock",  glyph: "dock",     c1: "#2C2C2E", c2: "#1C1C1E", keys: "window border thickness outline size icon magnification zoom spacing margin distance corner radius round square edge hide auto labels indicators bounce settings gear monitor preview app switcher alt tab buttons traffic lights close minimize float floating new windows" },
-            { id: "menubar",    sec: 3, name: "Menu Bar",        glyph: "menubar",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "panel bar height clock date seconds 24 hour battery tray search spotlight week first day monday sunday style liquid bluetooth screenshots airpods headphones librepods noise" },
+            { id: "menubar",    sec: 3, name: "Menu Bar",        glyph: "menubar",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "system monitor cpu processor memory temperature network speed auto hide arrow fold panel bar height clock date seconds 24 hour battery tray search spotlight week first day monday sunday style liquid bluetooth screenshots airpods headphones librepods noise" },
             { id: "controlcenter", sec: 3, name: "Control Center", wg: "cc",       c1: "#8E8E93", c2: "#636366", keys: "modules tiles controls" },
             { id: "widgets",    sec: 3, name: "Widgets",         glyph: "widgets",  c1: "#FF9F0A", c2: "#FF7A00", keys: "desktop widgets weather clock calendar player image photo add remove arrange edit size temperature fahrenheit celsius city location" },
             { id: "notifications", sec: 4, name: "Notifications", wg: "bell",      c1: "#FF5E57", c2: "#E8342A", keys: "alerts banners popups do not disturb screenshot" },
@@ -953,13 +955,13 @@ Scope {
             readonly property real gLiquid: root.glassLiquid
             readonly property real gRim: root.glassRim
             readonly property real gGrain: root.glassGrain
-            readonly property real gTint: root.glassOpacity
+            readonly property real gTint: root.paneTint
             readonly property real gBlur: root.glassBlur
             readonly property color content: root.accentWash(glass ? (dark ? Qt.rgba(0.09, 0.09, 0.10, 0.58) : Qt.rgba(0.97, 0.97, 0.98, 0.62))
                                                    : Qt.color(dark ? "#1E1E1E" : "#F5F5F7"), 0.30, dark)
             readonly property color sidebar: root.accentWash(dark ? Qt.color("#292929") : Qt.color("#E9E9EC"), 0.30, dark)
             readonly property color contentSolid: root.accentWash(dark ? Qt.color("#1E1E1E") : Qt.color("#F5F5F7"), 0.30, dark)
-            readonly property bool solidWin: root.bar ? root.bar.barStyle === "normal" : false
+            readonly property bool solidWin: root.bar ? root.bar.panelStyle === "normal" : false
             readonly property color sidebarGlass: root.accentWash(dark ? Qt.rgba(0.17, 0.17, 0.18, solidWin ? 0.97 : 0.55) : Qt.rgba(0.94, 0.94, 0.96, solidWin ? 0.97 : 0.60), 0.35, dark)
             readonly property color card: root.accentWash(dark ? Qt.color("#2B2B2D") : Qt.color("#FFFFFF"), 0.30, dark)
             readonly property color cardBorder: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.12)
@@ -1392,7 +1394,7 @@ Scope {
                     liquid: root.glassLiquid
                     rim: root.glassRim
                     grain: root.glassGrain
-                    tint: root.glassOpacity
+                    tint: root.paneTint
                     shadowAmt: 0; flatInner: 1
                     onFailed: root.glassState = "failed"
                     CornerBorder {
@@ -1497,7 +1499,7 @@ Scope {
                     width: flick.width - 48
                     sourceComponent: ({
                         wifi: paneWifi, bluetooth: paneBt, network: paneNetwork, battery: paneBattery,
-                        general: paneGeneral, appearance: paneAppearance, controlcenter: paneCC, dock: paneDesktopDock,
+                        general: paneGeneral, appearance: paneAppearance, accessibility: paneAccessibility, controlcenter: paneCC, dock: paneDesktopDock,
                         displays: paneDisplays, menubar: paneMenuBar, wallpaper: paneWallpaper,
                         notifications: paneNotif, sound: paneSound, focus: paneFocus,
                         widgets: paneWidgets, lockscreen: paneLock, users: paneUsers, keyboard: paneKeyboard, mouse: paneMouse, cursor: paneCursor, trackpad: paneTrackpad,
@@ -2023,6 +2025,40 @@ Scope {
         }
 
         Component {
+            id: paneAccessibility
+            Column {
+                spacing: 12
+                SCard {
+                    t: pal
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Reduce motion")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.reduceMotion : false; onToggled: v => { if (root.bar) root.bar.reduceMotion = v; } }
+                    }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Reduce transparency")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.reduceTransparency : false; onToggled: v => { if (root.bar) root.bar.reduceTransparency = v; } }
+                    }
+                }
+                SCard {
+                    t: pal
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Zoom")
+                        SSlider {
+                            t: pal; from: 1; to: 4; stepSize: 0.25
+                            value: root.bar ? root.bar.cursorZoom : 1
+                            leftLabel: "1\u00d7"; rightLabel: "4\u00d7"
+                            resetValue: 1
+                            onMoved: v => { if (root.bar) root.bar.cursorZoom = Math.round(v * 4) / 4; }
+                        }
+                    }
+                }
+            }
+        }
+
+        Component {
             id: paneMenuBar
             Column {
                 spacing: 12
@@ -2067,6 +2103,11 @@ Scope {
                             resetValue: 28
                             onMoved: v => { if (root.bar) root.bar.barHeight = Math.round(v); }
                         }
+                    }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Hide the menu bar automatically")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.barAutoHide : false; onToggled: v => { if (root.bar) root.bar.barAutoHide = v; } }
                     }
                     SRow {
                         t: pal
@@ -2206,6 +2247,11 @@ Scope {
                     }
                     SRow {
                         t: pal
+                        title: I18n.tr("Flash the time separators")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.clockFlash : false; onToggled: v => { if (root.bar) root.bar.clockFlash = v; } }
+                    }
+                    SRow {
+                        t: pal
                         title: I18n.tr("First day of the week")
                         SPopUp {
                             t: pal
@@ -2263,9 +2309,35 @@ Scope {
                     }
                 }
 
+                SLabel { t: pal; header: true; text: I18n.tr("System Monitor") }
+                SCard {
+                    t: pal
+                    SRow {
+                        t: pal; title: I18n.tr("Processor")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.barStats.indexOf("cpu") >= 0 : false; onToggled: v => { if (root.bar) root.bar.setBarStat("cpu", v); } }
+                    }
+                    SRow {
+                        t: pal; title: I18n.tr("Memory")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.barStats.indexOf("memory") >= 0 : false; onToggled: v => { if (root.bar) root.bar.setBarStat("memory", v); } }
+                    }
+                    SRow {
+                        t: pal; title: I18n.tr("Temperature")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.barStats.indexOf("temp") >= 0 : false; onToggled: v => { if (root.bar) root.bar.setBarStat("temp", v); } }
+                    }
+                    SRow {
+                        t: pal; title: I18n.tr("Network speed")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.barStats.indexOf("net") >= 0 : false; onToggled: v => { if (root.bar) root.bar.setBarStat("net", v); } }
+                    }
+                }
+
                 SLabel { t: pal; header: true; text: I18n.tr("Top Bar Widgets") }
                 SCard {
                     t: pal
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Fold other apps' icons behind an arrow")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.trayFold : false; onToggled: v => { if (root.bar) root.bar.trayFold = v; } }
+                    }
                     SRow {
                         t: pal; title: I18n.tr("Apple menu")
                         SSwitch { t: pal; checked: root.bar ? root.bar.barWidgetEnabled("appleMenu") : true; onToggled: v => { if (root.bar) root.bar.setBarWidget("appleMenu", v); } }
@@ -3769,6 +3841,14 @@ Scope {
                         title: I18n.tr("Stage Manager")
                         subtitle: I18n.tr("One app at a time on each desktop. The others wait in a strip on the left: click one to bring it forward.")
                         SSwitch { t: pal; checked: root.bar ? root.bar.stageManager : false; onToggled: v => { if (root.bar) root.bar.stageManager = v; } }
+                    }
+                }
+                SCard {
+                    t: pal
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Click the wallpaper to show the desktop")
+                        SSwitch { t: pal; checked: root.bar ? root.bar.clickWallpaper : false; onToggled: v => { if (root.bar) root.bar.clickWallpaper = v; } }
                     }
                 }
                 SLabel { t: pal; header: true; text: I18n.tr("Hot Corners") }
@@ -6113,7 +6193,7 @@ Scope {
             try { root.applySettings(JSON.parse(text())); } catch (err) { Quickshell.execDetached(["sh", "-c", "[ -s \"$1\" ] && cp -f -- \"$1\" \"$1.unreadable\" && for i in 1 2 3 4 5 6 7 8 9 10; do notify-send -a yukibar 'Settings could not be read' \"Kept as $1.unreadable. Using the defaults until it is fixed.\" && break; sleep 1; done", "sh", settingsStore.path]); }   // a typo in a hand edit: keep it, the next save writes the defaults over it
             root.settingsReady = true;
             root.rebuild();   // the saved recents
-            if (root.dockStyle !== "normal") root.startGlass();
+            if (root.panelStyle !== "normal") root.startGlass();
         }
         onLoadFailed: root.settingsReady = true
     }
@@ -6578,11 +6658,12 @@ Scope {
 
     property string glassState: "idle"
     // dockStyle "blur" is Acrylic: the Liquid Glass pipeline without refraction or rim, blurred 24 more; "normal" is a plain dock
-    readonly property bool acrylic: dockStyle === "blur"
+    readonly property string panelStyle: bar && bar.reduceTransparency ? "normal" : dockStyle
+    readonly property bool acrylic: panelStyle === "blur"
     readonly property real glassLiquidEff: acrylic ? 0 : glassLiquid
     readonly property real glassRimEff: acrylic ? 0 : glassRim
     readonly property real glassBlurEff: acrylic ? glassBlur + 24 : glassBlur
-    readonly property bool liquidBase: dockStyle !== "normal" && glassState === "ready" && !(bar && bar.gaming)
+    readonly property bool liquidBase: panelStyle !== "normal" && glassState === "ready" && !(bar && bar.gaming)
     property bool glassWarm: false
     readonly property bool glassWarmWanted: liquidBase && (!hub || hub.wallpaperReady)
     onGlassWarmWantedChanged: { if (glassWarmWanted) glassWarmT.restart(); else { glassWarmT.stop(); glassWarm = false; } }
@@ -6593,7 +6674,7 @@ Scope {
     readonly property string glassShaderOut: configDir + "/liquidglass.frag.qsb"
     readonly property url glassShaderUrl: "file://" + glassShaderOut
 
-    onDockStyleChanged: if (dockStyle !== "normal") startGlass()
+    onPanelStyleChanged: if (panelStyle !== "normal") startGlass()
     onGlassStateChanged: console.log("[yukidock-glass] state:", glassState)
     function startGlass() {
         if (dockGlassState === "idle" || dockGlassState === "failed") {
@@ -7357,7 +7438,7 @@ Scope {
                                 property real rim: root.glassRimEff * 0.20
                                 property real grain: root.glassGrain * 0.3
                                 property real blurPx: 1.5
-                                property real tintMix: root.glassOpacity * 0.55
+                                property real tintMix: root.paneTint * 0.55
                                 property vector4d accentTint: root.accentTintVec
                                 property real saturation: 1.25
                                 property real dark: root.dockDark ? 1 : 0
@@ -7373,8 +7454,8 @@ Scope {
                         visible: !root.liquidActive
                         anchors.fill: parent
                         radius: root.cornerRadius
-                        color: root.dockDark ? Qt.rgba(0.10, 0.10, 0.11, root.glassOpacity)
-                                             : Qt.rgba(1, 1, 1, root.glassOpacity * 0.55)
+                        color: root.dockDark ? Qt.rgba(0.10, 0.10, 0.11, root.paneTint)
+                                             : Qt.rgba(1, 1, 1, root.paneTint * 0.55)
                         border.width: 0
 
                         Rectangle {
@@ -7949,7 +8030,7 @@ Scope {
                         rimTint: 1
                         ringW: 0
                         cornerR: 14
-                        tint: root.glassOpacity
+                        tint: root.paneTint
                         thickness: 22
                         strength: root.glassLiquidEff
                         rim: root.glassRimEff

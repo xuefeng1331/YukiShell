@@ -17,6 +17,7 @@ ShellRoot {
     property var quickNote: null
     property var hotCorners: null
     property var stageManager: null
+    property var forceQuit: null
     FontLoader { id: uiFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Regular.otf") }
     FontLoader { id: uiBoldFontLoader; source: Qt.resolvedUrl("assets/fonts/OpenRunde-Semibold.otf") }
 
@@ -88,6 +89,7 @@ ShellRoot {
         property var about: aboutApp
         property var mission: missionControl
         property var note: quickNote
+        property var forceQuit: shellRoot.forceQuit
         property var desktop: desktopIcons
         property var dfocus: desktopFocus
         function openSettings(pane) { yukiDock.openPrefs(pane); }
@@ -151,6 +153,24 @@ ShellRoot {
                 + 'end; '
                 + 'local sp = hl.get_active_special_workspace(); '
                 + 'if sp and sp.name == "special:minimized" then hl.dispatch(hl.dsp.workspace.toggle_special("minimized")) end']);
+        }
+
+        // Show Desktop: goes to an empty desktop on that screen and, the next time, back to the one before. No window is moved, so
+        // tiling, sizes and running games stay as they are
+        property var deskBefore: ({})   // screen -> the desktop to go back to
+        function showDesktop(screenName) {
+            var m = Hyprland.focusedMonitor, ms = Hyprland.monitors.values;
+            for (var i = 0; screenName && i < ms.length; i++) if (ms[i].name === screenName) m = ms[i];
+            var ws = m ? m.activeWorkspace : null, b = m ? deskBefore[m.name] : undefined;
+            if (!ws) return;
+            var go = ws.toplevels.values.length > 0 ? "emptynm" : b;
+            if (go === undefined) return;   // empty already, and nothing to go back to
+            var o = {};
+            for (var k in deskBefore) o[k] = deskBefore[k];
+            if (go === "emptynm") o[m.name] = ws.id > 0 ? String(ws.id) : "name:" + ws.name; else delete o[m.name];
+            deskBefore = o;
+            Hyprland.dispatch('hl.dsp.focus({ monitor = "' + m.name + '" })');
+            Hyprland.dispatch('hl.dsp.focus({ workspace = "' + go + '" })');
         }
 
         property bool barWantsGeo: false
@@ -518,6 +538,7 @@ ShellRoot {
         quickNote = makePart("QuickNote", { hub: sharedHub });
         hotCorners = makePart("HotCorners", { hub: sharedHub });
         stageManager = makePart("StageManager", { hub: sharedHub });
+        forceQuit = makePart("ForceQuit", { hub: sharedHub });
         if (reloadState && yukiBar) yukiBar.reloadNotice(partErrors.length === 0, partErrors.join("\n"), true);
     }
 
@@ -532,6 +553,7 @@ ShellRoot {
     IpcHandler {
         target: "windows"
         function raise(addr: string): void { sharedHub.showWindow(addr); }
+        function desktop(): void { sharedHub.showDesktop(""); }
         function restore(name: string): void { sharedHub.restoreAll(name === "hidden" ? "hidden" : "minimized"); }
     }
     IpcHandler {
