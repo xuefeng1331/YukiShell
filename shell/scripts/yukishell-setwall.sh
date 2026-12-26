@@ -4,6 +4,7 @@
 #   --prepare <video> | --prepare-all <video>...   only build the cached copies
 #   --stop-video                         stop the every-monitor video (monitors with their own wallpaper keep theirs)
 #   --every <picture> [awww options]     draw a picture on every monitor that has no wallpaper of its own
+#   --keep <picture>                     keep a copy of it; when it is gone, print the copy's path
 # A wallpaper for ONE monitor, on top of the every-monitor one (the picker's Left / Right):
 #   --output <OUTPUT> <file>             set it (prints the still image)
 #   --outputs-clear                      drop them all (the caller then sets the every-monitor wallpaper)
@@ -12,6 +13,7 @@
 state="$HOME/.config/hypr-yukishell/yukishell/wallpaper-video"
 wodir="$HOME/.config/hypr-yukishell/yukishell/wall-out"   # <OUTPUT> = its file, <OUTPUT>.still = its picture or video frame
 cache="$HOME/.cache/yukishell"
+kept="${XDG_STATE_HOME:-$HOME/.local/state}/hypr-yukishell/wallpaper"
 mkdir -p "$HOME/.config/hypr-yukishell/yukishell" "$cache/frames" "$cache/anim"
 
 igpu=""
@@ -240,6 +242,16 @@ PY
 
 change_video() { with_lock "$cache/wallpaper-start.lock" "$@"; }
 
+# The glass, the lock screen and the next login open the picture again, so one that was moved or deleted has to live on
+keep() {        # $1 picture, $2 = the monitor it is for: prints the copy to use when the picture is gone
+    _kd="$kept/${2:-all}"; _k="$_kd/${1##*/}"
+    if [ "$1" = "$_k" ] || is_video "$1"; then return 0; fi
+    [ -f "$1" ] || { [ -f "$_k" ] && printf '%s\n' "$_k"; return 0; }
+    cmp -s -- "$1" "$_k" && return 0
+    mkdir -p "$_kd" && cp --reflink=auto -- "$1" "$_kd/.new" && mv -f -- "$_kd/.new" "$_k" || { rm -f -- "$_kd/.new"; return 0; }
+    ls -1t "$_kd" | tail -n +3 | while IFS= read -r _o; do rm -f -- "${_kd:?}/${_o:?}"; done     # two: a light and dark pair
+}
+
 # ── one monitor's own wallpaper ──
 out_list() { for _p in "$wodir"/*; do [ -f "$_p" ] || continue; case "$_p" in *.still|*.play) continue ;; esac; basename "$_p"; done; }
 out_connected() { hyprctl -j monitors 2>/dev/null | jq -e --arg o "$1" 'any(.[]; .name == $o)' >/dev/null; }
@@ -324,18 +336,21 @@ case "$1" in
         out_connected "$o" || { echo "no such monitor: $o" >&2; exit 1; }
         mkdir -p "$wodir"
         printf '%s\n' "$f" > "$wodir/$o"      # first, so the every-monitor player stands down there
+        keep "$f" "$o"
         out_apply "$o" "$f"; exit 0 ;;
     --outputs-clear)
-        for o in $(out_list); do rm -f -- "${wodir:?}/${o:?}" "${wodir:?}/${o:?}.still" "${wodir:?}/${o:?}.play"; change_video out_stop "$o"; done
+        for o in $(out_list); do rm -f -- "${wodir:?}/${o:?}" "${wodir:?}/${o:?}.still" "${wodir:?}/${o:?}.play"; rm -rf -- "${kept:?}/${o:?}"; change_video out_stop "$o"; done
         exit 0 ;;
     --outputs-restore)
         for o in $(out_list); do
-            f=$(cat "$wodir/$o"); [ -f "$f" ] || continue
+            f=$(cat "$wodir/$o"); g=$(keep "$f" "$o"); [ -n "$g" ] && { f="$g"; printf '%s\n' "$f" > "$wodir/$o"; }
+            [ -f "$f" ] || continue
             out_connected "$o" && out_apply "$o" "$f" restore >/dev/null
         done
         exit 0 ;;
     --outputs-list)
         for o in $(out_list); do printf '%s\t%s\t%s\n' "$o" "$(cat "$wodir/$o.still" 2>/dev/null)" "$(cat "$wodir/$o")"; done; exit 0 ;;
+    --keep) keep "$2"; exit 0 ;;
     --every)
         shift; awww_ready && awww_every "$@"; exit $? ;;
     --stop-video)

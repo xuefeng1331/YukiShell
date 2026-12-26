@@ -4888,7 +4888,7 @@ Scope {
         return root.wallpaperFor(root.mainScreen ? root.mainScreen.name : "");
     }
     property bool wallpaperSampleForce: true
-    onWallpaperPathChanged: { wallpaperSampleForce = true; wallpaperColorTimer.restart(); }
+    onWallpaperPathChanged: { wallpaperSampleForce = true; wallpaperColorTimer.restart(); wpKeep(); }
     onWallpaperMapChanged: { wallpaperSampleForce = true; wallpaperColorTimer.restart(); }
     onDominantWallpaperPathChanged: { wallpaperSampleForce = true; wallpaperColorTimer.restart(); }
     function sampleWallpaperColor() {
@@ -5479,6 +5479,35 @@ Scope {
         wpApplyProc.running = true;
     }
     Timer { interval: 1000; running: true; onTriggered: root.wpRestore() }
+    // YukiShell's own copy of the picture steps in when the original was moved or deleted
+    function wpKeep() {
+        if (wallpaperPath === "") return;
+        wpKeepProc.running = false;
+        wpKeepProc.path = wallpaperPath;
+        wpKeepProc.running = true;
+    }
+    Process {
+        id: wpKeepProc
+        property string path: ""
+        command: ["sh", "-c", '[ -x "$1" ] && exec "$1" --keep "$2"', "sh", root.setwallScript, path]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var copy = text.replace(/\n$/, ""), was = wpKeepProc.path;
+                if (copy === "" || root.wallpaperVideo !== "" || root.wallpaperPath !== was) return;
+                console.log("[wallpaper] gone, using the copy of", was);
+                if (root.wpHasPair) {
+                    if (root.wpPairLight === was) root.wpPairLight = copy;
+                    if (root.wpPairDark === was) root.wpPairDark = copy;
+                    root.wpAppliedPair = ""; root.wpApplyAppearance(); return;
+                }
+                root.wpRestorePath = copy; root.wallpaperPath = copy;
+                try { if (root.hub && root.hub.dock) root.hub.dock.wallpaperPath = copy; } catch (e) {}
+                root.wpRestore();
+            }
+        }
+    }
+    FileView { path: root.wallpaperPath; preload: false; watchChanges: true; printErrors: false; onFileChanged: wpKeepAgain.restart() }
+    Timer { id: wpKeepAgain; interval: 2000; onTriggered: root.wpKeep() }   // not at once: a program may be replacing the file
     // first run: nothing has ever set a wallpaper, so the desktop would stay blank behind glass with nothing to refract
     Timer {
         interval: 6000; running: true
