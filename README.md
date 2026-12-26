@@ -47,10 +47,9 @@ What you get:
 
 The colours are mauve and pink. There is a lot of glass. You can also have a moving wallpaper, because why not.
 
-The newest version is **v2.8**. It adds Stage Manager, hot corners, Quick Note, a phone menu that imports your photos, window buttons on
-every window and a different wallpaper for each monitor. The login screen now shows your nickname and updates itself. Also,
-right-clicking the top-left corner doesn't crash the shell anymore. Sorry about that one.
-[See what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.8).
+The newest version is **v2.9**. It's a small one that fixes annoying things. Your volume doesn't go back to 40% after a restart anymore, the
+volume popup doesn't show up for no reason, and the Quick Note's close button works. Hot corners can also wait for a click now.
+[See what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.9).
 
 ## Contents
 
