@@ -5128,6 +5128,7 @@ Scope {
     }
     signal notifDustAll()
     property bool notifClearing: false
+    property var notifClearIds: []      // what was there when Clear All was clicked: one that arrives during the sweep stays
     property var notifMergeFrom: ({})
     property bool notifFlying: false
     onNotifMergeFromChanged: { if (Object.keys(notifMergeFrom).length > 0) { notifFlying = true; flyEnd.restart(); } }
@@ -5136,12 +5137,16 @@ Scope {
     function notifClearAnimated() {
         if (notifHist.count === 0 || notifClearing) return;   // more clicks used to restart the sweep, so clearing took longer and longer
         notifClearing = true;
+        notifClearIds = [];
+        for (var i = 0; i < notifHist.count; i++) notifClearIds.push(notifHist.get(i).nid);
         notifDustAll();
         notifClearLater.interval = 950 + Math.min(notifHist.count, 12) * 55;
         notifClearLater.restart();
     }
-    Timer { id: notifClearLater; onTriggered: { root.notifClear(); root.notifClearing = false; } }
-    function notifClear() {
+    Timer { id: notifClearLater; onTriggered: { root.notifClear(root.notifClearIds); root.notifClearing = false; } }
+    function notifClear(ids) {
+        for (var k = 0; ids && k < notifHist.count; k++)
+            if (ids.indexOf(notifHist.get(k).nid) < 0) { ids.forEach(function (id) { root.notifDelete(id); }); return; }
         notifToasts.clear();
         for (var i = 0; i < notifHist.count; i++) {
             var n = root.notifRefs[notifHist.get(i).nid];
