@@ -47,9 +47,9 @@ What you get:
 
 The colours are mauve and pink. There is a lot of glass. You can also have a moving wallpaper, because why not.
 
-The newest version is **v2.9**. It's a small one that fixes annoying things. Your volume doesn't go back to 40% after a restart anymore, the
-volume popup doesn't show up for no reason, and the Quick Note's close button works. Hot corners can also wait for a click now.
-[See what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v2.9).
+The newest version is **v3.0**, and it's a big one. You get a Widget Gallery with six new widgets, replies right in the notification,
+money and English words in Spotlight, and a Storage page that cleans up your disk. It also fixes a security bug, so please update.
+[See what's new](https://github.com/xuefeng1331/YukiShell/releases/tag/v3.0).
 
 ## Contents
 
@@ -105,7 +105,8 @@ tables are only here so you know what you're installing.
 | `inotify-tools` | wallpaper folders refresh by themselves |
 | `wtype` | typing emoji from Spotlight |
 | `fcitx5`, `fcitx5-bamboo`, `fcitx5-chinese-addons` | Vietnamese and Chinese typing |
-| `python-gobject` | the input method icon on the menu bar follows `Ctrl+Space` right away |
+| `python-gobject` | apps that open at login, and the input method icon on the menu bar follows `Ctrl+Space` right away |
+| `pacman-contrib` | clearing old package versions in *Settings → Storage* |
 | `dolphin`, `chromium` | the default file manager and browser (`Super+E`, `Super+W`) |
 | `swayimg` | the image viewer: pictures open with just the picture, floating and centred |
 | `python-numpy` | only used once, to generate the UI sound effects |
@@ -184,6 +185,7 @@ Keyboard → Keyboard Shortcuts**. The menus in the menu bar also show the short
 | `Super+Shift+W` / `Super+Shift+E` | floating Chromium / Dolphin, centred |
 | `Super+Q` | close window |
 | `Super+Shift+Q` | force quit (kills an app that stopped responding) |
+| `Super+Alt+Esc` | pick an app to force quit from a list |
 | `Super+F` | fullscreen (press again to go back) |
 | `Super+Shift+F` | maximize, keeping the bar and gaps |
 | `Super+Alt+Space` | toggle floating (new windows open floating, centred; *Settings → Desktop & Dock → Open windows floating*) |
@@ -193,6 +195,7 @@ Keyboard → Keyboard Shortcuts**. The menus in the menu bar also show the short
 | `Super+Shift+P` | pin a floating window to every workspace |
 | `Super+M` / `Super+Shift+M` | minimize / bring minimized windows back |
 | `Super+Alt+S` | hide the focused window (again: the next one); with nothing focused, bring them all back |
+| `Super+D` | show the desktop (again: go back) |
 | `Super+Shift+Tab` | terminal see-through: solid → glass → clear (terminals only) |
 | `Super+Alt+D` | dashboard (fastfetch, clock, cava) |
 
@@ -254,17 +257,22 @@ doesn't stutter at 100 or 144 Hz. The picture frame button in the menu bar pause
 - **Always**: it stays hidden until you touch the bottom edge
 - **Never**: it's always there, and windows leave room for it
 
-You can pin your own apps, or make a custom one with your own name, command and icon.
+You can pin your own apps, or make a custom one with your own name, command and icon. Folders can live in the Dock too, and if you drop a
+file on an app, the app opens it.
 
-**Widgets in many sizes.** Weather, Calendar, Clock, Now Playing and your own pictures can sit on the desktop. Go to
-*Settings → Widgets → Edit on Desktop*, drag them around, and drag a corner to resize them, from 1×1 to 4×4. They don't just get
-bigger, the layout changes with the shape. The clock can be flip tiles, a moving seconds bar or an analog face. The weather can be a
-list of hours, the whole week, or one big "now" panel.
+**Widgets in many sizes.** Weather, Calendar, Clock, Now Playing, Notes, Reminders, Alarms, Batteries, Stocks and your own pictures can sit
+on the desktop. Right-click the desktop and choose *Edit Widgets…*. The Widget Gallery opens and shows you a live preview of each one. Then
+drag them around, and drag a corner to resize them, from 1×1 to 4×4. They don't just get bigger, the layout changes with the shape. The
+clock can be flip tiles, a moving seconds bar or an analog face. The weather can be a list of hours, the whole week, or one big "now" panel.
 
 **A music widget that shows off a bit.** The album art lights up the card in its own colours, covers fade into each other, and the
 title slides over when the song changes. With *Living artwork*, the cover sinks back when you pause and jumps forward when you play. The
 visualizer (needs `cava`) can have up to 128 columns. It glows at the bottom of the card or sits behind the buttons, and it freezes when
 the song is paused. All of this is in *Settings → Widgets*.
+
+**A Spotlight that knows things.** `100 usd in vnd` gives you today's rate, `define serendipity` tells you what the word means, and the name
+of a Settings page takes you there. For money it only downloads the list of rates, so nobody sees your amount. The online dictionary does
+see your word.
 
 **Your accent colour on everything.** Turn on *Settings → Appearance → Tint the interface* and the panels, Control Center, Settings and
 widgets all use your colour. Icons and sliders follow it too. One *Blur* slider changes how frosted all the glass is.
@@ -285,6 +293,9 @@ System Settings, a Microphone slider and Power Mode.
   follow your language (*Settings → Menu Bar*).
 - You can turn **mouse acceleration off**. Yes, really off.
 - If you don't have the hardware, you don't see it. No Wi-Fi card means no Wi-Fi tile.
+- You can reply to a message right in its notification, if the app lets you.
+- *Settings → Storage* shows what fills your disk and clears the junk. Yes, it's mostly old AUR builds. It always is.
+- *Settings → General* puts all your settings in one file, so you can take them to your next PC.
 - Wallpapers can come from as many folders as you like. New files show up by themselves.
 - It has its own picture chooser with big thumbnails, so you don't need zenity or kdialog.
 - `Super+Alt+S` hides the window you're using. Press it again to hide the next one. When no window is focused, it brings all of them back
@@ -350,6 +361,8 @@ Dashboard
 ```
 
 ### Settings files
+
+The easy way: *Settings → General → Export…* puts everything in one file, and *Import…* brings it back.
 
 System Settings saves everything as JSON. You can edit it by hand, copy it to another PC or keep it in your own dotfiles. If you edit a
 file, run `yuki-restart` right after. The shell writes the file again every time you change a setting, so your edit would be lost.
