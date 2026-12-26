@@ -47,9 +47,9 @@ What you get:
 
 The colours are mauve and pink. There is a lot of glass. You can also have a moving wallpaper, because why not.
 
-The newest version is **v3.0.1**. It fixes a blurry menu bar in v3.0, and v3.0 was the big one: a Widget Gallery with six new widgets,
+The newest version is **v3.0.2**. It fixes closed apps that wouldn't leave the Force Quit window, and v3.0 was the big one: a Widget Gallery with six new widgets,
 replies right in the notification, money and English words in Spotlight, and a Storage page that cleans up your disk. There's a security
-fix in there too, so please update. See what's new in [v3.0.1](https://github.com/xuefeng1331/YukiShell/releases/tag/v3.0.1) and
+fix in there too, so please update. See what's new in [v3.0.2](https://github.com/xuefeng1331/YukiShell/releases/tag/v3.0.2) and
 [v3.0](https://github.com/xuefeng1331/YukiShell/releases/tag/v3.0).
 
 ## Contents
