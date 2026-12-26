@@ -85,6 +85,7 @@ import "SysStats.js" as SysStats
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
 import "ColorUtil.js" as ColorUtil
+import "SettingsFile.js" as SettingsFile
 
 Scope {
     id: root
@@ -4767,7 +4768,7 @@ Scope {
         if (!o || typeof o !== "object") return;
         for (var i = 0; i < keysToApply.length; i++) {
             var k = keysToApply[i];
-            if (o[k] === undefined) continue;
+            if (!SettingsFile.fits(root[k], o[k])) continue;
             try { root[k] = o[k]; } catch (err) { }
         }
     }

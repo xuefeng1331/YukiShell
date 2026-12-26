@@ -6292,7 +6292,7 @@ Scope {
                     "showSettings", "showLabels", "showIndicators", "bounceOnLaunch", "showThumbs", "windowCapture", "glassLive", "iconTint", "iconTintColor", "iconTintStrength", "pickerThumb",
                     "showRecents", "showDownloads", "stackFolders", "showTrash", "recentApps", "desktopIcons", "desktopIconSize"];
         for (var i = 0; i < keys.length; i++) {
-            if (o[keys[i]] === undefined) continue;
+            if (!SettingsFile.fits(root[keys[i]], o[keys[i]])) continue;
             try { root[keys[i]] = o[keys[i]]; } catch (err) { }
         }
     }
@@ -6894,7 +6894,7 @@ Scope {
         onLoaded: {
             try {
                 var a = JSON.parse(text());
-                if (Array.isArray(a)) { root.pinned = a; root.rebuild(); }
+                if (SettingsFile.fits([], a)) { root.pinned = a; root.rebuild(); }
             } catch (err) { }
         }
     }
