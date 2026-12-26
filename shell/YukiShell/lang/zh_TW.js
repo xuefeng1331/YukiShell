@@ -1,6 +1,17 @@
 .pragma library
 
 var strings = {
+    "No batteries": "沒有電池",
+    "Write a note": "寫點什麼",
+    "No reminders": "沒有提醒事項",
+    "Widget Gallery": "小工具圖庫",
+    "Edit Widgets…": "編輯小工具…",
+    "Add Widget": "加入小工具",
+    "Batteries": "電池",
+    "Photos": "照片",
+    "Stocks": "股市",
+    "Laptop": "筆記型電腦",
+    "No matches": "沒有符合的項目",
     "Save on Desktop": "儲存到桌面",
     "New screenshots show up as icons on the desktop": "新的截圖會以圖像形式出現在桌面上",
     "Login screen": "登入畫面",

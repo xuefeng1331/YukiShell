@@ -45,9 +45,36 @@ Scope {
         if (!g || g.id !== id || g.x !== p[0] || g.y !== p[1] || g.span !== span) dragGhost = { id: id, x: p[0], y: p[1], span: span };
     }
 
-    readonly property var styleNames: ({ liquid: "Liquid Glass", normal: "Normal", light: "Light", dark: "Dark" })
-    readonly property var typeNames: ({ weather: "Weather", calendar: "Calendar", clock: "Clock", player: "Player", image: "Image" })
-    readonly property var sizeNames: ({ small: "Small", medium: "Medium", large: "Large" })
+    readonly property var styleNames: ({ liquid: I18n.tr("Liquid Glass"), normal: I18n.tr("Normal"), light: I18n.tr("Light"), dark: I18n.tr("Dark") })
+    readonly property var catalog: [
+        { type: "weather",   name: I18n.tr("Weather"),   styles: ["liquid", "normal"],        tint: "#2F8CF0", glyph: "sun" },
+        { type: "calendar",  name: I18n.tr("Calendar"),  styles: ["liquid", "normal"],        tint: "#E5484D", letter: String(new Date().getDate()) },
+        { type: "clock",     name: I18n.tr("Clock"),     styles: ["liquid", "light", "dark"], tint: "#48484A", clock: "clock" },
+        { type: "player",    name: I18n.tr("Player"),    styles: ["liquid", "light", "dark"], tint: "#E0457B", glyph: "play" },
+        { type: "image",     name: I18n.tr("Image"),     styles: ["normal"],                  tint: "#3E9B5F", glyph: "photo" },
+        { type: "photos",    name: I18n.tr("Photos"),    styles: ["liquid", "normal"],        tint: "#B4663C", glyph: "camera" },
+        { type: "notes",     name: I18n.tr("Notes"),     styles: ["liquid", "normal"],        tint: "#C99700", glyph: "doc" },
+        { type: "reminders", name: I18n.tr("Reminders"), styles: ["liquid", "normal"],        tint: "#3478F6", glyph: "check" },
+        { type: "alarms",    name: I18n.tr("Alarms"),    styles: ["liquid", "normal"],        tint: "#D97706", clock: "alarm" },
+        { type: "batteries", name: I18n.tr("Batteries"), styles: ["liquid", "normal"],        tint: "#2E9E4F", glyph: "bolt" },
+        { type: "stocks",    name: I18n.tr("Stocks"),    styles: ["liquid", "normal"],        tint: "#3A3A3C", letter: "\u2197" }
+    ]
+    readonly property var typeNames: { var m = {}; for (var i = 0; i < catalog.length; i++) m[catalog[i].type] = catalog[i].name; return m; }
+    readonly property var sizeNames: ({ small: I18n.tr("Small"), medium: I18n.tr("Medium"), large: I18n.tr("Large") })
+    property alias extra: extraWidgets
+    ExtraWidgets { id: extraWidgets; host: root }
+
+    signal menuAsked(real x, real y)
+    property bool galleryOpen: false
+    property string previewType: ""         // the widget the gallery shows: it needs its data before one is on the desktop
+    onPreviewTypeChanged: { if (previewType === "weather" && !wxReady) refreshSoon(); if (previewType !== "") startGlass(); }
+    function wants(type) { return previewType === type || (rev >= 0 && count(type) > 0); }
+    function openGallery() {
+        if (galleryLoader.item) { galleryLoader.item.raise(); galleryLoader.item.requestActivate(); }
+        pickError = "";
+        galleryOpen = true;
+    }
+    LazyLoader { id: galleryLoader; active: root.galleryOpen; WidgetGallery { host: root } }
     readonly property int maxCols: 4
     readonly property int maxRows: 4
     function spanArr(x) {
@@ -335,7 +362,7 @@ Scope {
             wmodel.clear();
             for (var i = 0; i < o.widgets.length; i++) {
                 var w = o.widgets[i];
-                if (!w || (w.type !== "weather" && w.type !== "calendar" && w.type !== "clock" && w.type !== "player" && w.type !== "image")) continue;
+                if (!w || !typeNames[w.type]) continue;
                 wmodel.append({ wid: String(w.id || ("w" + i)), wtype: w.type,
                                 wstyle: w.type === "image" ? "normal" : (w.type === "clock" || w.type === "player")
                                     ? ((w.style === "light" || w.style === "dark") ? w.style : "liquid")
@@ -396,17 +423,25 @@ Scope {
         running: root.player !== null && root.player.isPlaying && root.count("player") > 0
         onTriggered: { try { root.player.positionChanged(); } catch (err) { } }
     }
-    readonly property var playerRects: {
+    // where the widgets take clicks: everywhere else the desktop below gets them
+    // shortcut: the first 8 such widgets, add slots here and in Desktop.qml if anyone fills a desktop with more
+    readonly property var clickTypes: ["player", "photos", "notes", "reminders", "alarms"]
+    readonly property var clickRects: {
         var r = rev, out = [];
         for (var i = 0; i < wmodel.count; i++) {
             var m = wmodel.get(i);
-            if (m.wtype !== "player") continue;
+            if (clickTypes.indexOf(m.wtype) < 0) continue;
             var d = dims(m.wspan);
             out.push([m.wx, m.wy, d[0], d[1]]);
         }
         return out;
     }
-    function pr(i, k) { var r = playerRects[i]; return r ? r[k] : 0; }
+    function clickRect(i) { return clickRects[i] || [0, 0, 0, 0]; }
+    component Hit: Region {
+        property int i: 0
+        readonly property var r: root.clickRect(i)
+        x: r[0]; y: r[1]; width: r[2]; height: r[3]
+    }
 
     property bool wxReady: false
     property string wxCity: "—"
@@ -493,7 +528,7 @@ Scope {
     }
 
     function refresh() {
-        if (!ready || count("weather") === 0) return;
+        if (!ready || !wants("weather")) return;
         if (locProc.running || geoProc.running || wxProc.running) return;
         if (locMode === "city" && cityName.trim() !== "") {
             if (wxPlace !== "" && !wxLocated && wxCoordsFor === wxKey) wxProc.running = true;
@@ -616,7 +651,7 @@ Scope {
         stderr: StdioCollector { onStreamFinished: if (text.trim() !== "") console.log("[yukiwidgets-glass] qsb:", text.trim()) }
         onExited: (code, status) => root.glassState = (code === 0 ? "ready" : "failed")
     }
-    Binding { target: root.hub; property: "widgetsWantWallpaper"; value: root.anyLiquid }
+    Binding { target: root.hub; property: "widgetsWantWallpaper"; value: root.anyLiquid || root.galleryOpen }
 
     readonly property string liveWallVideo: (dock && dock.glassLive && hub && hub.bar && !(mainScreen && hub.wallOwn[mainScreen.name])) ? hub.bar.glassVideo : ""
     readonly property bool liveWallPaused: {
@@ -652,21 +687,21 @@ Scope {
 
             WlrLayershell.namespace: "yukiwidgets"
             WlrLayershell.layer: WlrLayer.Bottom
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            // Exclusive for a moment takes the keyboard, OnDemand after that lets a click on a window have it back
+            property bool grab: false
+            Connections { target: extraWidgets; function onTypingChanged() { win.grab = extraWidgets.typing; if (win.grab) grabT.restart(); } }
+            Timer { id: grabT; interval: 150; onTriggered: win.grab = false }
+            WlrLayershell.keyboardFocus: !extraWidgets.typing ? WlrKeyboardFocus.None : (win.grab ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
 
             mask: Region {
                 item: root.editing ? ui : null
-                regions: [ Region { item: hit0 }, Region { item: hit1 }, Region { item: hit2 }, Region { item: hit3 } ]
+                regions: [ Hit {}, Hit { i: 1 }, Hit { i: 2 }, Hit { i: 3 }, Hit { i: 4 }, Hit { i: 5 }, Hit { i: 6 }, Hit { i: 7 } ]
             }
 
             Item {
                 id: ui
                 anchors.fill: parent
 
-                Item { id: hit0; x: root.pr(0, 0); y: root.pr(0, 1); width: root.pr(0, 2); height: root.pr(0, 3) }
-                Item { id: hit1; x: root.pr(1, 0); y: root.pr(1, 1); width: root.pr(1, 2); height: root.pr(1, 3) }
-                Item { id: hit2; x: root.pr(2, 0); y: root.pr(2, 1); width: root.pr(2, 2); height: root.pr(2, 3) }
-                Item { id: hit3; x: root.pr(3, 0); y: root.pr(3, 1); width: root.pr(3, 2); height: root.pr(3, 3) }
 
                 LiveWall {
                     id: sharedWall
@@ -861,6 +896,36 @@ Scope {
                         }
                     }
                 }
+
+                // these widgets take the clicks here, so the desktop below can't see a right-click on them
+                MouseArea {
+                    z: 5
+                    anchors.fill: parent
+                    enabled: !root.editing
+                    acceptedButtons: Qt.RightButton
+                    onClicked: ev => root.menuAsked(ev.x, ev.y)
+                }
+
+                Row {
+                    visible: root.editing
+                    z: 30
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: (root.dock && root.dock.dockEnabled ? root.dock.bgHeight : 0) + 36
+                    spacing: 10
+                    Repeater {
+                        model: [{ t: I18n.tr("Add Widget"), add: true }, { t: I18n.tr("Done"), add: false }]
+                        delegate: Rectangle {
+                            id: eb
+                            required property var modelData
+                            width: ebText.implicitWidth + 34; height: 36; radius: 18
+                            color: ebMa.pressed ? "#D8D8DC" : (ebMa.containsMouse ? "#FFFFFF" : "#F2F2F5")
+                            border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.18)
+                            Text { id: ebText; anchors.centerIn: parent; text: eb.modelData.t; color: "#1D1D1F"; font.family: root.fontFamily; font.pixelSize: 14 }
+                            MouseArea { id: ebMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (eb.modelData.add) root.openGallery(); else root.editing = false; } }
+                        }
+                    }
+                }
             }
         }
     }
@@ -869,6 +934,7 @@ Scope {
         target: "widgets"
         function refresh(): void { root.refresh(); }
         function edit(on: bool): void { root.editing = on; }
+        function gallery(): void { root.openGallery(); }
         function add(type: string, style: string, size: string): bool { return root.addWidget(type, style, size, ""); }
         function remove(index: int): void { if (index >= 0 && index < wmodel.count) root.removeWidget(wmodel.get(index).wid); }
         function move(index: int, x: int, y: int): void {

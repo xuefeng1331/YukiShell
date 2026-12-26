@@ -587,5 +587,8 @@ MIT, see [LICENSE](LICENSE).
 - **[Rickky (@0-ss)](https://github.com/0-ss)**: made [MacShell](https://github.com/0-ss/MacShell), where the menu bar, Dock, Liquid Glass and widgets come from
 - **[vSuol (@vsoultann)](https://github.com/vsoultann)**: worked on MacShell, made the Settings app
 - **[Mohammad Amara (@MasterKPG)](https://github.com/MasterKPG)**: made [rust-glass](https://github.com/MasterKPG/rust-glass), which gave me the ideas for the faster, more colourful glass
+- **[4saken (@4sakenme)](https://github.com/4sakenme)**: the widget gallery idea, from [their MacShell fork](https://github.com/4sakenme/MacOsSHell-New)
+- **[@MythosOfs](https://github.com/MythosOfs)**: a whole pile of ideas, from [their MacShell fork](https://github.com/MythosOfs/MacShell): replies in notifications, money and words in Spotlight, folders in the Dock
+- **[zSnow! (@zSnowww)](https://github.com/zSnowww)**: forgetting a Wi-Fi network, from [their MacShell fork](https://github.com/zSnowww/MacShell)
 
 Their copyright notice is still in the license. The Open Runde fonts, GitHub's gemoji data and the icons have their own licenses.

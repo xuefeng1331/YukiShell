@@ -1,6 +1,17 @@
 .pragma library
 
 var strings = {
+    "No batteries": "Нет аккумуляторов",
+    "Write a note": "Написать заметку",
+    "No reminders": "Нет напоминаний",
+    "Widget Gallery": "Галерея виджетов",
+    "Edit Widgets…": "Изменить виджеты…",
+    "Add Widget": "Добавить виджет",
+    "Batteries": "Аккумуляторы",
+    "Photos": "Фото",
+    "Stocks": "Акции",
+    "Laptop": "Ноутбук",
+    "No matches": "Ничего не найдено",
     "Save on Desktop": "Сохранять на рабочий стол",
     "New screenshots show up as icons on the desktop": "Новые снимки появляются значками на рабочем столе",
     "Login screen": "Экран входа",

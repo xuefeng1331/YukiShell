@@ -30,6 +30,9 @@ Canvas {
             cut(function () { c.beginPath(); c.arc(10, 11, 8.4, 0, PI * 2); c.fill(); });
             c.beginPath(); c.arc(10, 11, 7.1, 0, PI * 2); c.fill();
             cut(function () { c.lineWidth = 1.7; c.beginPath(); c.moveTo(10, 7.0); c.lineTo(10, 11.2); c.lineTo(12.8, 12.9); c.stroke(); });
+        } else if (kind === "clock") {
+            c.beginPath(); c.arc(10, 10, 8.2, 0, PI * 2); c.fill();
+            cut(function () { c.lineWidth = 1.7; c.beginPath(); c.moveTo(10, 5.2); c.lineTo(10, 10.2); c.lineTo(13.4, 11.8); c.stroke(); });
         } else if (kind === "stopwatch") {
             c.beginPath(); c.roundedRect(7.6, 0.8, 4.8, 2.2, 0.9, 0.9); c.fill();
             c.lineWidth = 1.9; c.beginPath(); c.moveTo(10, 2.6); c.lineTo(10, 4.4); c.stroke();

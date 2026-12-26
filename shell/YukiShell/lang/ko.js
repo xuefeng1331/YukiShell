@@ -1,6 +1,17 @@
 .pragma library
 
 var strings = {
+    "No batteries": "배터리 없음",
+    "Write a note": "메모 쓰기",
+    "No reminders": "미리 알림 없음",
+    "Widget Gallery": "위젯 갤러리",
+    "Edit Widgets…": "위젯 편집…",
+    "Add Widget": "위젯 추가",
+    "Batteries": "배터리",
+    "Photos": "사진",
+    "Stocks": "주식",
+    "Laptop": "노트북",
+    "No matches": "일치하는 항목 없음",
     "Save on Desktop": "데스크탑에 저장",
     "New screenshots show up as icons on the desktop": "새 스크린샷이 데스크탑에 아이콘으로 표시됩니다",
     "Login screen": "로그인 화면",

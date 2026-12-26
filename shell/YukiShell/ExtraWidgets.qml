@@ -21,8 +21,11 @@ Item {
     readonly property color accent: hub && hub.dock ? hub.dock.accent : "#0A84FF"
     readonly property string cfgDir: host ? host.configDir : Quickshell.env("HOME") + "/.config/hypr-yukishell/yukiwidgets"
     readonly property bool asleep: false
+    property bool remTyping: false
+    property bool noteTyping: false
+    readonly property bool typing: remTyping || noteTyping     // the widgets window needs the keyboard
     property var stockSymbols: ["AAPL", "NVDA", "^GSPC", "BTC-USD"]
-    function wants(type) { return host ? (host.rev >= 0 && host.count(type) > 0) : false; }
+    function wants(type) { return host ? host.wants(type) : false; }
     function comp(type) {
         return ({ batteries: cBatteries, notes: cNotes, photos: cPhotos, reminders: cReminders, alarms: cAlarms, stocks: cStocks })[type] || null;
     }
@@ -86,6 +89,7 @@ Item {
         if (bar) bar.playSound("tink", 0.6);
     }
     function openFile(p) { Quickshell.execDetached(["xdg-open", p]); }
+    function saveNotes(t) { if (t !== notesText) notesFile.setText(t); }
     function addReminder(text) {
         var t = String(text || "").trim();
         if (t === "") return;
@@ -130,7 +134,7 @@ Item {
             if (d.type === UPowerDeviceType.LinePower) continue;
             var p = d.percentage <= 1.0 ? d.percentage * 100 : d.percentage;
             if (!(p >= 0)) continue;
-            out.push({ name: d.isLaptopBattery ? I18n.tr("MacBook") : (d.model || I18n.tr("Device")), pct: Math.round(p), laptop: d.isLaptopBattery,
+            out.push({ name: d.isLaptopBattery ? I18n.tr("Laptop") : (d.model || I18n.tr("Device")), pct: Math.round(p), laptop: d.isLaptopBattery,
                        charging: d.state === UPowerDeviceState.Charging || d.state === UPowerDeviceState.FullyCharged,
                        kind: d.isLaptopBattery ? "laptop" : (/head|cloud|buds|pods|ear/i.test(d.model || "") ? "headphones" : (/mouse/i.test(d.model || "") ? "mouse" : "device")) });
         }
@@ -211,9 +215,15 @@ Item {
             readonly property var ctx: parent ? parent.ctx : null
             readonly property bool med: ctx && ctx.size !== "s"
             readonly property var list: root.batteries
-            function ringColor(b) { return ctx && ctx.mono ? ctx.fg : (b.pct <= 20 && !b.charging ? "#FF453A" : "#30D158"); }
+            function ringColor(b) { return b.pct <= 20 && !b.charging ? "#FF453A" : (ctx && ctx.mono ? ctx.fg : "#30D158"); }
+            Text {
+                visible: list.length === 0
+                anchors.centerIn: parent
+                text: I18n.tr("No batteries")
+                color: ctx ? ctx.fg2 : "white"; font.family: root.fam; font.pixelSize: 13
+            }
             Grid {
-                visible: !parent.med
+                visible: !parent.med && list.length > 0
                 anchors.centerIn: parent
                 columns: Math.min(2, Math.max(1, Math.min(4, list.length)))
                 spacing: 14
@@ -278,15 +288,38 @@ Item {
                             Rectangle { x: 3; y: 4; width: 12; height: 1.6; color: ctx && ctx.mono ? root.accent : "white" } }
                 Text { text: I18n.tr("Notes"); color: ctx && ctx.mono ? ctx.fg : "#FFD60A"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 14; font.weight: Font.Bold }
             }
-            Text {
+            Flickable {
+                id: nFlick
+                WheelScroll {}
                 y: nHead.height + 8
                 width: parent.width; height: parent.height - y
                 clip: true
-                text: root.notesText.replace(/^#+\s*/gm, "")
-                wrapMode: Text.Wrap; elide: Text.ElideRight
-                color: ctx ? ctx.fg : "white"; font.family: root.fam; font.pixelSize: 13; lineHeight: 1.12
+                contentHeight: Math.max(height, nEdit.implicitHeight)
+                boundsBehavior: Flickable.StopAtBounds
+                interactive: !root.editing && contentHeight > height
+                TextEdit {
+                    id: nEdit
+                    width: nFlick.width; height: nFlick.contentHeight
+                    enabled: !root.editing
+                    wrapMode: TextEdit.Wrap; selectByMouse: true
+                    color: ctx ? ctx.fg : "white"; selectionColor: root.accent
+                    font.family: root.fam; font.pixelSize: 13
+                    Component.onCompleted: text = root.notesText
+                    onTextChanged: if (activeFocus) nSave.restart()
+                    // focus, not activeFocus: that one waits for the keyboard, which the window only asks for once this is set
+                    onFocusChanged: { root.noteTyping = focus; if (!focus && nSave.running) { nSave.stop(); root.saveNotes(text); } }
+                    onCursorRectangleChanged: {
+                        if (cursorRectangle.y < nFlick.contentY) nFlick.contentY = cursorRectangle.y;
+                        else if (cursorRectangle.y + cursorRectangle.height > nFlick.contentY + nFlick.height) nFlick.contentY = cursorRectangle.y + cursorRectangle.height - nFlick.height;
+                    }
+                    Keys.onEscapePressed: focus = false
+                    Window.onActiveChanged: if (!Window.active) focus = false
+                    Timer { id: nSave; interval: 700; onTriggered: root.saveNotes(nEdit.text) }
+                    Connections { target: root; function onNotesTextChanged() { if (!nEdit.focus) nEdit.text = root.notesText; } }
+                    HoverHandler { cursorShape: Qt.IBeamCursor }
+                    Text { visible: parent.text === "" && !parent.activeFocus; text: I18n.tr("Write a note"); color: ctx ? ctx.fg2 : "grey"; font: parent.font }
+                }
             }
-            MouseArea { anchors.fill: parent; enabled: !root.editing; cursorShape: Qt.PointingHandCursor; onClicked: root.openFile(root.cfgDir + "/notes.md") }
         }
     }
     Component {
@@ -311,7 +344,7 @@ Item {
                 gradient: Gradient { GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.55) } }
             }
             Text {
-                x: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 12
+                x: 14; width: parent.width - 28; wrapMode: Text.WordWrap; anchors.bottom: parent.bottom; anchors.bottomMargin: 12
                 text: root.photoList.length ? I18n.tr("Featured Photo") : I18n.tr("Add pictures to ~/Pictures")
                 color: "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 12; font.weight: Font.DemiBold
             }
@@ -363,6 +396,8 @@ Item {
                 HoverHandler { id: headHover }
             }
             property bool adding: false
+            onAddingChanged: root.remTyping = adding
+            Window.onActiveChanged: if (!Window.active) adding = false
             property int editingLine: -1
             Flickable {
                 WheelScroll {}
@@ -400,6 +435,11 @@ Item {
                         Keys.onEscapePressed: { text = ""; adding = false; }
                         Text { visible: parent.text === ""; text: I18n.tr("New Reminder"); color: ctx ? ctx.fg2 : "grey"; font: parent.font }
                     }
+                }
+                Text {
+                    visible: root.reminders.length === 0 && !adding
+                    text: I18n.tr("No reminders")
+                    color: ctx ? ctx.fg2 : "white"; font.family: root.fam; font.pixelSize: 13
                 }
                 Repeater {
                     model: remModel
@@ -447,7 +487,7 @@ Item {
                                 onPaint: {
                                     var c = getContext("2d"); c.reset();
                                     if (draw <= 0.01) return;
-                                    c.strokeStyle = "white"; c.lineWidth = 1.9; c.lineCap = "round"; c.lineJoin = "round";
+                                    c.strokeStyle = ctx && ctx.mono && ctx.dark ? "#1C1C1E" : "white"; c.lineWidth = 1.9; c.lineCap = "round"; c.lineJoin = "round";
                                     var p = [[1.6, 5.6], [4.3, 8.4], [9.4, 2.6]];
                                     var d = Math.max(0, Math.min(1, (draw - 0.15) / 0.85));
                                     c.beginPath(); c.moveTo(p[0][0], p[0][1]);
@@ -484,9 +524,7 @@ Item {
                                 anchors.fill: parent; anchors.rightMargin: 22
                                 enabled: !root.editing
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.openFile(root.cfgDir + "/reminders.md");
-                                }
+                                onClicked: { tickPop.restart(); root.toggleReminder(modelData.line); if (root.bar) root.bar.playSound("tink", 0.5); }
                             }
                             Text {
                                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -504,12 +542,6 @@ Item {
                     }
                 }
               }
-            }
-            MouseArea {
-                anchors.fill: rHead; enabled: !root.editing; cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.openFile(root.cfgDir + "/reminders.md");
-                }
             }
         }
     }
@@ -637,7 +669,7 @@ Item {
                             width: 36; height: 21
                             enabled: !root.editing
                             checked: arow.modelData.on
-                            accent: ctx && ctx.mono ? ca.fg : "#30D158"
+                            accent: "#30D158"
                             offColor: Qt.rgba(0.5, 0.5, 0.5, 0.35)
                             material: root.bar ? root.bar.material : "liquid"
                             onToggled: v => { if (ca.ck) ca.ck.setAlarmOn(arow.modelData.id, v); }
@@ -646,7 +678,7 @@ Item {
                 }
                 Text {
                     visible: ca.alarmList.length === 0
-                    text: ca.size === "s" && !ca.live ? I18n.tr("No Alarms") : I18n.tr("No alarms")
+                    text: I18n.tr("No alarms")
                     color: ca.fg2; font.family: root.fam; font.pixelSize: ca.size === "s" ? 15 : 13
                 }
             }
@@ -663,7 +695,7 @@ Item {
             readonly property bool med: ctx && ctx.size !== "s"
             readonly property var syms: root.stockSymbols
             function chg(q) { return q && q.pc ? (q.p - q.pc) / q.pc * 100 : 0; }
-            function col(q) { return ctx && ctx.mono ? ctx.fg : (chg(q) >= 0 ? "#30D158" : "#FF453A"); }
+            function col(q) { return chg(q) >= 0 ? "#30D158" : "#FF453A"; }
             Column {
                 visible: !parent.med
                 anchors.fill: parent
@@ -696,7 +728,7 @@ Item {
                             Text { anchors.right: parent.right; text: q ? q.p.toFixed(2) : "--"; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
                             Rectangle {
                                 anchors.right: parent.right; width: pct.implicitWidth + 10; height: 16; radius: 4; color: col(q)
-                                Text { id: pct; anchors.centerIn: parent; text: q ? (chg(q) >= 0 ? "+" : "") + chg(q).toFixed(2) + "%" : ""; color: ctx && ctx.mono ? root.accent : "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 10; font.weight: Font.Bold }
+                                Text { id: pct; anchors.centerIn: parent; text: q ? (chg(q) >= 0 ? "+" : "") + chg(q).toFixed(2) + "%" : ""; color: "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 10; font.weight: Font.Bold }
                             }
                         }
                     }

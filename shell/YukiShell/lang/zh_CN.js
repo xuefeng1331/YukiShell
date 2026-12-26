@@ -1,6 +1,17 @@
 .pragma library
 
 var strings = {
+    "No batteries": "没有电池",
+    "Write a note": "写点什么",
+    "No reminders": "没有提醒事项",
+    "Widget Gallery": "小组件库",
+    "Edit Widgets…": "编辑小组件…",
+    "Add Widget": "添加小组件",
+    "Batteries": "电池",
+    "Photos": "照片",
+    "Stocks": "股市",
+    "Laptop": "笔记本电脑",
+    "No matches": "无匹配项",
     "Save on Desktop": "存储到桌面",
     "New screenshots show up as icons on the desktop": "新截屏会以图标形式出现在桌面上",
     "Login screen": "登录屏幕",

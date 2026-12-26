@@ -19,6 +19,7 @@ Item {
     property real sw: 1920
     property real sh: 1080
     property Item wallItem: null
+    property bool preview: false            // in the gallery: the still wallpaper, not one more video
         Component {
             id: weatherVisual
             WeatherWidget {
@@ -43,7 +44,7 @@ Item {
                 glassReady: host.glassState === "ready" && (!host.hub || host.hub.wallpaperReady)
                 shaderUrl: "file://" + host.glassShaderOut
                 wallUrl: host.fileUrl(host.wallpaperFor(v.sname))
-                wallVideo: host.liveWallVideo
+                wallVideo: v.preview ? "" : host.liveWallVideo
                 wallItem: v.wallItem
                 wallPaused: host.liveWallPaused
                 screenW: v.sw
@@ -74,7 +75,7 @@ Item {
                 glassReady: host.glassState === "ready" && (!host.hub || host.hub.wallpaperReady)
                 shaderUrl: "file://" + host.glassShaderOut
                 wallUrl: host.fileUrl(host.wallpaperFor(v.sname))
-                wallVideo: host.liveWallVideo
+                wallVideo: v.preview ? "" : host.liveWallVideo
                 wallItem: v.wallItem
                 wallPaused: host.liveWallPaused
                 screenW: v.sw
@@ -106,7 +107,7 @@ Item {
                 glassReady: host.glassState === "ready" && (!host.hub || host.hub.wallpaperReady)
                 shaderUrl: "file://" + host.glassShaderOut
                 wallUrl: host.fileUrl(host.wallpaperFor(v.sname))
-                wallVideo: host.liveWallVideo
+                wallVideo: v.preview ? "" : host.liveWallVideo
                 wallItem: v.wallItem
                 wallPaused: host.liveWallPaused
                 screenW: v.sw
@@ -166,7 +167,7 @@ Item {
                 glassReady: host.glassState === "ready" && (!host.hub || host.hub.wallpaperReady)
                 shaderUrl: "file://" + host.glassShaderOut
                 wallUrl: host.fileUrl(host.wallpaperFor(v.sname))
-                wallVideo: host.liveWallVideo
+                wallVideo: v.preview ? "" : host.liveWallVideo
                 wallItem: v.wallItem
                 wallPaused: host.liveWallPaused
                 screenW: v.sw
@@ -207,12 +208,43 @@ Item {
                 editing: host.editing
             }
         }
+        Component {
+            id: cardVisual
+            CardWidget {
+                accentTint: host.accentTintVec
+                scaleF: host.widgetScale
+                style: wstyle
+                size: wsize
+                mode: wmode
+                content: host.extra.comp(v.wtype)
+                fam: host.fontFamily
+                screenX: v.sx; screenY: v.sy
+                glassReady: host.glassState === "ready" && (!host.hub || host.hub.wallpaperReady)
+                shaderUrl: "file://" + host.glassShaderOut
+                wallUrl: host.fileUrl(host.wallpaperFor(v.sname))
+                wallVideo: v.preview ? "" : host.liveWallVideo
+                wallItem: v.wallItem
+                wallPaused: host.liveWallPaused
+                screenW: v.sw
+                screenH: v.sh
+                glassOpacity: host.glassOpacity
+                glassBlur: host.glassBlur
+                glassLiquid: host.glassLiquid
+                glassRim: host.glassRim
+                borderTint: host.borderTint
+                glassGrain: host.glassGrain
+                darkGlass: host.darkGlass
+                editing: host.editing
+                onGlassFailed: host.glassState = "failed"
+            }
+        }
         Loader {
             id: visual
             anchors.fill: parent
             sourceComponent: wtype === "calendar" ? calendarVisual
                            : (wtype === "clock" ? clockVisual
                            : (wtype === "player" ? playerVisual
-                           : (wtype === "image" ? imageVisual : weatherVisual)))
+                           : (wtype === "image" ? imageVisual
+                           : (host.extra.comp(wtype) ? cardVisual : weatherVisual))))
         }
 }

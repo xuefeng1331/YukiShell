@@ -1991,7 +1991,7 @@ Scope {
     readonly property string activeAppId: activeTl ? (activeTl.appId || "") : ""
     readonly property string appName: {
         if (activeAppId === "") return I18n.tr("Desktop");
-        if (activeAppId === "org.quickshell") return (activeTl.title === "Clock" || activeTl.title === "App Store") ? I18n.tr(activeTl.title)
+        if (activeAppId === "org.quickshell") return ["Clock", "App Store", "Widget Gallery"].indexOf(activeTl.title) >= 0 ? I18n.tr(activeTl.title)
                                                      : (activeTl.title === "YukiShell Settings" ? I18n.tr("System Settings") : "YukiShell");
         var e = lookup(activeAppId);
         return e ? e.name : activeAppId;

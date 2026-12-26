@@ -1,6 +1,17 @@
 .pragma library
 
 var strings = {
+    "No batteries": "Không có pin",
+    "Write a note": "Viết ghi chú",
+    "No reminders": "Không có lời nhắc",
+    "Widget Gallery": "Thư viện tiện ích",
+    "Edit Widgets…": "Sửa tiện ích…",
+    "Add Widget": "Thêm tiện ích",
+    "Batteries": "Pin",
+    "Photos": "Ảnh",
+    "Stocks": "Cổ phiếu",
+    "Laptop": "Máy tính xách tay",
+    "No matches": "Không tìm thấy",
     "Save on Desktop": "Lưu trên màn hình nền",
     "New screenshots show up as icons on the desktop": "Ảnh chụp mới hiện thành biểu tượng trên màn hình nền",
     "Login screen": "Màn hình đăng nhập",

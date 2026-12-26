@@ -77,11 +77,13 @@ Scope {
 
     // is the widgets host in edit mode? Then it must receive the pointer, not us.
     readonly property bool widgetsEditing: hub && hub.widgets ? hub.widgets.editing : false
-    // a Player widget's button area (the only part of the widgets layer that takes clicks); 0 when not on this screen
-    function playerRect(screenName, i, k) {
-        var wd = hub ? hub.widgets : null;
-        if (!wd || !isMainScreen(screenName)) return 0;
-        return wd.pr(i, k);
+    // cut out of the desktop's own click area: the widgets that take clicks live in the widgets window
+    component WidgetHole: Region {
+        property string on: ""
+        property int i: 0
+        readonly property var r: root.hub && root.hub.widgets && root.isMainScreen(on) ? root.hub.widgets.clickRect(i) : [0, 0, 0, 0]
+        x: r[0]; y: r[1]; width: r[2]; height: r[3]
+        intersection: Intersection.Subtract
     }
 
     Process {
@@ -637,15 +639,19 @@ Scope {
                                          : (root.df && root.df.enabled ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None)
 
             // The whole screen takes the pointer (empty desktop: selection rectangle, right-click menu) EXCEPT
-            //   * a Player widget's buttons, which live in the widgets window and still have to be clickable, and
+            //   * the widgets that take clicks (Player, Notes, Reminders...), which live in the widgets window, and
             //   * everything, while the widgets are being edited (the widgets window needs the pointer then).
             mask: Region {
                 item: root.widgetsEditing ? null : iconLayer
                 regions: [
-                    Region { item: pr0; intersection: Intersection.Subtract },
-                    Region { item: pr1; intersection: Intersection.Subtract },
-                    Region { item: pr2; intersection: Intersection.Subtract },
-                    Region { item: pr3; intersection: Intersection.Subtract }
+                    WidgetHole { on: w.modelData.name; i: 0 },
+                    WidgetHole { on: w.modelData.name; i: 1 },
+                    WidgetHole { on: w.modelData.name; i: 2 },
+                    WidgetHole { on: w.modelData.name; i: 3 },
+                    WidgetHole { on: w.modelData.name; i: 4 },
+                    WidgetHole { on: w.modelData.name; i: 5 },
+                    WidgetHole { on: w.modelData.name; i: 6 },
+                    WidgetHole { on: w.modelData.name; i: 7 }
                 ]
             }
 
@@ -690,6 +696,7 @@ Scope {
                 else root.clearSelection();
                 dctx.show(it, mx, my);
             }
+            Connections { target: root.wgrid; enabled: root.isMainScreen(w.modelData.name); function onMenuAsked(x, y) { w.contextAt(x, y); } }
             // a window of this screen's workspace at this point (the desktop, under the windows, never gets clicks there)
             function windowAt(mx, my) {
                 var mon = Hyprland.monitorFor(modelData), ws = mon && mon.activeWorkspace ? mon.activeWorkspace.id : -1;
@@ -804,12 +811,6 @@ Scope {
                     Component.onDestruction: if (root.df) { root.df.focused = false; root.df.hovered = false; }
                 }
                 HoverHandler { onHoveredChanged: if (root.df) root.df.hovered = hovered }
-
-                // hit areas of the Player widgets' buttons, cut out of the mask above
-                Item { id: pr0; x: root.playerRect(w.modelData.name, 0, 0); y: root.playerRect(w.modelData.name, 0, 1); width: root.playerRect(w.modelData.name, 0, 2); height: root.playerRect(w.modelData.name, 0, 3) }
-                Item { id: pr1; x: root.playerRect(w.modelData.name, 1, 0); y: root.playerRect(w.modelData.name, 1, 1); width: root.playerRect(w.modelData.name, 1, 2); height: root.playerRect(w.modelData.name, 1, 3) }
-                Item { id: pr2; x: root.playerRect(w.modelData.name, 2, 0); y: root.playerRect(w.modelData.name, 2, 1); width: root.playerRect(w.modelData.name, 2, 2); height: root.playerRect(w.modelData.name, 2, 3) }
-                Item { id: pr3; x: root.playerRect(w.modelData.name, 3, 0); y: root.playerRect(w.modelData.name, 3, 1); width: root.playerRect(w.modelData.name, 3, 2); height: root.playerRect(w.modelData.name, 3, 3) }
 
                 // ── the one pointer handler: select, marquee, drag, open, menu ──
                 MouseArea {
@@ -1096,7 +1097,7 @@ Scope {
                             var a = dctx.app, hasDir = a.selectedItems().some(function (x) { return x.isDir; });
                             if (it && it.widget) return [{ t: "Widget Settings\u2026", k: "widgets" }];
                             if (!it) return [{ t: "New Folder", k: "newfolder" }, { t: "Add Folder to Desktop\u2026", k: "link" },
-                                             { t: "sep" }, { t: "Desktop Settings\u2026", k: "settings" }, { t: "Change Wallpaper\u2026", k: "wallpaper" }];
+                                             { t: "sep" }, { t: "Edit Widgets\u2026", k: "editwidgets" }, { t: "Desktop Settings\u2026", k: "settings" }, { t: "Change Wallpaper\u2026", k: "wallpaper" }];
                             var m = [{ t: "Open", k: "open" }];
                             if (a.selectionCount <= 1) { m.push({ t: "Quick Preview", k: "ql" }); m.push({ t: "Rename\u2026", k: "rename" }); }
                             if (hasDir) { m.push({ t: "sep" }); m.push({ t: "colors" }); m.push({ t: "Folder Icon\u2026", k: "glyph" }); m.push({ t: "Folder Emoji\u2026", k: "emoji" }); }
@@ -1164,6 +1165,7 @@ Scope {
                             else if (k === "link") linkSheet.begin();
                             else if (k === "settings" && a.dock) a.dock.openPrefs("dock");
                             else if (k === "widgets" && a.dock) a.dock.openPrefs("widgets");
+                            else if (k === "editwidgets" && a.wgrid) { a.wgrid.editing = true; a.wgrid.openGallery(); }
                             else if (k === "glyph") glyphSheet.begin(sel.filter(function (s2) { return s2.isDir; }).map(function (s2) { return s2.path; }));
                             else if (k === "emoji") emojiSheet.begin(sel.filter(function (s2) { return s2.isDir; }));
                             else if (k.indexOf("color:") === 0) {

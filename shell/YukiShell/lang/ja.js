@@ -1,6 +1,17 @@
 .pragma library
 
 var strings = {
+    "No batteries": "バッテリーなし",
+    "Write a note": "メモを書く",
+    "No reminders": "リマインダーなし",
+    "Widget Gallery": "ウィジェットギャラリー",
+    "Edit Widgets…": "ウィジェットを編集…",
+    "Add Widget": "ウィジェットを追加",
+    "Batteries": "バッテリー",
+    "Photos": "写真",
+    "Stocks": "株価",
+    "Laptop": "ノートパソコン",
+    "No matches": "一致なし",
     "Save on Desktop": "デスクトップに保存",
     "New screenshots show up as icons on the desktop": "新しいスクリーンショットがデスクトップにアイコンとして表示されます",
     "Login screen": "ログイン画面",

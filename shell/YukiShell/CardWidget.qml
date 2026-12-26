@@ -218,7 +218,7 @@ Item {
 
     Loader {
         id: body
-        readonly property var ctx: ({ size: w.isSmall ? "s" : (w.isMedium ? "m" : "l"), fg: w.fg, fg2: w.fgSub, mono: false, dark: w.dark })
+        readonly property var ctx: ({ size: w.isSmall ? "s" : (w.isMedium ? "m" : "l"), fg: w.fg, fg2: w.fgSub, mono: w.style === "liquid", dark: w.dark })
         x: 16 * w.s; y: 14 * w.s
         width: (w.width / w.s - 32) ; height: (w.height / w.s - 28)
         scale: w.s; transformOrigin: Item.TopLeft
