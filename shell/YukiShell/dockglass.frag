@@ -52,16 +52,18 @@ vec3 blurredDisp(vec2 pItem, vec2 disp, float disperse, float rad)
     float rot = ign(gl_FragCoord.xy) * 6.2831853;
     vec3  acc = vec3(0.0);
     float wsum = 0.0;
+    bool  flatGlass = dot(disp, disp) < 1e-6;   // no bend: red, green and blue all read the same spot, so read it once
     for (int i = 0; i < TAPS; ++i) {
         float fi = float(i) + 0.5;
         float r  = sqrt(fi / float(TAPS));
         float a  = fi * GOLDEN + rot;
         float w  = exp(-2.2 * r * r);
         vec2  o  = vec2(cos(a), sin(a)) * r * R;
-        vec3  c;
-        c.r = backdropLod(pItem + o + disp * (1.0 + disperse), lod).r;
-        c.g = backdropLod(pItem + o + disp,                    lod).g;
-        c.b = backdropLod(pItem + o + disp * (1.0 - disperse), lod).b;
+        vec3  c = backdropLod(pItem + o + disp, lod);
+        if (!flatGlass) {
+            c.r = backdropLod(pItem + o + disp * (1.0 + disperse), lod).r;
+            c.b = backdropLod(pItem + o + disp * (1.0 - disperse), lod).b;
+        }
         acc  += c * w;
         wsum += w;
     }

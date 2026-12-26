@@ -54,16 +54,18 @@ vec3 blurredDisp(vec2 pItem, vec2 disp, float disperse, float rad)
     float rot = ign(gl_FragCoord.xy) * 6.2831853;
     vec3  acc = vec3(0.0);
     float wsum = 0.0;
+    bool  flatGlass = dot(disp, disp) < 1e-6;   // no bend: red, green and blue all read the same spot, so read it once
     for (int i = 0; i < TAPS; ++i) {
         float fi = float(i) + 0.5;
         float r  = sqrt(fi / float(TAPS));
         float a  = fi * GOLDEN + rot;
         float w  = exp(-2.2 * r * r);
         vec2  o  = vec2(cos(a), sin(a)) * r * R;
-        vec3  c;
-        c.r = backdropLod(pItem + o + disp * (1.0 + disperse), lod).r;
-        c.g = backdropLod(pItem + o + disp,                    lod).g;
-        c.b = backdropLod(pItem + o + disp * (1.0 - disperse), lod).b;
+        vec3  c = backdropLod(pItem + o + disp, lod);
+        if (!flatGlass) {
+            c.r = backdropLod(pItem + o + disp * (1.0 + disperse), lod).r;
+            c.b = backdropLod(pItem + o + disp * (1.0 - disperse), lod).b;
+        }
         acc  += c * w;
         wsum += w;
     }
@@ -145,7 +147,12 @@ void main()
     // eased toward a ceiling (~4.4:1 for white). Clear glass (tintMix 0: switch knobs, lenses) is left alone
     float lb = dot(col, vec3(0.2126, 0.7152, 0.0722));
     float lc = lb <= 0.32 ? lb : 0.32 + 0.12 * (1.0 - exp(-(lb - 0.32) / 0.12));
-    col *= mix(1.0, lc / max(lb, 1e-3), dark * step(0.001, tintMix));
+    // take the light away but leave the colour in; the last step keeps it no brighter than plain dimming, for the text
+    vec3 rich = col + (lc - lb);
+    vec3 was  = max(col * (lc / max(lb, 1e-3)), 0.0);
+    vec3 now  = max(rich, 0.0);
+    rich *= min(1.0, sqrt(dot(was * was, vec3(0.2126, 0.7152, 0.0722)) / max(dot(now * now, vec3(0.2126, 0.7152, 0.0722)), 1e-4)));
+    col = mix(col, rich, dark * step(0.001, tintMix));
     col += mix(0.055, 0.020, dark);
 
     float ty = clamp((q.y + hs.y) / glassSize.y, 0.0, 1.0);
