@@ -118,13 +118,21 @@ Item {
     property int photoIdx: 0
     readonly property string photo: photoList.length ? photoList[photoIdx % photoList.length] : ""
     readonly property bool wantsPhotos: root.wants("photos")
+    onWantsPhotosChanged: if (wantsPhotos) photoFind.running = true
+    // the one on show was deleted, moved or edited: look again. One that can't be shown is skipped
+    FileView { path: root.photo; preload: false; watchChanges: true; printErrors: false; onFileChanged: photoFind.running = true }
+    function photoSkip(p) { photoList = photoList.filter(function (x) { return x !== p; }); }
     Process {
-        running: root.wantsPhotos
+        id: photoFind
         command: ["sh", "-c", "find -L \"$HOME/Pictures\" -maxdepth 4 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) "
             + "! -ipath '*screenshot*' ! -ipath '*/Wallpapers/*' ! -ipath '*/.cache/*' -size +60k 2>/dev/null | shuf -n 60"]
         stdout: StdioCollector { onStreamFinished: root.photoList = text.split("\n").filter(function (x) { return x !== ""; }) }
     }
-    Timer { interval: 15 * 60 * 1000; repeat: true; running: root.wantsPhotos && !root.asleep; onTriggered: root.photoIdx++ }
+    Timer {   // when all of them were shown, or there are none yet, look for new ones
+        interval: root.photoList.length > 0 ? 15 * 60 * 1000 : 30 * 1000
+        repeat: true; running: root.wantsPhotos && !root.asleep
+        onTriggered: if (++root.photoIdx >= root.photoList.length) { root.photoIdx = 0; photoFind.running = true; }
+    }
 
     readonly property var batteries: {
         var out = [], ds = UPower.devices.values;
@@ -331,6 +339,7 @@ Item {
                 id: pImg
                 anchors.fill: parent
                 source: root.photo !== "" ? "file://" + root.photo : ""
+                onStatusChanged: if (status === Image.Error) Qt.callLater(root.photoSkip, root.photo)
                 fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true
                 sourceSize: Qt.size(720, 720)
                 opacity: status === Image.Ready ? 1 : 0
