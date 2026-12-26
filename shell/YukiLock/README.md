@@ -1,41 +1,44 @@
-# YukiLock Hyprland IPC integration
+# YukiLock, the lock screen
 
-YukiLock has a dedicated Quickshell IPC endpoint, `lockscreen.lock`. The helper `lock-via-ipc.sh` makes the keybind self-starting: it starts an IPC-capable YukiLock instance if needed, waits for it to become ready, then requests the lock. Each lock process exits after unlock; the helper starts a fresh one for the next lock because a Wayland session-lock object should not be reused.
+YukiLock runs as its own Quickshell config, so if the shell crashes, your lock screen doesn't.
+
+`lock-via-ipc.sh` is what the lock key runs. It starts YukiLock if it isn't running, waits until it's ready, then locks. After you
+unlock, that YukiLock closes and a fresh one starts for next time. (Wayland doesn't like it when you reuse an old lock.)
 
 ## Install
 
-Copy this `YukiLock` directory to `~/.config/quickshell/YukiLock/` so `shell.qml` is at `~/.config/quickshell/YukiLock/shell.qml`.
+Copy this `YukiLock` folder to `~/.config/quickshell/YukiLock/`, so that `shell.qml` is at `~/.config/quickshell/YukiLock/shell.qml`.
 
-To lock before suspend (including the usual laptop lid-close action), run:
+To lock before the PC goes to sleep (closing the laptop lid too), run:
 
 ```sh
 sh ~/.config/quickshell/YukiLock/enable-sleep-lock.sh
 ```
 
-The YukiShell Hyprland module runs this setup automatically at compositor startup. It adds YukiLock to Hypridle's
-`before_sleep_cmd`, keeps any existing Hypridle settings and pre-sleep command, creates a one-time backup of the
-original config, and restarts Hypridle to apply the change. This covers lid close when the system's logind policy
-actually suspends on lid close; if lid close is configured to do nothing, change that system power policy too.
+If you use YukiShell, this already runs when Hyprland starts. It adds YukiLock to Hypridle's `before_sleep_cmd`, keeps your other
+Hypridle settings and your own sleep command, makes a backup of the file once, and restarts Hypridle. If closing the lid does nothing
+on your laptop, that's a system power setting (logind). Change it there.
 
-In your Lua-driven Hyprland config, add:
+Then add a key to your Hyprland Lua config:
 
 ```lua
 hl.bind("SUPER + L", hl.dsp.exec_cmd("sh ~/.config/quickshell/YukiLock/lock-via-ipc.sh"))
 ```
 
-This uses the `hl.bind` / `hl.dsp.exec_cmd` style. Change `SUPER + L` if that key is already used, and adjust the helper path if you installed YukiLock elsewhere.
+If `SUPER + L` is already taken, pick another one. If you put YukiLock somewhere else, change the path too.
 
-Spotify tracks that expose a Spotify track URI or `open.spotify.com/track/...` URL can use the track's looping Canvas
-video as the animated background in expanded artwork mode. Other tracks continue to use their album artwork.
+Spotify songs can play their looping Canvas video behind the big artwork, if the player gives a Spotify track link. Other songs just
+use the album cover.
 
-## Direct IPC
+## Locking without the helper
 
-If an IPC-capable YukiLock instance is currently running, the direct IPC command is:
+If YukiLock is already running and waiting, you can also lock with:
 
 ```sh
 qs -c YukiLock ipc call lockscreen lock
 ```
 
-The helper launches the IPC-capable process with `YUKILOCK_DAEMON=1`. Existing setups that run `qs -c YukiLock` directly (for example from `lock-via-ipc.sh`/hypridle) keep the original one-shot behavior: the session locks immediately and YukiLock exits after unlock.
+The helper starts that waiting YukiLock with `YUKILOCK_DAEMON=1`. If you run plain `qs -c YukiLock`, it locks right away and closes
+after you unlock, same as always.
 
-Preview mode is unchanged: `YUKILOCK_PREVIEW=1 qs -c YukiLock` opens the visual preview and does not request a real lock.
+Only want to look at it? `YUKILOCK_PREVIEW=1 qs -c YukiLock` opens it in a window and locks nothing.
