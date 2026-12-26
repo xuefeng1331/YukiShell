@@ -586,5 +586,6 @@ MIT, see [LICENSE](LICENSE).
 - **[雪風 (@xuefeng1331)](https://github.com/xuefeng1331)**: YukiShell, YukiLock and the rice
 - **[Rickky (@0-ss)](https://github.com/0-ss)**: made [MacShell](https://github.com/0-ss/MacShell), where the menu bar, Dock, Liquid Glass and widgets come from
 - **[vSuol (@vsoultann)](https://github.com/vsoultann)**: worked on MacShell, made the Settings app
+- **[Mohammad Amara (@MasterKPG)](https://github.com/MasterKPG)**: made [rust-glass](https://github.com/MasterKPG/rust-glass), which gave me the ideas for the faster, more colourful glass
 
 Their copyright notice is still in the license. The Open Runde fonts, GitHub's gemoji data and the icons have their own licenses.
