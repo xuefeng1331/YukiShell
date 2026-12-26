@@ -1,6 +1,13 @@
 .pragma library
 
 var strings = {
+    "Couldn't get exchange rates": "환율을 가져올 수 없습니다",
+    "Getting exchange rates…": "환율 가져오는 중…",
+    "Currency": "통화",
+    "Couldn't reach the dictionary": "사전에 연결할 수 없습니다",
+    "No definition found": "정의를 찾을 수 없습니다",
+    "Convert money. $, €, 100k and names like euros work too": "통화를 환산합니다. $, €, 100k, euros 같은 이름도 됩니다",
+    "Look an English word up in an online dictionary": "영어 단어를 온라인 사전에서 찾습니다",
     "Reply": "답장",
     "Forget": "지우기",
     "Forget?": "지울까요?",

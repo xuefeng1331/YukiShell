@@ -1,6 +1,13 @@
 .pragma library
 
 var strings = {
+    "Couldn't get exchange rates": "無法取得匯率",
+    "Getting exchange rates…": "正在取得匯率…",
+    "Currency": "貨幣",
+    "Couldn't reach the dictionary": "無法連接字典",
+    "No definition found": "找不到釋義",
+    "Convert money. $, €, 100k and names like euros work too": "貨幣換算。也支援 $、€、100k 和 euros 等名稱",
+    "Look an English word up in an online dictionary": "在線上字典查英文單字",
     "Reply": "回覆",
     "Forget": "忘記",
     "Forget?": "確定忘記？",

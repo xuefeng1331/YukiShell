@@ -1,6 +1,13 @@
 .pragma library
 
 var strings = {
+    "Couldn't get exchange rates": "Не удалось получить курсы валют",
+    "Getting exchange rates…": "Получение курсов валют…",
+    "Currency": "Валюта",
+    "Couldn't reach the dictionary": "Словарь недоступен",
+    "No definition found": "Определение не найдено",
+    "Convert money. $, €, 100k and names like euros work too": "Перевод валют. Понимает $, €, 100k и названия вроде euros",
+    "Look an English word up in an online dictionary": "Найти английское слово в онлайн-словаре",
     "Reply": "Ответить",
     "Forget": "Забыть",
     "Forget?": "Забыть?",

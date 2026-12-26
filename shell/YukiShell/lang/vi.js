@@ -1,6 +1,13 @@
 .pragma library
 
 var strings = {
+    "Couldn't get exchange rates": "Không lấy được tỷ giá",
+    "Getting exchange rates…": "Đang lấy tỷ giá…",
+    "Currency": "Tiền tệ",
+    "Couldn't reach the dictionary": "Không kết nối được từ điển",
+    "No definition found": "Không tìm thấy định nghĩa",
+    "Convert money. $, €, 100k and names like euros work too": "Đổi tiền. Dùng được cả $, €, 100k và tên như euros",
+    "Look an English word up in an online dictionary": "Tra từ tiếng Anh trong từ điển trực tuyến",
     "Reply": "Trả lời",
     "Forget": "Quên",
     "Forget?": "Quên?",

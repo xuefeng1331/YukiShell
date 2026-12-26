@@ -80,6 +80,7 @@ import "EmojiData.js" as EmojiData
 import "Tile.js" as Tile
 import "NotifGroups.js" as NotifGroups
 import "Otp.js" as Otp
+import "Lookup.js" as Lookup
 import "I18n.js" as I18n
 import "Fonts.js" as Fonts
 import "ColorUtil.js" as ColorUtil
@@ -3901,6 +3902,75 @@ Scope {
         var shown=String(Number(result.toPrecision(7)));   // copied as shown, not 3.1068559611866697
         return {title:shown+" "+m[3].toLowerCase(),sub:I18n.tr("Unit conversion"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",shown]);}};
     }
+    // money: one table of rates for everything, fetched at most twice a day; the last one still answers offline
+    property var rates: null
+    property string ratesDay: ""
+    property bool ratesFailed: false
+    function loadRates() { if (!ratesProc.running) ratesProc.running = true; }
+    Process {
+        id: ratesProc
+        command: ["sh", "-c", "f=\"$HOME/.cache/yukishell/rates.json\"; mkdir -p \"${f%/*}\"; [ -n \"$(find \"$f\" -mmin -720 2>/dev/null)\" ] || "
+            + "{ curl -fsS --max-time 8 https://open.er-api.com/v6/latest/USD -o \"$f.tmp\" && mv -f \"$f.tmp\" \"$f\"; } 2>/dev/null; cat \"$f\" 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var d = null;
+                try { d = JSON.parse(text); } catch (e) {}
+                root.ratesFailed = !(d && d.rates && d.rates.USD);
+                if (root.ratesFailed) return;
+                root.ratesDay = new Date(d.time_last_update_unix * 1000).toLocaleDateString(I18n.locale(), "d MMM");
+                root.rates = d.rates;
+            }
+        }
+    }
+    Timer { interval: 6 * 3600 * 1000; repeat: true; running: root.rates !== null; onTriggered: root.rates = null }
+    function moneyItem(q) {
+        var m = Lookup.money(q);
+        if (!m) return null;
+        if (!rates) {
+            if (!ratesFailed) Qt.callLater(loadRates);
+            return { title: ratesFailed ? I18n.tr("Couldn't get exchange rates") : I18n.tr("Getting exchange rates\u2026"), sub: I18n.tr("Currency"), glyph: "calc",
+                     fill: q, run: function () {} };
+        }
+        var v = Lookup.convert(m, rates);
+        if (v === null) return null;
+        var shown = Lookup.amountText(v, m.to);
+        return { title: shown + " " + m.to, sub: ratesDay + " \u00b7 exchangerate-api.com", glyph: "calc", run: function () { Quickshell.execDetached(["wl-copy", shown.replace(/,/g, "")]); } };
+    }
+
+    // "define word": only then does a word go to the online dictionary
+    property string dictWord: ""
+    property var dictFound: null
+    property bool dictFailed: false
+    function dictLook(q) {
+        var w = Lookup.word(q);
+        ratesFailed = false;   // typing again tries again
+        if (w === dictWord) return;
+        dictWord = w; dictFound = null; dictFailed = false;
+        dictProc.running = false;
+        if (w !== "") dictWait.restart(); else dictWait.stop();
+    }
+    Timer { id: dictWait; interval: 450; onTriggered: { dictProc.asked = root.dictWord; dictProc.running = true; } }
+    Process {
+        id: dictProc
+        property string asked: ""
+        command: ["curl", "-gsS", "--max-time", "8", "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(asked)]
+        stdout: StdioCollector { onStreamFinished: if (dictProc.asked === root.dictWord && text !== "") root.dictFound = Lookup.definitions(text) }
+        onExited: code => { if (code !== 0 && asked === root.dictWord) root.dictFailed = true; }
+    }
+    function dictItems(w) {
+        var d = dictFound, none = function () {};
+        if (!d || d.list.length === 0)
+            return [{ title: dictFailed ? I18n.tr("Couldn't reach the dictionary") : (d ? I18n.tr("No definition found") : I18n.tr("Looking up\u2026")), sub: w, glyph: "doc", fill: "define " + w, run: none }];
+        return d.list.map(function (x, i) {
+            return { title: x[1], sub: i === 0 && d.phonetic !== "" ? x[0] + "  " + d.phonetic : x[0], glyph: "doc", wrap: true, run: function () { Quickshell.execDetached(["wl-copy", x[1]]); } };
+        });
+    }
+    function settingsItems(q) {
+        var w = root.hub ? root.hub.dock : null;
+        return !w || q.length < 3 ? [] : w.findPrefs(q).slice(0, 3).map(function (p) {
+            return { title: p.name, sub: I18n.tr("System Settings"), glyph: "gear", run: function () { root.hub.dock.openPrefs(p.id); } };
+        });
+    }
     function windowItems(q) {
         var out=[], s=(q||"").trim().toLowerCase(); if(!s)return out;
         var ts=Hyprland.toplevels.values;
@@ -3940,6 +4010,8 @@ Scope {
             h("12*(3+4)", I18n.tr("Calculator: + - * / % and ( ). x or × multiplies, ÷ divides"), "calc", "12*(3+4)"),
             h("=10-3", I18n.tr("Start with = to always calculate. Decimals use a dot (2.5), commas group thousands (1,000)"), "calc", "=10-3"),
             h("5 km in mi", I18n.tr("Convert units: a number, a unit, in or to, then another unit"), "calc", "5 km in mi"),
+            h("100 usd in vnd", I18n.tr("Convert money. $, \u20ac, 100k and names like euros work too"), "calc", "100 usd in vnd"),
+            h("define serendipity", I18n.tr("Look an English word up in an online dictionary"), "doc", "define serendipity"),
             h("nm  um  mm  cm  m  km  in  ft  yd  mi  nmi", I18n.tr("Length units. Long names work too: inches, miles, meters"), "calc", "1 mile in km"),
             h("m2  km2  ha  ac  in2  ft2  yd2  mi2", I18n.tr("Area units: square meters (m2 or m²), hectares, acres, square feet"), "calc", "1 ac in m2"),
             h("mg  g  kg  t  oz  lb  st", I18n.tr("Weight units: milligram, gram, kilogram, tonne, ounce, pound, stone"), "calc", "2 lbs in kg"),
@@ -3970,11 +4042,13 @@ Scope {
             out=fileItems(fq); if(out.length===0) out.push({title:fileSearchPending?I18n.tr("Searching files…"):I18n.tr("No matching files"),sub:I18n.tr("Files"),glyph:"folder",run:function(){}});
             return out;
         }
+        if (Lookup.word(s) !== "") return dictItems(Lookup.word(s));
         if(s.length>0) out=appItems(q,4);
-        var cv=conversion(s); if(cv) out.unshift(cv);
+        var cv=conversion(s)||moneyItem(s); if(cv) out.unshift(cv);
         else { var expr=s.replace(/^=\s*/,""); var v=calcValue(expr); if(v!==null && (s.charAt(0)==="=" || /[+*/%xX×÷()]/.test(s) || (/[\d)]\s*-\s*[\d(.]/.test(s) && !/^\d{4}-\d\d?-\d\d?$/.test(s)))) { var vs=String(Number(v.toPrecision(10))); out.unshift({title:vs,sub:I18n.tr("Calculator · Return to copy"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",vs]);}}); } }   // copies what it shows: 0.1+0.2 copied 0.30000000000000004
         var wins=windowItems(q); for(var j=0;j<wins.length&&out.length<6;j++)out.push(wins[j]);
         var acts=actionItems(q); for(var k=0;k<acts.length&&out.length<6;k++)if((" "+acts[k].title.toLowerCase()).indexOf(" "+s)>=0)out.push(acts[k]);   // any word: "set" finds System Settings
+        var pages=settingsItems(s); for(var n=0;n<pages.length&&out.length<8;n++)out.push(pages[n]);
         out=out.slice(0,8);
         if(fileQueryFor(s)!=="") out=out.concat(fileItems(s,5));   // and files, as macOS does
         return out;
@@ -11364,6 +11438,7 @@ Scope {
                                     ui.spQuery = text; ui.spSel = 0; ui.armed = "";
                                     var fq = ui.spMode === "files" ? text.trim().toLowerCase() : (ui.spMode === "home" ? root.fileQueryFor(text) : "");
                                     if (fq !== "" && fq !== root.fileQuery) root.updateFileSearch(fq);
+                                    root.dictLook(ui.spMode === "home" ? text : "");
                                 }
                                 Keys.onPressed: event => ui.spKey(event)
                             }
@@ -11615,9 +11690,11 @@ Scope {
                                         width: rr.twoLine ? parent.width - 54 - 16
                                                : parent.width - 54 - 16 - Math.min(rowSub.implicitWidth, parent.width * 0.4) - 12
                                         elide: Text.ElideRight
+                                        wrapMode: rr.modelData && rr.modelData.wrap ? Text.WordWrap : Text.NoWrap
+                                        maximumLineCount: wrapMode === Text.WordWrap ? 2 : 1
                                         text: rr.armedNow ? I18n.tr("Press Return again to confirm") : (rr.modelData ? rr.modelData.title : "")
                                         color: rr.sel ? resPanel.selInk : spotPal.fg
-                                        font.family: root.fontForWeight(Font.Normal, spotPal.fam); font.pixelSize: 14
+                                        font.family: root.fontForWeight(Font.Normal, spotPal.fam); font.pixelSize: wrapMode === Text.WordWrap ? 13 : 14
                                     }
                                     Text {
                                         id: rowSub

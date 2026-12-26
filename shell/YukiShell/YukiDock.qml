@@ -5878,6 +5878,17 @@ Scope {
     Timer { id: leaveTimer; interval: root.leaveMs + 30; onTriggered: root.rebuild() }
     property string lastSig: ""
 
+    // Spotlight: Settings pages by name (also in your language), then by what is on them
+    function findPrefs(q) {
+        var a = [], b = [];
+        for (var i = 0; settingsEnabled && i < prefsWindow.panes.length; i++) {
+            if (!prefsWindow.available(i)) continue;
+            var p = prefsWindow.panes[i], n = I18n.tr(p.name);
+            if ((" " + p.name + " " + n).toLowerCase().indexOf(" " + q) >= 0) a.push({ id: p.id, name: n });
+            else if ((" " + p.keys).indexOf(" " + q) >= 0) b.push({ id: p.id, name: n });
+        }
+        return a.concat(b);
+    }
     function openPrefs(pane) {
         if (!settingsEnabled) return;
         var i = prefsWindow.paneIndex(pane !== undefined && pane !== "" ? pane : "general");

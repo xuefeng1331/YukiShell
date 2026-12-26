@@ -1,6 +1,13 @@
 .pragma library
 
 var strings = {
+    "Couldn't get exchange rates": "為替レートを取得できませんでした",
+    "Getting exchange rates…": "為替レートを取得中…",
+    "Currency": "通貨",
+    "Couldn't reach the dictionary": "辞書に接続できませんでした",
+    "No definition found": "定義が見つかりません",
+    "Convert money. $, €, 100k and names like euros work too": "通貨を換算します。$、€、100k、euros などの名前も使えます",
+    "Look an English word up in an online dictionary": "英単語をオンライン辞書で調べます",
     "Reply": "返信",
     "Forget": "削除",
     "Forget?": "削除しますか？",
