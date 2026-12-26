@@ -2053,8 +2053,11 @@ Scope {
         osdVisible = true;
         osdTimer.restart();
     }
-    onVolumeChanged: showOsd("volume", muted ? 0 : volume)
-    onMutedChanged: showOsd("volume", muted ? 0 : volume)
+    property real sinkSince: 0   // Quickshell drops the default sink for ~0.1 s when a short-lived audio client quits (Steam's Wine helper); its comeback isn't a volume change
+    onSinkChanged: sinkSince = Date.now()
+    function volumeMoved() { if (sink && Date.now() - sinkSince > 1000) showOsd("volume", muted ? 0 : volume) }
+    onVolumeChanged: Qt.callLater(volumeMoved)   // later, so onSinkChanged has run whatever order the handlers fire in
+    onMutedChanged: Qt.callLater(volumeMoved)
     Timer { id: osdTimer; interval: 1500; onTriggered: root.osdVisible = false }
     Timer { interval: 1200; running: true; repeat: false; onTriggered: root.osdReady = true }
     function setVolume(v) { osdQuiet("volume", 600); if (sink && sink.audio) { sink.audio.muted = false; sink.audio.volume = Math.max(0, Math.min(1, v)); } }
