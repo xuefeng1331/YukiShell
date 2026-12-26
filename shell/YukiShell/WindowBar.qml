@@ -298,7 +298,7 @@ Scope {
                     id: col
                     x: 10; y: 9
                     spacing: 6
-                    Text {
+                    Text { textFormat: Text.PlainText
                         text: tileMenu.hot ? I18n.tr(root.tileNames[tileMenu.hot]) : I18n.tr("Move & Resize")
                         color: tileMenu.ink; opacity: 0.6
                         font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 11; font.weight: Font.DemiBold
@@ -335,7 +335,7 @@ Scope {
                             }
                         }
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         visible: !!(root.bar && root.activeAddr && root.bar.tilePrev[root.activeAddr])
                         text: I18n.tr("Return to Previous Size")
                         color: backMa.containsMouse && root.dock ? root.dock.accent : tileMenu.ink
@@ -422,7 +422,7 @@ Scope {
                         asynchronous: true; smooth: true
                         source: otitle.e && otitle.e.icon ? Quickshell.iconPath(otitle.e.icon, true) : ""
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         anchors.verticalCenter: parent.verticalCenter
                         text: otitle.e && otitle.e.name ? otitle.e.name : (ow.c ? ow.c.class || "" : "")
                         color: root.darkMode ? "white" : "#1D1D1F"

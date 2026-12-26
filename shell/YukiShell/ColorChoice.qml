@@ -164,7 +164,7 @@ Item {
                         }
                         onAccepted: commit()
                         onEditingFinished: commit()
-                        Text {
+                        Text { textFormat: Text.PlainText
                             visible: field.text === "" && !field.activeFocus
                             anchors.verticalCenter: parent.verticalCenter
                             text: "#0A84FF"
@@ -174,7 +174,7 @@ Item {
                     }
                 }
             }
-            Text {
+            Text { textFormat: Text.PlainText
                 id: hint
                 width: pop.cell * 12 + pop.gap * 11
                 text: I18n.tr("Type a hex code (#0A84FF) or an RGB code (10, 132, 255), or pick a color above.")

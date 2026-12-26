@@ -1236,7 +1236,7 @@ Scope {
                                             }
                                         }
                                     }
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         visible: !mrow.sep && !mrow.colors
                                         x: 11 * dctx.k; anchors.verticalCenter: parent.verticalCenter
                                         text: I18n.tr(mrow.modelData.t)
@@ -1426,14 +1426,14 @@ Scope {
                                     y: Math.round(8 * previewSheet.k)
                                     width: previewSheet.width - x - Math.round(18 * previewSheet.k)
                                     spacing: Math.round(4 * previewSheet.k)
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         width: parent.width
                                         text: previewSheet.item ? (previewSheet.item.isApp ? previewSheet.item.name.replace(/\.desktop$/i, "") : previewSheet.item.name) : ""
                                         color: previewSheet.fg
                                         font.family: root.fam; font.weight: Font.DemiBold; font.pixelSize: Math.max(11, Math.round(15 * previewSheet.k))
                                         wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideMiddle
                                     }
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         width: parent.width
                                         text: previewSheet.item ? root.kindOf(previewSheet.item, root.info) : ""
                                         color: previewSheet.fg2
@@ -1452,14 +1452,14 @@ Scope {
                                             id: pr
                                             required property var modelData
                                             width: parent.width; height: Math.round(20 * previewSheet.k)
-                                            Text {
+                                            Text { textFormat: Text.PlainText
                                                 width: Math.round(88 * previewSheet.k)
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: pr.modelData[0]
                                                 color: previewSheet.fg2
                                                 font.family: root.fam; font.pixelSize: Math.max(9, Math.round(12 * previewSheet.k))
                                             }
-                                            Text {
+                                            Text { textFormat: Text.PlainText
                                                 x: Math.round(92 * previewSheet.k)
                                                 width: parent.width - x
                                                 anchors.verticalCenter: parent.verticalCenter
@@ -1621,7 +1621,7 @@ Scope {
                                                 : ((glyphSheet.tint !== "" && root.colorFolderIcon(glyphSheet.tint) !== "") ? root.colorFolderIcon(glyphSheet.tint)
                                                    : (root.dock && root.dock.iconSrc ? root.dock.iconSrc("folder") : Quickshell.iconPath("folder")))
                                         }
-                                        Text {
+                                        Text { textFormat: Text.PlainText
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             y: Math.round(52 * glyphSheet.k)
                                             width: parent.width - 4; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
@@ -1633,7 +1633,7 @@ Scope {
                                     }
                                 }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 visible: glyphSheet.one
                                 x: Math.round(20 * glyphSheet.k); y: glyphGrid.y + glyphGrid.height + Math.round(4 * glyphSheet.k)
                                 text: I18n.tr("From This Folder")
@@ -1675,7 +1675,7 @@ Scope {
                                                 fillMode: Image.PreserveAspectFit
                                                 source: glyphSheet.thumbs[fcell.modelData] ? root.fileUrl(glyphSheet.thumbs[fcell.modelData]) : root.pathIcon(fcell.modelData)
                                             }
-                                            Text {
+                                            Text { textFormat: Text.PlainText
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 y: Math.round(52 * glyphSheet.k)
                                                 width: parent.width - 4; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
@@ -1688,7 +1688,7 @@ Scope {
                                     }
                                 }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 visible: glyphSheet.one && glyphSheet.listed && glyphSheet.files.length === 0
                                 anchors.centerIn: filesFlick
                                 text: I18n.tr("No files in this folder")
@@ -1702,7 +1702,7 @@ Scope {
                                 radius: Math.round(11 * glyphSheet.k)
                                 color: cpMa.pressed ? (root.darkMode ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(0, 0, 0, 0.16))
                                                     : (root.darkMode ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.09))
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     id: cpText
                                     anchors.centerIn: parent
                                     text: I18n.tr("Choose Picture…")
@@ -1783,7 +1783,7 @@ Scope {
                                     fillMode: Image.PreserveAspectFit
                                     source: emojiSheet.items.length > 0 ? root.iconSourceFor(emojiSheet.items[0]) : ""
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: emojiSheet.current !== ""
                                     x: heroImg.x + Math.round((heroImg.width - width) / 2)
                                     y: heroImg.y + Math.round(heroImg.height * 0.30)
@@ -1791,7 +1791,7 @@ Scope {
                                     font.pixelSize: Math.round(hero.isz * 0.46)
                                     renderType: Text.QtRendering
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     x: Math.round(24 * emojiSheet.k); y: heroImg.y + hero.isz + Math.round(6 * emojiSheet.k)
                                     width: parent.width - 2 * x
                                     horizontalAlignment: Text.AlignHCenter
@@ -1834,7 +1834,7 @@ Scope {
                                     }
                                     Keys.onEscapePressed: emojiSheet.open = false
                                     onAccepted: emojiSheet.open = false
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         visible: emojiIn.text === ""
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: I18n.tr("Search, or paste an emoji")
@@ -1850,7 +1850,7 @@ Scope {
                                 radius: height / 2
                                 color: pbMa.pressed ? (root.darkMode ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(0, 0, 0, 0.16))
                                                     : (pbMa.containsMouse ? (root.darkMode ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.12)) : emojiSheet.pillBg)
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     anchors.centerIn: parent
                                     text: I18n.tr("Paste")
                                     color: emojiSheet.fg
@@ -1878,7 +1878,7 @@ Scope {
                                                 color: emojiSheet.cat === index ? (root.darkMode ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.13))
                                                                                 : (tbMa.containsMouse ? emojiSheet.hoverBg : "transparent")
                                             }
-                                            Text {
+                                            Text { textFormat: Text.PlainText
                                                 anchors.centerIn: parent
                                                 text: modelData
                                                 opacity: emojiSheet.cat === index ? 1 : 0.62
@@ -1888,7 +1888,7 @@ Scope {
                                         }
                                     }
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: emojiSheet.searching
                                     anchors.verticalCenter: parent.verticalCenter
                                     x: Math.round(4 * emojiSheet.k)
@@ -1925,7 +1925,7 @@ Scope {
                                         border.width: ec.chosen ? 1.5 : 0
                                         border.color: root.accent
                                     }
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         anchors.centerIn: parent
                                         text: ec.modelData
                                         font.pixelSize: Math.max(10, Math.round(22 * emojiSheet.k))
@@ -1944,7 +1944,7 @@ Scope {
                                 radius: height / 2
                                 opacity: live ? 1 : 0.38
                                 color: live && rmMa.containsMouse ? Qt.rgba(1, 0.27, 0.23, 0.26) : Qt.rgba(1, 0.27, 0.23, 0.14)
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     anchors.centerIn: parent
                                     text: I18n.tr("Remove Emoji")
                                     color: "#FF6A5F"
@@ -1957,7 +1957,7 @@ Scope {
                                 width: Math.round(92 * emojiSheet.k); height: removeBtn.height
                                 radius: height / 2
                                 color: dnMa.pressed ? Qt.darker(root.accent, 1.2) : root.accent
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     anchors.centerIn: parent
                                     text: I18n.tr("Done")
                                     color: root.onAccent
@@ -2004,7 +2004,7 @@ Scope {
                                 }
                                 function onPathPicked(p) { if (linkSheet.open) { pathIn.text = p; linkSheet.error = ""; } }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 x: Math.round(18 * linkSheet.k); y: Math.round(0 * linkSheet.k)
                                 text: I18n.tr("Shows the folder on your desktop as a link. The original stays where it is.")
                                 width: linkSheet.width - 2 * x
@@ -2031,7 +2031,7 @@ Scope {
                                     onAccepted: linkSheet.commit()
                                     onTextChanged: linkSheet.error = ""
                                     Keys.onEscapePressed: linkSheet.open = false
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         visible: pathIn.text === ""
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "/home/" + (Quickshell.env("USER") || "user")
@@ -2047,7 +2047,7 @@ Scope {
                                 radius: Math.round(11 * linkSheet.k)
                                 color: chMa.pressed ? (root.darkMode ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(0, 0, 0, 0.16))
                                                     : (root.darkMode ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.09))
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     anchors.centerIn: parent
                                     text: I18n.tr("Choose…")
                                     color: linkSheet.fg
@@ -2055,7 +2055,7 @@ Scope {
                                 }
                                 MouseArea { id: chMa; anchors.fill: parent; onClicked: root.pickFolder() }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 x: Math.round(18 * linkSheet.k); y: Math.round(88 * linkSheet.k)
                                 width: linkSheet.width - 2 * x - addBtn.width - Math.round(10 * linkSheet.k)
                                 text: linkSheet.error
@@ -2069,7 +2069,7 @@ Scope {
                                 width: Math.round(84 * linkSheet.k); height: Math.round(34 * linkSheet.k)
                                 radius: Math.round(11 * linkSheet.k)
                                 color: addMa.pressed ? Qt.darker(root.accent, 1.2) : root.accent
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     anchors.centerIn: parent
                                     text: I18n.tr("Add")
                                     color: root.onAccent

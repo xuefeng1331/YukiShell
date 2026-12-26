@@ -23,6 +23,7 @@ if [ -n "$qlint" ]; then
     out=$(for f in $(git ls-files '*.qml'); do "$qlint" "$f" 2>&1 | grep -E "\[syntax\]|Syntax|syntax\.|duplicate-ids|Error:" | grep -v "onShaderError" | head -3; done)
     # a handler / property set twice on one object: qmllint lets it through, Qt then refuses to load the whole file
     have python3 && out="$out$(python3 tools/qml-dupes.py $(git ls-files '*.qml') 2>&1)"
+    have python3 && out="$out$(python3 tools/plain-text.py $(git ls-files 'shell/*.qml') 2>&1)"
     [ -z "$out" ] && ok || bad "$out"
 else skip qmllint; fi
 section "i18n   "; if have python3; then out=$(python3 tools/i18n-check.py 2>&1); if [ $? -eq 0 ]; then ok; else bad "$(printf '%s\n' "$out" | head -12)"; fi; else skip python3; fi

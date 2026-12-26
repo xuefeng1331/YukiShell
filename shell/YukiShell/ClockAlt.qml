@@ -20,7 +20,7 @@ Item {
     readonly property real secs: wd ? wd.secs : 0
     readonly property string dateText: I18n.locale().toString(now, "dddd, d MMMM")
 
-    component Label: Text {
+    component Label: Text { textFormat: Text.PlainText
         property real px: 13
         property int weight: Font.DemiBold
         color: a.ink
@@ -33,7 +33,7 @@ Item {
         property string txt
         radius: 18 * a.u
         color: a.tile
-        Text {
+        Text { textFormat: Text.PlainText
             anchors.centerIn: parent
             text: parent.txt
             color: a.ink
@@ -77,7 +77,7 @@ Item {
         Row {
             x: 26 * a.u; anchors.verticalCenter: parent.verticalCenter
             spacing: 8 * a.u
-            Text {
+            Text { textFormat: Text.PlainText
                 text: a.wd.preview ? a.wd.previewTime : a.hh + ":" + a.mm
                 color: a.ink
                 font.family: a.wd.boldFam
@@ -160,7 +160,7 @@ Item {
             Label { text: a.wd.cityCode; px: 15; weight: Font.Bold; color: a.hand; font.letterSpacing: 1 * a.u }
             Row {
                 spacing: 10 * a.u
-                Text {
+                Text { textFormat: Text.PlainText
                     id: hTime
                     text: a.wd.preview ? a.wd.previewTime : a.hh + ":" + a.mm
                     color: a.ink

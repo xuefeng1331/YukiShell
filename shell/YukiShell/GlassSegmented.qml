@@ -184,7 +184,7 @@ Item {
                 onWidthChanged: g.geoTick++
                 onXChanged: g.geoTick++
                 Component.onCompleted: g.geoTick++
-                Text {
+                Text { textFormat: Text.PlainText
                     id: lbl
                     anchors.centerIn: parent
                     text: I18n.tr(seg.modelData)
@@ -207,7 +207,7 @@ Item {
         Rectangle { x: g.m; y: g.m; width: g.width; height: g.height; radius: height / 2; color: g.trackColor }
         Repeater {
             model: g.model
-            delegate: Text {
+            delegate: Text { textFormat: Text.PlainText
                 required property var modelData
                 required property int index
                 x: { g.geoTick; return g.m + g.segX(index) + (g.segW(index) - implicitWidth) / 2; }

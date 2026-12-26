@@ -19,7 +19,7 @@ Item {
     property real scrollX: 0
     property real textOp: 1
 
-    Text {
+    Text { textFormat: Text.PlainText
         id: probe
         visible: false
         text: m.text
@@ -34,7 +34,7 @@ Item {
         visible: false
         clip: true
         layer.enabled: true
-        Text {
+        Text { textFormat: Text.PlainText
             x: m.startPad + m.scrollX
             opacity: m.textOp
             text: m.text

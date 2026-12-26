@@ -215,7 +215,7 @@ Item {
             }
             readonly property bool charging: UPower.displayDevice
                 && (UPower.displayDevice.state === UPowerDeviceState.Charging || UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
-            Text {
+            Text { textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: parent.pct + "%"
                 color: "white"; font.family: ls.fam; font.pixelSize: 13 * ls.u; font.weight: Font.Medium
@@ -336,7 +336,7 @@ Item {
             Column {
                 x: 78 * ls.u; y: 14 * ls.u
                 width: parent.width - x - 16 * ls.u
-                Text {
+                Text { textFormat: Text.PlainText
                     text: ls.liveKind === "timer" && liveCard.tm ? (liveCard.tm.label || I18n.tr("Timer")) + (liveCard.tm.state === "paused" ? I18n.tr(" · Paused") : "")
                         : (ls.liveKind === "sw" ? "Stopwatch" : (ls.liveKind === "ring" && ls.clockSt.ringing ? (ls.clockSt.ringing.kind === "timer" ? "Timer" : "Alarm") : ""))
                     color: "#FF9F0A"; font.family: ls.fam; font.pixelSize: 13 * ls.u; font.weight: Font.DemiBold
@@ -359,7 +359,7 @@ Item {
                         required property string modelData
                         width: (liveCard.width - 40 * ls.u) / (ls.clockSt.ringing.kind === "timer" ? 1 : 2); height: 30 * ls.u; radius: height / 2
                         color: modelData === "Stop" ? "#FF9F0A" : Qt.rgba(1, 1, 1, ringBtn.pressed ? 0.32 : 0.2)
-                        Text { anchors.centerIn: parent; text: I18n.tr(parent.modelData); color: parent.modelData === "Stop" ? "black" : "white"; font.family: ls.fam; font.pixelSize: 13 * ls.u; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: I18n.tr(parent.modelData); color: parent.modelData === "Stop" ? "black" : "white"; font.family: ls.fam; font.pixelSize: 13 * ls.u; font.weight: Font.DemiBold }
                         MouseArea { id: ringBtn; anchors.fill: parent; onClicked: Quickshell.execDetached(["qs", "-c", "YukiShell", "ipc", "call", "clock", parent.modelData === "Stop" ? "stop" : "snooze"]) }
                     }
                 }
@@ -412,10 +412,10 @@ Item {
                 Column {
                     x: 60 * ls.u; anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - 70 * ls.u
-                    Text { width: parent.width; elide: Text.ElideRight; text: nc.app; color: "white"; font.family: ls.fam; font.pixelSize: 14 * ls.u; font.weight: Font.DemiBold }
-                    Text { text: I18n.tr("Notification"); color: Qt.rgba(1, 1, 1, 0.72); font.family: ls.fam; font.pixelSize: 13 * ls.u }
+                    Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: nc.app; color: "white"; font.family: ls.fam; font.pixelSize: 14 * ls.u; font.weight: Font.DemiBold }
+                    Text { textFormat: Text.PlainText; text: I18n.tr("Notification"); color: Qt.rgba(1, 1, 1, 0.72); font.family: ls.fam; font.pixelSize: 13 * ls.u }
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     anchors.right: parent.right; anchors.rightMargin: 14 * ls.u; y: 13 * ls.u
                     text: ls.notifAge(nc.time); color: Qt.rgba(1, 1, 1, 0.6); font.family: ls.fam; font.pixelSize: 12 * ls.u
                 }
@@ -464,7 +464,7 @@ Item {
                 width: moreTxt.implicitWidth + 24 * ls.u; height: parent.height
                 cornerR: height / 2; thickness: 12; shadowAmt: 0.2
             }
-            Text {
+            Text { textFormat: Text.PlainText
                 id: moreTxt
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.verticalCenter
                 text: (ls.lockNotifs.length - 4) + (ls.lockNotifs.length - 4 === 1 ? I18n.tr(" more notification") : I18n.tr(" more notifications"))
@@ -618,7 +618,7 @@ Item {
                 Behavior on tint { ColorAnimation { duration: 500 } }
                 onStatusChanged: if (status === ShaderEffect.Error) console.log("[yukilock] clock shader:", log)
             }
-            Text {
+            Text { textFormat: Text.PlainText
                 visible: timeGlass.status === ShaderEffect.Error
                 anchors.fill: timeTxt
                 text: timeTxt.text; font: timeTxt.font
@@ -1052,7 +1052,7 @@ Item {
             Rectangle {
                 anchors.fill: parent; radius: width / 2
                 color: Qt.rgba(1, 1, 1, 0.16)
-                Text {
+                Text { textFormat: Text.PlainText
                     anchors.centerIn: parent
                     visible: avatarImg.status !== Image.Ready
                     text: (Array.from(ls.st.userName || "?")[0] || "?").toUpperCase()   // a whole character: charAt cut an emoji or CJK extension in half
@@ -1081,7 +1081,7 @@ Item {
             }
         }
 
-        Text {
+        Text { textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             text: ls.st.userName
             color: "white"; font.family: ls.fam; font.pixelSize: 15 * ls.u; font.weight: Font.DemiBold
@@ -1154,7 +1154,7 @@ Item {
                 glowColor: "white"
             }
 
-            Text {
+            Text { textFormat: Text.PlainText
                 anchors.left: parent.left; anchors.leftMargin: 21 * ls.u
                 anchors.verticalCenter: parent.verticalCenter
                 text: I18n.tr("Enter Password")

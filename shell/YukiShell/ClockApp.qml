@@ -340,8 +340,8 @@ Scope {
                 x: 66; anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 66 - btns.width - 16
                 spacing: 1
-                Text { text: root.ringing ? (root.ringing.kind === "timer" ? I18n.tr("Timer") : I18n.tr("Alarm")) : ""; color: bannerCard.fg; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 14; font.weight: Font.DemiBold }
-                Text { width: parent.width; elide: Text.ElideRight; text: root.ringing ? (root.ringing.kind === "timer" ? (root.ringing.label === "Timer" ? I18n.tr("Done") : root.ringing.label) : root.ringing.time + (root.ringing.label && root.ringing.label !== "Alarm" ? " · " + root.ringing.label : "")) : ""; color: bannerCard.fg2; font.family: root.fam; font.pixelSize: 13 }
+                Text { textFormat: Text.PlainText; text: root.ringing ? (root.ringing.kind === "timer" ? I18n.tr("Timer") : I18n.tr("Alarm")) : ""; color: bannerCard.fg; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 14; font.weight: Font.DemiBold }
+                Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: root.ringing ? (root.ringing.kind === "timer" ? (root.ringing.label === "Timer" ? I18n.tr("Done") : root.ringing.label) : root.ringing.time + (root.ringing.label && root.ringing.label !== "Alarm" ? " · " + root.ringing.label : "")) : ""; color: bannerCard.fg2; font.family: root.fam; font.pixelSize: 13 }
             }
             Column {
                 id: btns
@@ -353,7 +353,7 @@ Scope {
                         required property string modelData
                         width: 78; height: 28; radius: 14
                         color: modelData === "Stop" ? root.orange : (bma.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.45) : Qt.rgba(0.5, 0.5, 0.5, 0.28))
-                        Text { anchors.centerIn: parent; text: I18n.tr(parent.modelData); color: parent.modelData === "Stop" ? "black" : bannerCard.fg; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: I18n.tr(parent.modelData); color: parent.modelData === "Stop" ? "black" : bannerCard.fg; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
                         MouseArea {
                             id: bma; anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: {
@@ -505,7 +505,7 @@ Scope {
                     width: 30; height: 26; radius: 7
                     visible: win.tab === 0 || win.tab === 1
                     color: addMa.pressed ? pal.ctrl : (addMa.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.15) : "transparent")
-                    Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "+"; color: pal.text; font.family: Fonts.forWeight(Font.Light, root.fam); font.pixelSize: 22; font.weight: Font.Light }
+                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "+"; color: pal.text; font.family: Fonts.forWeight(Font.Light, root.fam); font.pixelSize: 22; font.weight: Font.Light }
                     MouseArea {
                         id: addMa; anchors.fill: parent; hoverEnabled: true
                         onClicked: { if (win.tab === 0) win.sheet = "city"; else { win.editing = null; win.sheet = "alarm"; } }
@@ -582,23 +582,23 @@ Scope {
                             Column {
                                 y: 148; width: parent.width
                                 spacing: 2
-                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr(cc.modelData.name); color: pal.text; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 15; font.weight: Font.DemiBold }
-                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.cityDayText(cc.modelData.tz); color: pal.text2; font.family: root.fam; font.pixelSize: 11 }
-                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.fmtHM(cc.d.getHours(), cc.d.getMinutes()) + (root.use24h ? "" : " " + root.ampm(cc.d.getHours())); color: pal.text2; font.family: root.fam; font.pixelSize: 13 }
+                                Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr(cc.modelData.name); color: pal.text; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 15; font.weight: Font.DemiBold }
+                                Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: root.cityDayText(cc.modelData.tz); color: pal.text2; font.family: root.fam; font.pixelSize: 11 }
+                                Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: root.fmtHM(cc.d.getHours(), cc.d.getMinutes()) + (root.use24h ? "" : " " + root.ampm(cc.d.getHours())); color: pal.text2; font.family: root.fam; font.pixelSize: 13 }
                             }
                             Rectangle {
                                 x: 6; y: 2; width: 22; height: 22; radius: 11
                                 color: "#FF453A"
                                 opacity: cma.containsMouse ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: 160 } }
-                                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "−"; color: "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 16; font.bold: true }
+                                Text { textFormat: Text.PlainText; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "−"; color: "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 16; font.bold: true }
                                 MouseArea { anchors.fill: parent; anchors.margins: -5; enabled: parent.opacity > 0.5; onClicked: root.removeCity(cc.index) }
                             }
                             MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
                         }
                     }
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     visible: root.cities.length === 0
                     anchors.centerIn: parent
                     text: I18n.tr("No World Clocks"); color: pal.text3; font.family: root.fam; font.pixelSize: 22
@@ -632,20 +632,20 @@ Scope {
                             Row {
                                 x: 12; y: 10
                                 spacing: 4
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     text: root.fmtHM(ar.modelData.h, ar.modelData.m)
                                     color: ar.modelData.on ? pal.text : pal.text3
                                     font.family: root.fam; font.pixelSize: 50; font.weight: Font.Light
                                     Behavior on color { ColorAnimation { duration: 220 } }
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     anchors.baseline: parent.children[0].baseline
                                     text: root.ampm(ar.modelData.h)
                                     color: ar.modelData.on ? pal.text : pal.text3
                                     font.family: root.fam; font.pixelSize: 26; font.weight: Font.Light
                                 }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 x: 13; y: 66
                                 text: (ar.modelData.label || "Alarm") + (ar.modelData.days.length ? ", " + root.repeatText(ar.modelData.days) : "")
                                 color: ar.modelData.on ? pal.text2 : pal.text3
@@ -657,7 +657,7 @@ Scope {
                                 color: delMa.containsMouse ? "#FF453A" : Qt.rgba(0.5, 0.5, 0.5, 0.22)
                                 opacity: rowMa.containsMouse || delMa.containsMouse ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: 160 } }
-                                Text { anchors.centerIn: parent; text: "✕"; color: "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 11; font.bold: true }
+                                Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: "✕"; color: "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 11; font.bold: true }
                                 MouseArea { id: delMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.deleteAlarm(ar.modelData.id) }
                             }
                             CSwitch { id: sw1; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; on: ar.modelData.on; onToggled: v => root.setAlarmOn(ar.modelData.id, v) }
@@ -669,8 +669,8 @@ Scope {
                     parent: alPage
                     anchors.centerIn: parent
                     spacing: 8
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("No Alarms"); color: pal.text3; font.family: root.fam; font.pixelSize: 22 }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("Click + to add an alarm."); color: pal.text3; font.family: root.fam; font.pixelSize: 13 }
+                    Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("No Alarms"); color: pal.text3; font.family: root.fam; font.pixelSize: 22 }
+                    Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr("Click + to add an alarm."); color: pal.text3; font.family: root.fam; font.pixelSize: 13 }
                 }
             }
             }
@@ -729,7 +729,7 @@ Scope {
                         readonly property real t: laps.lapTimes[index] || 0
                         readonly property color c: (index > 0 || !root.swActive) && t === laps.best ? "#30D158" : ((index > 0 || !root.swActive) && t === laps.worst ? "#FF453A" : pal.text)
                         Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: pal.sep }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Lap ") + (laps.count - parent.index); color: parent.c; font.family: root.fam; font.pixelSize: 15 }
+                        Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Lap ") + (laps.count - parent.index); color: parent.c; font.family: root.fam; font.pixelSize: 15 }
                         TabularText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: root.fmtSw(parent.t); color: parent.c; font.family: root.fam; font.pixelSize: 15; font.features: { "tnum": 1 } }
                     }
                 }
@@ -772,7 +772,7 @@ Scope {
                                     onValueChanged: tp.parts[parent.index] = value
                                     Component.onCompleted: tp.parts[parent.index] = start
                                 }
-                                Text { anchors.verticalCenter: parent.verticalCenter; width: 46; text: parent.modelData.u; color: pal.text; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 15; font.weight: Font.DemiBold }
+                                Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; width: 46; text: parent.modelData.u; color: pal.text; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 15; font.weight: Font.DemiBold }
                             }
                         }
                     }
@@ -780,14 +780,14 @@ Scope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: wheels.y + wheels.height + 14
                         width: 300; height: 34; radius: 8; color: pal.ctrl
-                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Label"); color: pal.text; font.family: root.fam; font.pixelSize: 13 }
+                        Text { textFormat: Text.PlainText; x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Label"); color: pal.text; font.family: root.fam; font.pixelSize: 13 }
                         TextInput {
                             id: tLabel
                             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                             width: 200; horizontalAlignment: TextInput.AlignRight
                             color: pal.text2; font.family: root.fam; font.pixelSize: 13
                             text: ""
-                            Text { anchors.right: parent.right; visible: parent.text === ""; text: "Timer"; color: pal.text3; font: parent.font }
+                            Text { textFormat: Text.PlainText; anchors.right: parent.right; visible: parent.text === ""; text: "Timer"; color: pal.text3; font: parent.font }
                         }
                     }
                     RoundBtn {
@@ -802,14 +802,14 @@ Scope {
                         anchors.bottom: parent.bottom; anchors.bottomMargin: 18
                         spacing: 10
                         visible: root.recents.length > 0
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Recents"); color: pal.text2; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 12; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Recents"); color: pal.text2; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 12; font.weight: Font.DemiBold }
                         Repeater {
                             model: root.recents
                             delegate: Rectangle {
                                 required property var modelData
                                 width: rt.implicitWidth + 22; height: 26; radius: 13
                                 color: rma.pressed ? pal.ctrlSel : pal.ctrl
-                                Text { id: rt; anchors.centerIn: parent; text: root.fmtDur(parent.modelData); color: pal.text; font.family: root.fam; font.pixelSize: 12 }
+                                Text { textFormat: Text.PlainText; id: rt; anchors.centerIn: parent; text: root.fmtDur(parent.modelData); color: pal.text; font.family: root.fam; font.pixelSize: 12 }
                                 MouseArea { id: rma; anchors.fill: parent; onClicked: root.startTimer(parent.modelData, "") }
                             }
                         }
@@ -837,9 +837,9 @@ Scope {
                         Column {
                             anchors.centerIn: parent
                             spacing: 4
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.timer.label || ""; visible: text !== ""; color: pal.text2; font.family: root.fam; font.pixelSize: 15 }
+                            Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: root.timer.label || ""; visible: text !== ""; color: pal.text2; font.family: root.fam; font.pixelSize: 15 }
                             TabularText { anchors.horizontalCenter: parent.horizontalCenter; text: root.fmtDur(parent.parent.parent.remain); color: pal.text; font.family: root.fam; font.pixelSize: ring.width / 5; font.weight: Font.Light; font.features: { "tnum": 1 } }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 readonly property var end: new Date(root.nowMs + parent.parent.parent.remain)
                                 text: "🔔 " + root.fmtHM(end.getHours(), end.getMinutes()) + (root.use24h ? "" : " " + root.ampm(end.getHours()))
@@ -876,7 +876,7 @@ Scope {
                 readonly property var ed: win.editing
                 property var days: ed ? ed.days.slice() : []
                 property bool pm: ed ? ed.h >= 12 : false
-                Text { x: 20; y: 16; text: sa.ed ? I18n.tr("Edit Alarm") : I18n.tr("Add Alarm"); color: pal.text; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 15; font.weight: Font.DemiBold }
+                Text { textFormat: Text.PlainText; x: 20; y: 16; text: sa.ed ? I18n.tr("Edit Alarm") : I18n.tr("Add Alarm"); color: pal.text; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 15; font.weight: Font.DemiBold }
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: tw.y + tw.height / 2 - 18
@@ -893,7 +893,7 @@ Scope {
                         fontPx: 26
                         start: { var h = sa.ed ? sa.ed.h : new Date().getHours(); return root.use24h ? h : h % 12; }
                     }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: ":"; color: pal.text; font.family: root.fam; font.pixelSize: 26 }
+                    Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: ":"; color: pal.text; font.family: root.fam; font.pixelSize: 26 }
                     Wheel { ink: pal.text; fam: root.fam; id: mT; labels: root.range(60, true); fontPx: 26; start: sa.ed ? sa.ed.m : new Date().getMinutes() }
                     Wheel { ink: pal.text; fam: root.fam; id: pT; visible: !root.use24h; width: 56; labels: ["AM", "PM"]; fontPx: 20; start: sa.pm ? 1 : 0 }
                 }
@@ -910,7 +910,7 @@ Scope {
                             width: 32; height: 32; radius: 16
                             color: sel ? root.orange : pal.ctrl
                             Behavior on color { ColorAnimation { duration: 160 } }
-                            Text { anchors.centerIn: parent; text: parent.modelData; color: parent.sel ? "black" : pal.text; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
+                            Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData; color: parent.sel ? "black" : pal.text; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
@@ -926,14 +926,14 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: tw.y + tw.height + 58
                     width: 320; height: 32; radius: 8; color: pal.ctrl
-                    Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Label"); color: pal.text; font.family: root.fam; font.pixelSize: 13 }
+                    Text { textFormat: Text.PlainText; x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Label"); color: pal.text; font.family: root.fam; font.pixelSize: 13 }
                     TextInput {
                         id: aLabel
                         anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                         width: 220; horizontalAlignment: TextInput.AlignRight
                         text: sa.ed ? sa.ed.label : ""
                         color: pal.text2; font.family: root.fam; font.pixelSize: 13
-                        Text { anchors.right: parent.right; visible: parent.text === ""; text: "Alarm"; color: pal.text3; font: parent.font }
+                        Text { textFormat: Text.PlainText; anchors.right: parent.right; visible: parent.text === ""; text: "Alarm"; color: pal.text3; font: parent.font }
                     }
                 }
                 Row {
@@ -946,7 +946,7 @@ Scope {
                             required property string modelData
                             width: 84; height: 28; radius: 7
                             color: modelData === "Save" ? root.accent : pal.ctrl
-                            Text { anchors.centerIn: parent; text: I18n.tr(parent.modelData); color: parent.modelData === "Save" ? root.onAccent : pal.text; font.family: root.fam; font.pixelSize: 13 }
+                            Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: I18n.tr(parent.modelData); color: parent.modelData === "Save" ? root.onAccent : pal.text; font.family: root.fam; font.pixelSize: 13 }
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
@@ -980,7 +980,7 @@ Scope {
                         color: pal.text; font.family: root.fam; font.pixelSize: 13
                         focus: true
                         Component.onCompleted: forceActiveFocus()
-                        Text { visible: parent.text === ""; text: I18n.tr("Search cities"); color: pal.text3; font: parent.font }
+                        Text { textFormat: Text.PlainText; visible: parent.text === ""; text: I18n.tr("Search cities"); color: pal.text3; font: parent.font }
                     }
                 }
                 ListView {
@@ -992,7 +992,7 @@ Scope {
                         required property var modelData
                         width: ListView.view.width; height: 32; radius: 6
                         color: cma2.containsMouse ? root.accent : "transparent"
-                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr(parent.modelData[0]); color: cma2.containsMouse ? root.onAccent : pal.text; font.family: root.fam; font.pixelSize: 13 }
+                        Text { textFormat: Text.PlainText; x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr(parent.modelData[0]); color: cma2.containsMouse ? root.onAccent : pal.text; font.family: root.fam; font.pixelSize: 13 }
                         MouseArea { id: cma2; anchors.fill: parent; hoverEnabled: true; onClicked: { root.addCity(parent.modelData[0], parent.modelData[1]); win.sheet = ""; } }
                     }
                 }
@@ -1036,7 +1036,7 @@ Scope {
             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutQuint } }
             Behavior on color { ColorAnimation { duration: 220 } }
             Rectangle { anchors.fill: parent; anchors.margins: 3; radius: width / 2; color: "transparent"; border.width: 1.5; border.color: rb.fill }
-            Text { anchors.centerIn: parent; text: rb.label; color: rb.ink; font.family: root.fam; font.pixelSize: 15; font.weight: Font.Medium }
+            Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: rb.label; color: rb.ink; font.family: root.fam; font.pixelSize: 15; font.weight: Font.Medium }
         }
         MouseArea { id: rbMa; anchors.fill: parent; enabled: rb.enabledBtn; cursorShape: Qt.PointingHandCursor; onClicked: rb.clicked() }
     }
@@ -1079,7 +1079,7 @@ Scope {
         }
         Repeater {
             model: cf.width >= 100 ? 12 : 0
-            delegate: Text {
+            delegate: Text { textFormat: Text.PlainText
                 required property int index
                 readonly property real a: (index + 1) * Math.PI / 6
                 x: cf.width / 2 + Math.sin(a) * cf.width * 0.33 - width / 2

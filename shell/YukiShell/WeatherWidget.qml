@@ -251,7 +251,7 @@ Item {
         x: w.ox + (w.pad)
         y: w.oy + (w.pad - 1 * w.s)
         spacing: 4 * w.s
-        Text {
+        Text { textFormat: Text.PlainText
             id: cityText
             text: w.city
             width: Math.min(implicitWidth, 158 * w.s - 2 * w.pad - (w.located ? 14 * w.s : 0))
@@ -286,7 +286,7 @@ Item {
         }
     }
 
-    Text {
+    Text { textFormat: Text.PlainText
         visible: !w.alt
         x: w.ox + (w.pad - 1 * w.s)
         y: w.oy + (30 * w.s)
@@ -315,7 +315,7 @@ Item {
                 size: 20 * w.s
             }
         }
-        Text {
+        Text { textFormat: Text.PlainText
             width: parent.width
             horizontalAlignment: w.isLarge ? Text.AlignRight : Text.AlignLeft
             text: w.cond
@@ -325,7 +325,7 @@ Item {
             font.pixelSize: 14 * w.s
             font.weight: Font.DemiBold
         }
-        Text {
+        Text { textFormat: Text.PlainText
             width: parent.width
             horizontalAlignment: w.isLarge ? Text.AlignRight : Text.AlignLeft
             text: w.hasData ? ("H:" + w.hi + w.unitSuffix + " L:" + w.lo + w.unitSuffix) : " "
@@ -390,7 +390,7 @@ Item {
                 width: dailyCol.width
                 height: 27 * w.s
                 readonly property real span: Math.max(1, dailyCol.maxT - dailyCol.minT)
-                Text {
+                Text { textFormat: Text.PlainText
                     x: 0
                     width: 66 * w.s
                     anchors.verticalCenter: parent.verticalCenter
@@ -407,7 +407,7 @@ Item {
                     kind: dr.modelData.k
                     size: 18 * w.s
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     x: 104 * w.s
                     width: 32 * w.s
                     horizontalAlignment: Text.AlignRight
@@ -434,7 +434,7 @@ Item {
                         color: w.barFill
                     }
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     x: dr.width - 32 * w.s
                     width: 32 * w.s
                     horizontalAlignment: Text.AlignRight

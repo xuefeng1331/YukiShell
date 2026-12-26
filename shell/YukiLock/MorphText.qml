@@ -59,7 +59,7 @@ Item {
         property real sx: 1
         transform: Scale { origin.x: mt.alignT * ly.width; origin.y: ly.height / 2; xScale: ly.sx }
         readonly property real fx: mt.useBlur ? Math.min(1, ly.bl / 0.35) : 0
-        Text {
+        Text { textFormat: Text.PlainText
             id: crisp
             anchors.fill: parent
             opacity: 1 - ly.fx
@@ -81,7 +81,7 @@ Item {
                 id: srcBox
                 anchors.fill: parent
                 visible: false
-                Text {
+                Text { textFormat: Text.PlainText
                     x: pbox.pad; y: pbox.pad
                     width: ly.width; height: ly.height
                     text: ly.text

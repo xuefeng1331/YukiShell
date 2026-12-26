@@ -14,7 +14,7 @@ Item {
     readonly property var hours: wd ? wd.hourly : []
     readonly property var days: wd ? wd.daily : []
 
-    component Label: Text {
+    component Label: Text { textFormat: Text.PlainText
         property real px: 13
         property int weight: Font.DemiBold
         color: a.wd.fg

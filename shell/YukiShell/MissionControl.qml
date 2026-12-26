@@ -340,7 +340,7 @@ Scope {
                     TapHandler { onTapped: root.close() }
                 }
 
-                Text {
+                Text { textFormat: Text.PlainText
                     anchors.centerIn: parent
                     visible: w.n0 === 0 && root.shown && Math.abs(w.swipeX) < 1
                     opacity: w.t * 0.7
@@ -407,7 +407,7 @@ Scope {
                                     }
                                 }
                                 Item { id: spMask; anchors.fill: parent; visible: false; layer.enabled: true; Rectangle { anchors.fill: parent; radius: 7; color: "black" } }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     anchors.top: parent.bottom; anchors.topMargin: 8
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: I18n.tr("Desktop") + " " + sp.wsId
@@ -429,14 +429,14 @@ Scope {
                                 color: Qt.rgba(1, 1, 1, plusHover.hovered ? 0.22 : 0.12)
                                 border.width: Math.max(1, root.borderW); border.color: root.ink(plusHover.hovered ? 0.85 : 0.35)
                             }
-                            Text { anchors.centerIn: parent; text: "+"; color: "white"; font.pixelSize: 30; font.weight: Font.Light }
+                            Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: "+"; color: "white"; font.pixelSize: 30; font.weight: Font.Light }
                             HoverHandler { id: plusHover }
                             TapHandler { onTapped: root.goToWs(w.freeWs()) }
                         }
                     }
                 }
 
-                Text {
+                Text { textFormat: Text.PlainText
                     visible: w.nextIsNew && w.swipeX < -1
                     x: w.sw - w.swipeX / 2 - width / 2
                     anchors.verticalCenter: parent.verticalCenter
@@ -574,7 +574,7 @@ Scope {
                                 dark: root.dark
                                 tint: root.bar ? root.bar.menuBorderColor : "#8A9AB5"
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 id: titleText
                                 anchors.centerIn: parent
                                 width: parent.width - 24

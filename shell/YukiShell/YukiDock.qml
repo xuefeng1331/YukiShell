@@ -253,7 +253,7 @@ Scope {
             y: r.stacked ? 16 : Math.round((r.height - height) / 2)
             width: r.stacked ? Math.max(0, r.width - x - 16) : Math.max(0, r.width - x - slot.width - 32)
             spacing: 2
-            Text {
+            Text { textFormat: Text.PlainText
                 width: parent.width
                 text: r.title
                 elide: r.wrapTitle ? Text.ElideNone : Text.ElideRight
@@ -262,7 +262,7 @@ Scope {
                 font.family: root.fontForWeight(r.t.fw.title, r.t.fam)
                 font.pixelSize: r.t.fs.title
             }
-            Text {
+            Text { textFormat: Text.PlainText
                 visible: r.subtitle !== ""
                 width: Math.min(parent.width, r.t.fs.desc * 36)    // about 65 characters a line at most: longer lines are hard to follow
                 text: r.subtitle.replace(/ (\S+)$/, "\u00a0$1")      // the last two words stay together: no lone word on the last line
@@ -291,7 +291,7 @@ Scope {
         height: 24; width: Math.max(24, Math.ceil(kcText.implicitWidth) + 12); radius: 6
         color: t.dark ? Qt.rgba(1, 1, 1, hot ? 0.16 : 0.10) : Qt.rgba(0, 0, 0, hot ? 0.10 : 0.06)
         border.width: 1; border.color: t.cardBorder
-        Text {
+        Text { textFormat: Text.PlainText
             id: kcText
             anchors.centerIn: parent
             text: parent.label
@@ -301,7 +301,7 @@ Scope {
         }
     }
 
-    component SLabel: Text {
+    component SLabel: Text { textFormat: Text.PlainText
         required property var t
         property bool header: false
         width: parent ? (header ? parent.width : Math.min(parent.width, t.fs.desc * 36 + 32)) : 0   // explanations: about 65 characters a line
@@ -419,7 +419,7 @@ Scope {
                          : (ma.pressed ? t.buttonPressed : (ma.containsMouse ? Qt.tint(t.button, t.hover) : t.button))
         border.width: prominent ? 0 : 1
         border.color: t.buttonBorder
-        Text {
+        Text { textFormat: Text.PlainText
             id: lbl
             visible: b.glyph === ""
             anchors.centerIn: parent
@@ -535,7 +535,7 @@ Scope {
                     x: 1; y: 1; width: 14; height: 14; radius: 7
                     color: "transparent"; border.width: 2; border.color: "white"
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: "i"
                     color: "white"
@@ -1180,7 +1180,7 @@ Scope {
                         font.pixelSize: pal.fs.text
                         onTextChanged: prefsWindow.query = text
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         x: 32
                         anchors.verticalCenter: parent.verticalCenter
                         visible: searchInput.text === ""
@@ -1194,7 +1194,7 @@ Scope {
                         x: parent.width - 24; y: 8
                         width: 16; height: 16; radius: 8
                         color: pal.text3
-                        Text {
+                        Text { textFormat: Text.PlainText
                             anchors.centerIn: parent
                             text: "\u00D7"
                             color: pal.sidebar
@@ -1231,8 +1231,8 @@ Scope {
                     }
                     Column {
                         x: 56; y: Math.round((parent.height - height) / 2)
-                        Text { text: root.userName; color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
-                        Text { text: I18n.tr("Local Account"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
+                        Text { textFormat: Text.PlainText; text: root.userName; color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; text: I18n.tr("Local Account"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
                     }
                     MouseArea { id: acctMa; anchors.fill: parent; hoverEnabled: true; onClicked: prefsWindow.go(acct.idx) }
                 }
@@ -1343,7 +1343,7 @@ Scope {
                                 c1: navRow.p.c1
                                 c2: navRow.p.c2
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 x: 36
                                 y: Math.round((parent.height - height) / 2)
                                 text: I18n.tr(navRow.p.name)
@@ -1362,7 +1362,7 @@ Scope {
                         }
                     }
 
-                    Text {
+                    Text { textFormat: Text.PlainText
                         visible: prefsWindow.filtered.length === 0
                         width: parent.width
                         topPadding: 14
@@ -1422,7 +1422,7 @@ Scope {
                                 color: (navBtn.ok && navBtnMa.containsMouse) ? (pal.dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.5)) : "transparent"
                                 Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 anchors.centerIn: parent
                                 anchors.verticalCenterOffset: -2
                                 text: navBtn.modelData.g
@@ -1445,7 +1445,7 @@ Scope {
                         }
                     }
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     x: navPill.x + navPill.width + 16
                     y: Math.round((header.height - height) / 2)
                     text: I18n.tr(prefsWindow.panes[prefsWindow.cur].name)
@@ -1583,7 +1583,7 @@ Scope {
                     border.width: 1
                     border.color: pal.windowBorder
                     MouseArea { anchors.fill: parent }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         y: 18; anchors.horizontalCenter: parent.horizontalCenter
                         text: appSheet.mode === "list" ? I18n.tr("Choose an App") : I18n.tr("Custom App")
                         color: pal.text
@@ -1607,7 +1607,7 @@ Scope {
                                 font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text
                                 text: appSheet.query
                                 onTextChanged: appSheet.query = text
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: searchField.text === ""
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: I18n.tr("Search")
@@ -1641,7 +1641,7 @@ Scope {
                                     fillMode: Image.PreserveAspectFit
                                     smooth: true; mipmap: true
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     x: 48; anchors.verticalCenter: parent.verticalCenter
                                     width: parent.width - 48 - 84
                                     elide: Text.ElideRight
@@ -1649,7 +1649,7 @@ Scope {
                                     color: pal.text
                                     font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.title
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: ar.inDock
                                     anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                                     text: "✓ " + I18n.tr("In Dock")
@@ -1675,7 +1675,7 @@ Scope {
                         spacing: 12
                         Column {
                             width: parent.width; spacing: 5
-                            Text { text: I18n.tr("Name"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
+                            Text { textFormat: Text.PlainText; text: I18n.tr("Name"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
                             Rectangle {
                                 width: parent.width; height: 28; radius: 8; color: pal.field
                                 border.width: 1; border.color: pal.cardBorder
@@ -1695,7 +1695,7 @@ Scope {
                         }
                         Column {
                             width: parent.width; spacing: 5
-                            Text { text: I18n.tr("Command"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
+                            Text { textFormat: Text.PlainText; text: I18n.tr("Command"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
                             Rectangle {
                                 width: parent.width; height: 28; radius: 8; color: pal.field
                                 border.width: 1; border.color: pal.cardBorder
@@ -1712,7 +1712,7 @@ Scope {
                                     onAccepted: appSheet.addCustom()
                                 }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: parent.width; wrapMode: Text.WordWrap
                                 text: I18n.tr("As typed in a terminal. Quote paths that contain spaces.")
                                 color: pal.text3
@@ -1721,7 +1721,7 @@ Scope {
                         }
                         Column {
                             width: parent.width; spacing: 5
-                            Text { text: I18n.tr("Icon"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
+                            Text { textFormat: Text.PlainText; text: I18n.tr("Icon"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
                             Row {
                                 width: parent.width; spacing: 8
                                 Image {
@@ -1754,7 +1754,7 @@ Scope {
                                     onClicked: root.filePicker.pick({ mode: "image", title: I18n.tr("Choose a picture") }, function (f) { if (f !== "") appSheet.cIcon = f; })
                                 }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: parent.width; wrapMode: Text.WordWrap
                                 text: I18n.tr("An icon name, like firefox, or a picture.")
                                 color: pal.text3
@@ -1763,7 +1763,7 @@ Scope {
                         }
                         Item {
                             width: parent.width; height: 30
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: I18n.tr("Run in a terminal")
                                 color: pal.text
@@ -1837,7 +1837,7 @@ Scope {
                     border.width: 1
                     border.color: pal.windowBorder
                     MouseArea { anchors.fill: parent }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         y: 20; anchors.horizontalCenter: parent.horizontalCenter
                         text: I18n.tr("Crop Picture")
                         color: pal.text
@@ -1885,10 +1885,10 @@ Scope {
                     }
                     Row {
                         x: 40; y: 392; spacing: 10
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Zoom"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text }
+                        Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Zoom"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text }
                         SSlider { t: pal; width: 250; from: 1; to: 8; value: cropSheet.zoom; onMoved: v => cropSheet.setZoom(v) }
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         x: 40; y: 428; width: 320
                         text: I18n.tr("Drag to move the picture. Scroll or use the slider to zoom.")
                         color: pal.text3; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
@@ -1929,18 +1929,18 @@ Scope {
                                 x: 14; anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - 28 - 30
                                 spacing: 2
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     width: parent.width; elide: Text.ElideRight
                                     text: lr.modelData.code === "auto" ? I18n.tr("Automatic") : lr.modelData.name
                                     color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.title
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     width: parent.width; elide: Text.ElideRight
                                     text: lr.modelData.code === "auto" ? I18n.tr("Automatic follows the system language") : lr.modelData.english
                                     color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc
                                 }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 visible: lr.picked
                                 anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
                                 text: "\u2713"; color: pal.accent
@@ -2296,7 +2296,7 @@ Scope {
                                         }
                                     }
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: barLogoPathInput.text === ""
                                     x: 8
                                     anchors.verticalCenter: parent.verticalCenter
@@ -2598,7 +2598,7 @@ Scope {
                                     text: root.bar ? root.bar.screenshotDir : ""
                                     onTextEdited: { if (root.bar) root.bar.screenshotDir = text; }
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: shotDirInput.text === ""
                                     x: 8
                                     anchors.verticalCenter: parent.verticalCenter
@@ -2731,7 +2731,7 @@ Scope {
                         }
                     }
 
-                    Text {
+                    Text { textFormat: Text.PlainText
                         id: pvEmpty
                         visible: pv.apps.length === 0
                         anchors.centerIn: pbar
@@ -2801,7 +2801,7 @@ Scope {
                             width: pvLbl.implicitWidth + 14; height: 18; radius: 9
                             color: Qt.rgba(0.10, 0.10, 0.11, 0.78)
                             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 id: pvLbl
                                 anchors.centerIn: parent
                                 text: pvHot.cell ? pvHot.cell.modelData.name : ""
@@ -3478,17 +3478,17 @@ Scope {
                             x: 86; anchors.verticalCenter: parent.verticalCenter
                             width: parent.width - x - statusPill.width - 30
                             spacing: 2
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 text: netPane.dev === "" ? I18n.tr("No network adapter") : (netPane.kind === "wifi" ? I18n.tr("Wi-Fi") : (netPane.kind === "ethernet" ? I18n.tr("Ethernet") : netPane.dev))
                                 color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: parent.width; elide: Text.ElideRight
                                 text: netPane.up ? I18n.tr("Connected") + (netPane.v("GENERAL.CONNECTION") !== "" ? " · " + netPane.v("GENERAL.CONNECTION") : "")
                                                  : (netPane.kind === "ethernet" ? I18n.tr("Cable unplugged") : I18n.tr("Not Connected"))
                                 color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 visible: netPane.up
                                 width: parent.width; elide: Text.ElideRight
                                 text: [parseInt(netPane.v("SPEED")) >= 1000 ? (parseInt(netPane.v("SPEED")) / 1000) + " Gb/s" : (parseInt(netPane.v("SPEED")) > 0 ? netPane.v("SPEED") + " Mb/s" : ""),
@@ -3505,7 +3505,7 @@ Scope {
                             Row {
                                 anchors.centerIn: parent; spacing: 6
                                 Rectangle { width: 7; height: 7; radius: 3.5; anchors.verticalCenter: parent.verticalCenter; color: netPane.up ? "#30D158" : pal.text3 }
-                                Text { id: pillText; text: netPane.up ? I18n.tr("Online") : I18n.tr("Offline"); color: netPane.up ? "#30D158" : pal.text2; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.caption; font.weight: Font.DemiBold }
+                                Text { textFormat: Text.PlainText; id: pillText; text: netPane.up ? I18n.tr("Online") : I18n.tr("Offline"); color: netPane.up ? "#30D158" : pal.text2; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.caption; font.weight: Font.DemiBold }
                             }
                         }
                     }
@@ -3613,7 +3613,7 @@ Scope {
                                 width: 120; height: 10; radius: 5; color: pal.track; anchors.verticalCenter: parent.verticalCenter
                                 Rectangle { width: parent.width * batPane.pct / 100; height: parent.height; radius: 5; color: batPane.pct <= 20 && !batPane.charging ? "#FF453A" : "#30D158" }
                             }
-                            Text { text: batPane.pct + "%"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text; anchors.verticalCenter: parent.verticalCenter }
+                            Text { textFormat: Text.PlainText; text: batPane.pct + "%"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text; anchors.verticalCenter: parent.verticalCenter }
                         }
                     }
                     SRow {
@@ -3678,7 +3678,7 @@ Scope {
                                 width: 120; height: 8; radius: 4; color: pal.track; anchors.verticalCenter: parent.verticalCenter
                                 Rectangle { width: parent.width * Math.max(0, batPane.hw.busy || 0) / 100; height: parent.height; radius: 4; color: pal.accent; Behavior on width { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } } }
                             }
-                            Text { width: 40; horizontalAlignment: Text.AlignRight; text: Math.max(0, batPane.hw.busy || 0) + "%"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text; anchors.verticalCenter: parent.verticalCenter }
+                            Text { textFormat: Text.PlainText; width: 40; horizontalAlignment: Text.AlignRight; text: Math.max(0, batPane.hw.busy || 0) + "%"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text; anchors.verticalCenter: parent.verticalCenter }
                         }
                     }
                     SRow {
@@ -3688,7 +3688,7 @@ Scope {
                         Row {
                             spacing: 6
                             Rectangle { width: 8; height: 8; radius: 4; color: batPane.tempColor(cpuTempRow.c); anchors.verticalCenter: parent.verticalCenter }
-                            Text { text: cpuTempRow.c + " °C"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text }
+                            Text { textFormat: Text.PlainText; text: cpuTempRow.c + " °C"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text }
                         }
                     }
                     SRow {
@@ -3699,7 +3699,7 @@ Scope {
                         Row {
                             spacing: 6
                             Rectangle { width: 8; height: 8; radius: 4; color: batPane.tempColor(parseInt(batPane.gpu[1])); anchors.verticalCenter: parent.verticalCenter }
-                            Text { text: Math.round(parseFloat(batPane.gpu[1])) + " °C"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text }
+                            Text { textFormat: Text.PlainText; text: Math.round(parseFloat(batPane.gpu[1])) + " °C"; color: pal.text; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text }
                         }
                     }
                     SRow {
@@ -4672,8 +4672,8 @@ Scope {
                         }
                         Column {
                             x: 72; anchors.verticalCenter: parent.verticalCenter; spacing: 2
-                            Text { text: I18n.tr("Do Not Disturb"); color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
-                            Text {
+                            Text { textFormat: Text.PlainText; text: I18n.tr("Do Not Disturb"); color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
+                            Text { textFormat: Text.PlainText
                                 color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc
                                 text: !root.bar ? "" : (root.bar.notifDnd ? I18n.tr("On until you turn it off")
                                       : (root.bar.focusSchedule && root.bar.scheduleNow ? I18n.tr("On by schedule until ") + focusPane.hm(root.bar.focusTo)
@@ -4750,16 +4750,16 @@ Scope {
                             Item { id: thumbMask; anchors.fill: parent; layer.enabled: true; visible: false; Rectangle { anchors.fill: parent; radius: 10 } }
                             Column {
                                 anchors.horizontalCenter: parent.horizontalCenter; y: 16; spacing: -2
-                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.locale().toString(new Date(), I18n.tr("dddd, MMMM d")); color: Qt.rgba(1, 1, 1, 0.85); font.pixelSize: 8; font.weight: Font.DemiBold }
-                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(new Date(), root.bar && !root.bar.use24h ? "h:mm" : "HH:mm"); color: Qt.rgba(1, 1, 1, 0.8); font.pixelSize: 34; font.weight: Font.Bold }
+                                Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: I18n.locale().toString(new Date(), I18n.tr("dddd, MMMM d")); color: Qt.rgba(1, 1, 1, 0.85); font.pixelSize: 8; font.weight: Font.DemiBold }
+                                Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(new Date(), root.bar && !root.bar.use24h ? "h:mm" : "HH:mm"); color: Qt.rgba(1, 1, 1, 0.8); font.pixelSize: 34; font.weight: Font.Bold }
                             }
                             Rectangle { anchors.fill: parent; radius: 10; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12) }
                         }
                         Column {
                             x: lockThumb.x + lockThumb.width + 18; anchors.verticalCenter: parent.verticalCenter
                             width: parent.width - x - 16; spacing: 8
-                            Text { text: I18n.tr("Wallpaper"); color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
-                            Text {
+                            Text { textFormat: Text.PlainText; text: I18n.tr("Wallpaper"); color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
+                            Text { textFormat: Text.PlainText
                                 width: parent.width; elide: Text.ElideMiddle
                                 text: lockPane.ownWall !== "" ? lockPane.ownWall.split("/").pop() : I18n.tr("Same as the desktop")
                                 color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc
@@ -4853,7 +4853,7 @@ Scope {
                                             GradientStop { position: 1; color: "#3E3530" }
                                         }
                                         GlassRing { anchors.fill: parent; anchors.margins: -1; radius: 15; on: tile.sel; dark: pal.dark }
-                                        Text {
+                                        Text { textFormat: Text.PlainText
                                             anchors.centerIn: parent
                                             text: "9:41"
                                             font.family: Fonts.forWeight(Math.max(100, Math.min(900, tile.modelData.w)), tile.modelData.fam); font.pixelSize: tile.modelData.tall ? 40 : 30
@@ -4865,7 +4865,7 @@ Scope {
                                         }
                                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (root.bar) root.bar.applyLockClockPreset(tile.modelData.id) }
                                     }
-                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr(tile.modelData.name); color: pal.text; font.family: root.fontForWeight(tile.sel ? Font.DemiBold : Font.Normal, pal.fam); font.pixelSize: pal.fs.desc; font.weight: tile.sel ? Font.DemiBold : Font.Normal }
+                                    Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: I18n.tr(tile.modelData.name); color: pal.text; font.family: root.fontForWeight(tile.sel ? Font.DemiBold : Font.Normal, pal.fam); font.pixelSize: pal.fs.desc; font.weight: tile.sel ? Font.DemiBold : Font.Normal }
                                 }
                             }
                         }
@@ -5005,7 +5005,7 @@ Scope {
                             layer.enabled: true; layer.effect: MultiEffect { maskEnabled: true; maskSource: upMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
                         }
                     }
-                    Text { anchors.top: upic.bottom; anchors.topMargin: 8; anchors.horizontalCenter: parent.horizontalCenter; text: root.userName; color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
+                    Text { textFormat: Text.PlainText; anchors.top: upic.bottom; anchors.topMargin: 8; anchors.horizontalCenter: parent.horizontalCenter; text: root.userName; color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
                 }
                 SCard {
                     t: pal
@@ -5079,7 +5079,7 @@ Scope {
                                 onTextEdited: { if (root.bar) root.bar.lockNickname = text; }
                                 Keys.onEscapePressed: focus = false
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 visible: nickIn.text === ""
                                 x: 8; anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - 16; elide: Text.ElideRight
@@ -5089,8 +5089,8 @@ Scope {
                             }
                         }
                     }
-                    SRow { t: pal; title: I18n.tr("Account name"); Text { text: Quickshell.env("USER"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text } }
-                    SRow { t: pal; title: I18n.tr("Home folder"); Text { text: Quickshell.env("HOME"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text } }
+                    SRow { t: pal; title: I18n.tr("Account name"); Text { textFormat: Text.PlainText; text: Quickshell.env("USER"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text } }
+                    SRow { t: pal; title: I18n.tr("Home folder"); Text { textFormat: Text.PlainText; text: Quickshell.env("HOME"); color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.text } }
                     SRow {
                         t: pal; title: I18n.tr("Picture")
                         subtitle: I18n.tr("Used on the lock screen and here")
@@ -5178,7 +5178,7 @@ Scope {
                                             height: 28; width: Math.ceil(recText.implicitWidth) + 24; radius: 8
                                             color: pal.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
                                             border.width: 2; border.color: pal.accent
-                                            Text {
+                                            Text { textFormat: Text.PlainText
                                                 id: recText
                                                 anchors.centerIn: parent
                                                 text: I18n.tr("Type the new shortcut…")
@@ -5210,7 +5210,7 @@ Scope {
                                                         height: 24; width: Math.ceil(noneText.implicitWidth) + 16; radius: 6
                                                         color: "transparent"
                                                         border.width: 1; border.color: pal.cardBorder
-                                                        Text { id: noneText; anchors.centerIn: parent; text: I18n.tr("Not set"); color: pal.text3; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
+                                                        Text { textFormat: Text.PlainText; id: noneText; anchors.centerIn: parent; text: I18n.tr("Not set"); color: pal.text3; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
                                                     }
                                                 }
                                             }
@@ -5346,7 +5346,7 @@ Scope {
                                     }
                                 }
                                 GlassRing { x: -2; y: -2; width: parent.width + 4; height: curFlow.boxH + 4; radius: 14; on: ct.sel; dark: pal.dark }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     y: curFlow.boxH + 8
                                     width: parent.width
                                     horizontalAlignment: Text.AlignHCenter
@@ -5546,17 +5546,17 @@ Scope {
                             anchors.verticalCenter: curBox.verticalCenter
                             width: parent.width - x - 14
                             spacing: 6
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: parent.width; elide: Text.ElideRight
                                 text: wpPane.curPath !== "" ? wpPane.nameOf(wpPane.curPath) : I18n.tr("No wallpaper")
                                 color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: parent.width
                                 text: wpPane.curVideo !== "" ? I18n.tr("Animated wallpaper") : I18n.tr("Picture")
                                 color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: parent.width; wrapMode: Text.WordWrap
                                 visible: wpPane.curVideo !== ""
                                 text: I18n.tr("Plays on every display, in the Liquid Glass and on the lock screen.")
@@ -5696,7 +5696,7 @@ Scope {
                         anchors.leftMargin: 12
                         anchors.rightMargin: 8
                         spacing: 8
-                        Text {
+                        Text { textFormat: Text.PlainText
                             anchors.verticalCenter: parent.verticalCenter
                             text: "⌕"
                             color: pal.text3
@@ -5717,7 +5717,7 @@ Scope {
                                 selectByMouse: true
                                 onTextChanged: wpPane.searchText = text
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 anchors.fill: parent
                                 verticalAlignment: Text.AlignVCenter
                                 text: I18n.tr("Search wallpapers")
@@ -5728,7 +5728,7 @@ Scope {
                                 MouseArea { anchors.fill: parent; onClicked: wpSearchInput.forceActiveFocus() }
                             }
                         }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             anchors.verticalCenter: parent.verticalCenter
                             visible: wpSearchInput.text !== ""
                             text: "×"
@@ -5812,7 +5812,7 @@ Scope {
                                         x: 6; y: 6
                                         width: wtBadge.implicitWidth + 12; height: 18; radius: 9
                                         color: Qt.rgba(0, 0, 0, 0.5)
-                                        Text {
+                                        Text { textFormat: Text.PlainText
                                             id: wtBadge
                                             anchors.centerIn: parent
                                             text: I18n.tr("\u25B6  Animated")
@@ -5841,7 +5841,7 @@ Scope {
                                         width: 28; height: 28; radius: 14
                                         visible: wt.modelData.fav || wtMa.containsMouse || wtFavMa.containsMouse
                                         color: Qt.rgba(0, 0, 0, wtFavMa.containsMouse ? 0.72 : 0.52)
-                                        Text {
+                                        Text { textFormat: Text.PlainText
                                             anchors.centerIn: parent
                                             text: wt.modelData.fav ? "★" : "☆"
                                             color: wt.modelData.fav ? "#ffd60a" : "white"
@@ -5855,7 +5855,7 @@ Scope {
                                         }
                                     }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 anchors.bottom: parent.bottom
                                 x: 5
                                 width: parent.width - 10
@@ -5900,7 +5900,7 @@ Scope {
                             sourceSize: Qt.size(240, 240)
                             smooth: true; mipmap: true
                         }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             y: 110
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
@@ -5910,7 +5910,7 @@ Scope {
                             font.pixelSize: pal.fs.display
                             font.weight: Font.DemiBold
                         }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             y: 140
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
@@ -5945,9 +5945,9 @@ Scope {
                         Column {
                             x: 86; anchors.verticalCenter: parent.verticalCenter
                             spacing: 2
-                            Text { text: aboutCol.ghName; color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
-                            Text { text: "@" + aboutCol.ghUser; color: pal.accent; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
-                            Text { text: "github.com/" + aboutCol.ghUser; color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.caption }
+                            Text { textFormat: Text.PlainText; text: aboutCol.ghName; color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
+                            Text { textFormat: Text.PlainText; text: "@" + aboutCol.ghUser; color: pal.accent; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
+                            Text { textFormat: Text.PlainText; text: "github.com/" + aboutCol.ghUser; color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.caption }
                         }
                         SButton {
                             t: pal
@@ -6039,9 +6039,9 @@ Scope {
                                 x: 86; anchors.verticalCenter: parent.verticalCenter
                                 width: crBtn.x - 14 - x
                                 spacing: 2
-                                Text { text: cr.modelData.name; color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
-                                Text { text: "@" + cr.modelData.gh; color: pal.accent; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
-                                Text { width: parent.width; text: I18n.tr(cr.modelData.role); wrapMode: Text.WordWrap; color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.caption }
+                                Text { textFormat: Text.PlainText; text: cr.modelData.name; color: pal.text; font.family: root.fontForWeight(Font.DemiBold, pal.fam); font.pixelSize: pal.fs.heading; font.weight: Font.DemiBold }
+                                Text { textFormat: Text.PlainText; text: "@" + cr.modelData.gh; color: pal.accent; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.desc }
+                                Text { textFormat: Text.PlainText; width: parent.width; text: I18n.tr(cr.modelData.role); wrapMode: Text.WordWrap; color: pal.text2; font.family: root.fontForWeight(Font.Normal, pal.fam); font.pixelSize: pal.fs.caption }
                             }
                             SButton {
                                 id: crBtn
@@ -7853,7 +7853,7 @@ Scope {
                                         y: img.y - height * 0.22
                                         color: "#FF3B30"
                                         border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.15)
-                                        Text {
+                                        Text { textFormat: Text.PlainText
                                             id: cntText
                                             anchors.centerIn: parent
                                             text: parent.b ? (parent.b.count > 99 ? "99+" : String(parent.b.count)) : ""
@@ -8017,7 +8017,7 @@ Scope {
                                         tailH: Math.round(6 * k)
                                         tailTipR: 2.4 * k
                                         width: Math.ceil(tt.width) + 2 * Math.round(12 * k)
-                                        Text {
+                                        Text { textFormat: Text.PlainText
                                             id: tt
                                             text: lp.title
                                             width: Math.min(implicitWidth, Math.round(320 * lp.k))
@@ -8214,7 +8214,7 @@ Scope {
                                     sourceSize: Qt.size(40, 40)
                                     asynchronous: true
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: !mi.isSep
                                     x: miIcon.visible ? 36 : 12
                                     y: Math.round((parent.height - height) / 2)

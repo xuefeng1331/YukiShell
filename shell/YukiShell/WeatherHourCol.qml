@@ -9,7 +9,7 @@ Column {
     property real colW: 40
     width: colW
     spacing: 3 * hc.wd.s
-    Text {
+    Text { textFormat: Text.PlainText
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: hc.info.h
@@ -28,7 +28,7 @@ Column {
             size: 18 * hc.wd.s
         }
     }
-    Text {
+    Text { textFormat: Text.PlainText
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: hc.info.t + hc.wd.unitSuffix

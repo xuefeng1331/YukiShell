@@ -74,7 +74,7 @@ Item {
     }
 
     // ── emoji set on a folder: drawn on the folder's body ──
-    Text {
+    Text { textFormat: Text.PlainText
         visible: ic.emoji !== ""
         anchors.horizontalCenter: img.horizontalCenter
         y: ic.pad + Math.round(ic.iconH * 0.34)
@@ -114,7 +114,7 @@ Item {
         y: ic.boxH + 3
         Repeater {
             model: ic.lines
-            Text {
+            Text { textFormat: Text.PlainText
                 required property string modelData
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(implicitWidth, ic.labelW)
@@ -125,7 +125,7 @@ Item {
             }
         }
     }
-    Text {
+    Text { textFormat: Text.PlainText
         id: fullName
         visible: ic.expanded
         anchors.horizontalCenter: parent.horizontalCenter

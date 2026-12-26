@@ -40,7 +40,7 @@ Item {
         color: w.darkGlass ? Qt.rgba(0.16, 0.16, 0.18, 0.92) : Qt.rgba(0.92, 0.92, 0.94, 0.95)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.12)
-        Text {
+        Text { textFormat: Text.PlainText
             anchors.centerIn: parent
             width: parent.width - 24
             horizontalAlignment: Text.AlignHCenter

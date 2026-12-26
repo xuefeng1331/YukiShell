@@ -115,7 +115,7 @@ Scope {
             Keys.onReturnPressed: root.quit()
             Keys.onEnterPressed: root.quit()
 
-            Text {
+            Text { textFormat: Text.PlainText
                 id: title
                 x: card.pad; y: card.pad - 1
                 text: I18n.tr("Force Quit Applications")
@@ -127,7 +127,7 @@ Scope {
                 anchors.verticalCenter: title.verticalCenter
                 width: 14 * root.uiS; height: width; radius: width / 2
                 color: closeMa.containsMouse ? "#ff5f57" : Qt.rgba(1, 1, 1, 0.22)
-                Text { anchors.centerIn: parent; visible: closeMa.containsMouse; text: "×"; color: "#4d0000"; font.pixelSize: 12 * root.uiS; font.weight: Font.Bold }
+                Text { textFormat: Text.PlainText; anchors.centerIn: parent; visible: closeMa.containsMouse; text: "×"; color: "#4d0000"; font.pixelSize: 12 * root.uiS; font.weight: Font.Bold }
                 MouseArea { id: closeMa; anchors.fill: parent; anchors.margins: -8; hoverEnabled: true; onClicked: root.close() }
             }
             Rectangle {
@@ -137,7 +137,7 @@ Scope {
                 height: quitBtn.y - y - 12 * root.uiS
                 radius: 10 * root.uiS
                 color: Qt.rgba(1, 1, 1, 0.05)
-                Text {
+                Text { textFormat: Text.PlainText
                     anchors.centerIn: parent
                     visible: root.apps.length === 0
                     text: I18n.tr("No open apps")
@@ -166,7 +166,7 @@ Scope {
                             sourceSize: Qt.size(64, 64)
                             smooth: true; mipmap: true
                         }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             anchors.left: pic.right; anchors.leftMargin: 10 * root.uiS
                             anchors.right: mem.left; anchors.rightMargin: 10 * root.uiS
                             anchors.verticalCenter: parent.verticalCenter
@@ -196,7 +196,7 @@ Scope {
                 radius: 9 * root.uiS
                 opacity: enabled ? 1 : 0.4
                 color: root.sure ? (quitMa.pressed ? "#c4302b" : "#e0443e") : Qt.rgba(1, 1, 1, quitMa.pressed ? 0.24 : quitMa.containsMouse ? 0.19 : 0.13)
-                Text {
+                Text { textFormat: Text.PlainText
                     id: quitTxt
                     anchors.centerIn: parent
                     text: root.sure ? I18n.tr("Force Quit?") : I18n.tr("Force Quit")

@@ -58,7 +58,7 @@ Item {
         width: sh.width
         bodyH: sh.headH + Math.round(sh.contentH * sh.k)
 
-        Text {
+        Text { textFormat: Text.PlainText
             x: Math.round(18 * sh.k)
             y: Math.round((sh.headH - height) / 2) + 1
             width: closeBtn.x - x - Math.round(10 * sh.k)

@@ -30,7 +30,7 @@ Item {
          : (tt.verticalAlignment === Text.AlignBottom ? tt.height - height : Math.round((tt.height - height) / 2))
         Repeater {
             model: tt.parts.length      // a count, so the pieces are only rebuilt when their number changes
-            Text {
+            Text { textFormat: Text.PlainText
                 required property int index
                 readonly property string part: tt.parts[index] || ""
                 readonly property bool digit: part.length === 1 && part >= "0" && part <= "9"

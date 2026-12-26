@@ -72,7 +72,7 @@ Item {
     // clicks on the sheet itself do not fall through to the "click outside closes" layer
     MouseArea { anchors.fill: parent }
 
-    Text {
+    Text { textFormat: Text.PlainText
         x: Math.round(18 * ps.k)
         y: Math.round((ps.headH - height) / 2) + 1
         width: closeBtn.x - x - Math.round(10 * ps.k)

@@ -38,7 +38,7 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         }
     }
-    Text {
+    Text { textFormat: Text.PlainText
         id: lbl
         x: pu.padL
         width: pu.width - pu.padL - pu.gap - pu.chevW - pu.padR
@@ -137,10 +137,10 @@ Item {
                             color: pu.t.text; font.family: pu.t.fam; font.pixelSize: 13; clip: true
                             selectionColor: pu.t.accent; selectedTextColor: pu.t.onAccent
                             Keys.onReturnPressed: if (menu.shown.length > 0) { var i = menu.shown[0]; menu.close(); if (i !== pu.current) pu.picked(i); }
-                            Text { visible: filterIn.text === ""; text: I18n.tr("Filter"); color: pu.t.text3; font: filterIn.font }
+                            Text { textFormat: Text.PlainText; visible: filterIn.text === ""; text: I18n.tr("Filter"); color: pu.t.text3; font: filterIn.font }
                         }
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         visible: menu.shown.length === 0
                         y: menu.filterH; width: parent.width; height: menu.rowH
                         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
@@ -166,12 +166,12 @@ Item {
                                     width: menu.width - 2 * menu.padding; height: visible ? menu.rowH : 0; radius: 8
                                     color: rowMa.containsMouse ? pu.t.accent : "transparent"
                                     Behavior on color { ColorAnimation { duration: 90 } }
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         x: 8; y: Math.round((parent.height - height) / 2)
                                         text: "✓"; visible: row.index === pu.current
                                         color: rowMa.containsMouse ? pu.t.onAccent : pu.t.text; font.family: Fonts.forWeight(Font.Bold, pu.t.fam); font.pixelSize: 12; font.bold: true
                                     }
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         x: menu.lead + 6; y: Math.round((parent.height - height) / 2)
                                         width: parent.width - x - 8; elide: Text.ElideRight
                                         text: row.modelData

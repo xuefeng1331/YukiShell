@@ -25,7 +25,7 @@ Item {
     function same(d, e) { return d.getFullYear() === e.getFullYear() && d.getMonth() === e.getMonth() && d.getDate() === e.getDate(); }
     function shortDay(d) { return wd.dayNames[d.getDay()].slice(0, 3); }
 
-    component Label: Text {
+    component Label: Text { textFormat: Text.PlainText
         property real px: 13
         property int weight: Font.DemiBold
         color: a.wd.fg

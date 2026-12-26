@@ -279,7 +279,7 @@ ShellRoot {
                                     width: 26 * extras.u; height: width; radius: width / 2
                                     color: Qt.rgba(1, 1, 1, 0.22)
                                     clip: true
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         anchors.centerIn: parent
                                         visible: chipImg.status !== Image.Ready
                                         text: (chip.modelData.name || chip.modelData.user || "?").charAt(0).toUpperCase()
@@ -293,7 +293,7 @@ ShellRoot {
                                         sourceSize: Qt.size(64, 64)
                                     }
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     id: chipName
                                     x: 39 * extras.u; anchors.verticalCenter: parent.verticalCenter
                                     width: Math.min(implicitWidth, 170 * extras.u)
@@ -318,7 +318,7 @@ ShellRoot {
                             width: 16 * extras.u; height: width
                             kind: "monitor"; color: "white"
                         }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             id: sessName
                             x: 37 * extras.u; anchors.verticalCenter: parent.verticalCenter
                             width: Math.min(implicitWidth, 240 * extras.u)
@@ -375,7 +375,7 @@ ShellRoot {
                                     visible: srow.index === root.sessionIdx
                                     kind: "check"; color: "white"
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     x: 32 * extras.u; anchors.verticalCenter: parent.verticalCenter
                                     width: parent.width - x - 10 * extras.u
                                     text: srow.modelData.name
@@ -418,7 +418,7 @@ ShellRoot {
                                     kind: pcol.modelData.k; color: "white"
                                 }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: I18n.tr(pcol.modelData.t)
                                 color: "white"; opacity: pbtn.hovered ? 1 : 0.8

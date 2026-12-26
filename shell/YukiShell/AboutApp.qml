@@ -191,13 +191,13 @@ Scope {
                         id: nameRow
                         anchors.horizontalCenter: parent.horizontalCenter
                         spacing: 6
-                        Text {
+                        Text { textFormat: Text.PlainText
                             id: nameTxt
                             text: "YukiShell"
                             color: pal.text
                             font.family: root.fontForWeight(Font.Bold, root.fam); font.pixelSize: 24; font.weight: Font.Bold
                         }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             anchors.baseline: nameTxt.baseline
                             text: Version.label
                             color: pal.text3
@@ -206,7 +206,7 @@ Scope {
                     }
                 }
                 Item { width: 1; height: 3 }
-                Text {
+                Text { textFormat: Text.PlainText
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
@@ -225,7 +225,7 @@ Scope {
                             required property var modelData
                             width: parent.width
                             spacing: 8
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: 96
                                 horizontalAlignment: Text.AlignRight
                                 wrapMode: Text.Wrap
@@ -235,14 +235,14 @@ Scope {
                             }
                             Column {
                                 width: parent.width - 104
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     width: parent.width
                                     wrapMode: Text.Wrap
                                     text: modelData.v
                                     color: pal.text
                                     font.family: root.fontForWeight(Font.Normal, root.fam); font.pixelSize: 12
                                 }
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: modelData.s !== ""
                                     width: parent.width
                                     wrapMode: Text.Wrap
@@ -263,7 +263,7 @@ Scope {
                         width: moreTxt.implicitWidth + 30; height: 24; radius: 7
                         color: moreMa.pressed ? pal.btnDown : pal.btn
                         border.width: 1; border.color: pal.border
-                        Text { id: moreTxt; anchors.centerIn: parent; text: I18n.tr("More Info\u2026"); color: pal.text; font.family: root.fontForWeight(Font.Normal, root.fam); font.pixelSize: 12 }
+                        Text { textFormat: Text.PlainText; id: moreTxt; anchors.centerIn: parent; text: I18n.tr("More Info\u2026"); color: pal.text; font.family: root.fontForWeight(Font.Normal, root.fam); font.pixelSize: 12 }
                         MouseArea {
                             id: moreMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: {
@@ -277,7 +277,7 @@ Scope {
 
                 Item {
                     width: parent.width; height: siteTxt.implicitHeight
-                    Text {
+                    Text { textFormat: Text.PlainText
                         id: siteTxt
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: (root.info.osname || "Linux") + " " + I18n.tr("Website")
@@ -287,7 +287,7 @@ Scope {
                     }
                 }
                 Item { width: 1; height: 10 }
-                Text {
+                Text { textFormat: Text.PlainText
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap

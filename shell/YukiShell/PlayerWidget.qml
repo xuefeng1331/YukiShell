@@ -565,7 +565,7 @@ Item {
             animate: !w.preview && w.playing
         }
 
-        Text {
+        Text { textFormat: Text.PlainText
             visible: w.isHero && w.hasPlayer
             x: w.textX * w.k
             y: 52 * w.k

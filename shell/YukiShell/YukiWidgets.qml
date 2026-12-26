@@ -824,7 +824,7 @@ Scope {
                             color: chooseMa.pressed ? "#D8D8DC" : "#F2F2F5"
                             border.width: 1
                             border.color: Qt.rgba(0, 0, 0, 0.18)
-                            Text { id: chooseText; anchors.centerIn: parent; text: I18n.tr("Choose Image\u2026"); color: "#3A3A3C"; font.family: root.fontFamily; font.pixelSize: 12 }
+                            Text { textFormat: Text.PlainText; id: chooseText; anchors.centerIn: parent; text: I18n.tr("Choose Image\u2026"); color: "#3A3A3C"; font.family: root.fontFamily; font.pixelSize: 12 }
                             MouseArea { id: chooseMa; anchors.fill: parent; onClicked: root.pickImage(ww.wid, "small") }
                         }
                         Rectangle {
@@ -882,7 +882,7 @@ Scope {
                             width: spanText.width + 24; height: 30; radius: 15
                             color: ww.liveFits ? Qt.rgba(0, 0, 0, 0.6) : Qt.rgba(0.75, 0.12, 0.1, 0.85)
                             z: 20
-                            Text { id: spanText; anchors.centerIn: parent; text: ww.liveSpan.replace("x", " \u00D7 "); color: "white"; font.family: root.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
+                            Text { textFormat: Text.PlainText; id: spanText; anchors.centerIn: parent; text: ww.liveSpan.replace("x", " \u00D7 "); color: "white"; font.family: root.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
                         }
                         Rectangle {
                             visible: root.editing
@@ -921,7 +921,7 @@ Scope {
                             width: ebText.implicitWidth + 34; height: 36; radius: 18
                             color: ebMa.pressed ? "#D8D8DC" : (ebMa.containsMouse ? "#FFFFFF" : "#F2F2F5")
                             border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.18)
-                            Text { id: ebText; anchors.centerIn: parent; text: eb.modelData.t; color: "#1D1D1F"; font.family: root.fontFamily; font.pixelSize: 14 }
+                            Text { textFormat: Text.PlainText; id: ebText; anchors.centerIn: parent; text: eb.modelData.t; color: "#1D1D1F"; font.family: root.fontFamily; font.pixelSize: 14 }
                             MouseArea { id: ebMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (eb.modelData.add) root.openGallery(); else root.editing = false; } }
                         }
                     }

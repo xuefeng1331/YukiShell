@@ -199,11 +199,11 @@ Window {
             Rectangle {
                 x: 16; y: 16; width: 13; height: 13; radius: 7
                 color: closeMa.containsMouse ? "#FF5F57" : (win.active ? "#FF5F57" : win.cText3)
-                Text { visible: closeMa.containsMouse; anchors.centerIn: parent; text: "×"; color: Qt.rgba(0, 0, 0, 0.6); font.pixelSize: 11; font.weight: Font.Bold }
+                Text { textFormat: Text.PlainText; visible: closeMa.containsMouse; anchors.centerIn: parent; text: "×"; color: Qt.rgba(0, 0, 0, 0.6); font.pixelSize: 11; font.weight: Font.Bold }
                 MouseArea { id: closeMa; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; onClicked: win.finish("") }
             }
 
-            Text {
+            Text { textFormat: Text.PlainText
                 id: headTxt
                 x: 18; y: 44
                 width: parent.width - 36
@@ -212,7 +212,7 @@ Window {
                 wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                 font.family: win.ff(Font.DemiBold); font.pixelSize: 16; font.weight: Font.DemiBold
             }
-            Text {
+            Text { textFormat: Text.PlainText
                 id: placesTxt
                 x: 18; y: headTxt.y + headTxt.height + 20
                 text: I18n.tr("Places")
@@ -237,7 +237,7 @@ Window {
                     readonly property bool firstExtra: index === win.places.length && win.extraPlaces.length > 0
                     width: placeList.width
                     height: 34 + (firstExtra ? 22 : 0)
-                    Text {
+                    Text { textFormat: Text.PlainText
                         visible: pl.firstExtra
                         x: 10; y: 0
                         text: I18n.tr("Wallpaper folders")
@@ -249,7 +249,7 @@ Window {
                         width: parent.width; height: 34; radius: 9
                         color: pl.here ? (win.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)) : (plMa.containsMouse ? (win.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.05)) : "transparent")
                         FolderIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 16; tone: pl.index === 0 ? win.accent : win.cFolder }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             x: 40; anchors.verticalCenter: parent.verticalCenter
                             width: parent.width - 50
                             elide: Text.ElideRight
@@ -281,7 +281,7 @@ Window {
                         readonly property bool ok: modelData.act === "back" ? win.backStack.length > 0 : win.curDir !== "/"
                         width: 32; height: 30; radius: 9
                         color: nbMa.containsMouse && ok ? (win.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)) : "transparent"
-                        Text {
+                        Text { textFormat: Text.PlainText
                             anchors.centerIn: parent
                             anchors.verticalCenterOffset: nb.modelData.act === "back" ? -2 : 0
                             text: nb.modelData.g
@@ -338,7 +338,7 @@ Window {
                                 required property var modelData
                                 required property int index
                                 height: crumbRow.height
-                                Text {
+                                Text { textFormat: Text.PlainText
                                     visible: cr.index > 0
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "›"
@@ -350,7 +350,7 @@ Window {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: crTxt.implicitWidth + 14; height: 24; radius: 7
                                     color: crMa.containsMouse ? (win.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)) : "transparent"
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         id: crTxt
                                         anchors.centerIn: parent
                                         text: cr.modelData.label
@@ -401,7 +401,7 @@ Window {
                 color: win.cField
                 border.width: searchInput.activeFocus ? 2 : 0
                 border.color: Qt.rgba(win.accent.r, win.accent.g, win.accent.b, 0.55)
-                Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: "⌕"; color: win.cText3; font.family: win.ff(Font.Normal); font.pixelSize: 17 }
+                Text { textFormat: Text.PlainText; x: 11; anchors.verticalCenter: parent.verticalCenter; text: "⌕"; color: win.cText3; font.family: win.ff(Font.Normal); font.pixelSize: 17 }
                 TextInput {
                     id: searchInput
                     anchors.fill: parent
@@ -414,7 +414,7 @@ Window {
                     onTextChanged: { win.query = text; grid.currentIndex = -1; }
                     Keys.onDownPressed: { grid.forceActiveFocus(); if (fm.count > 0) grid.currentIndex = 0; }
                     Keys.onReturnPressed: { grid.forceActiveFocus(); if (fm.count > 0) { grid.currentIndex = 0; } }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         visible: searchInput.text === "" && !searchInput.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
                         text: I18n.tr("Search")
@@ -422,7 +422,7 @@ Window {
                         font: searchInput.font
                     }
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     visible: searchInput.text !== ""
                     anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter
                     text: "×"; color: win.cText2; font.family: win.ff(Font.Normal); font.pixelSize: 18
@@ -528,7 +528,7 @@ Window {
                             width: Math.min(parent.width * 0.62, 150); height: width * 0.8
                             tone: win.cFolder
                         }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             visible: !cell.fileIsDir && (!win.pictures || thumb.status === Image.Error)
                             anchors.centerIn: parent
                             text: win.pictures ? I18n.tr("Can't show this picture") : cell.filePath.replace(/^.*\./, "").toUpperCase()
@@ -549,7 +549,7 @@ Window {
                         y: tile.y + tile.height + 9
                         width: nameTxt.width + 14; height: 21; radius: 7
                         color: cell.isCur ? win.accent : "transparent"
-                        Text {
+                        Text { textFormat: Text.PlainText
                             id: nameTxt
                             anchors.centerIn: parent
                             width: Math.min(implicitWidth, cell.tileW - 14)
@@ -570,7 +570,7 @@ Window {
                     }
                 }
 
-                Text {
+                Text { textFormat: Text.PlainText
                     visible: fm.count === 0
                     anchors.centerIn: parent
                     width: parent.width - 60
@@ -596,7 +596,7 @@ Window {
                     radius: 12
                     color: win.cTile
                     border.width: 1; border.color: win.cLine
-                    Text {
+                    Text { textFormat: Text.PlainText
                         visible: !prev.hasPic
                         anchors.centerIn: parent
                         width: parent.width - 40
@@ -638,19 +638,19 @@ Window {
                     x: 4; y: prev.areaH + 16
                     width: parent.width - 8
                     spacing: 4
-                    Text {
+                    Text { textFormat: Text.PlainText
                         width: parent.width; elide: Text.ElideMiddle
                         text: win.prevPath === "" ? "" : win.shortName(win.prevPath)
                         color: win.cText
                         font.family: win.ff(Font.DemiBold); font.pixelSize: 15; font.weight: Font.DemiBold
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         width: parent.width; elide: Text.ElideRight
                         text: (win.prevPath === "" || win.prevIsDir) ? "" : win.sizeText(fm.get(win.prevIdx, "fileSize")) + "   ·   " + Qt.formatDate(fm.get(win.prevIdx, "fileModified"), "d MMM yyyy")
                         color: win.cText2
                         font.family: win.ff(Font.Normal); font.pixelSize: 12
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         width: parent.width; elide: Text.ElideMiddle
                         text: win.prevPath === "" ? "" : win.parentOf(win.prevPath).replace(win.home, "~")
                         color: win.cText3
@@ -703,7 +703,7 @@ Window {
                     }
                 }
             }
-            Text {
+            Text { textFormat: Text.PlainText
                 x: sizer.visible ? 226 : 18
                 anchors.verticalCenter: parent.verticalCenter
                 text: fm.count + " " + (fm.count === 1 ? I18n.tr("item") : I18n.tr("items"))
@@ -718,14 +718,14 @@ Window {
                 Rectangle {
                     width: cancelTxt.implicitWidth + 36; height: 32; radius: 10
                     color: cancelMa.pressed ? (win.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.14)) : (win.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.07))
-                    Text { id: cancelTxt; anchors.centerIn: parent; text: I18n.tr("Cancel"); color: win.cText; font.family: win.ff(Font.Medium); font.pixelSize: 13; font.weight: Font.Medium }
+                    Text { textFormat: Text.PlainText; id: cancelTxt; anchors.centerIn: parent; text: I18n.tr("Cancel"); color: win.cText; font.family: win.ff(Font.Medium); font.pixelSize: 13; font.weight: Font.Medium }
                     MouseArea { id: cancelMa; anchors.fill: parent; onClicked: win.finish("") }
                 }
                 Rectangle {
                     width: okTxt.implicitWidth + 36; height: 32; radius: 10
                     opacity: win.canChoose ? 1 : 0.4
                     color: okMa.pressed ? Qt.darker(win.accent, 1.2) : win.accent
-                    Text {
+                    Text { textFormat: Text.PlainText
                         id: okTxt
                         anchors.centerIn: parent
                         text: win.folderMode ? I18n.tr("Choose This Folder") : I18n.tr("Choose")

@@ -358,7 +358,7 @@ Item {
         }
     }
 
-    Text {
+    Text { textFormat: Text.PlainText
         visible: !w.alt
         id: cityLabel
 
@@ -381,7 +381,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
 
-    Text {
+    Text { textFormat: Text.PlainText
         visible: !w.alt
         id: clockText
 

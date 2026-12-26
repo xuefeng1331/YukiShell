@@ -183,7 +183,7 @@ Scope {
                                     }
                                 }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 text: I18n.tr("Authentication Required")
@@ -202,7 +202,7 @@ Scope {
                                 color: Qt.rgba(1, 1, 1, 0.88)
                             }
                             Item { width: 1; height: 2 * root.uiS }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.WordWrap
@@ -270,7 +270,7 @@ Scope {
                                     width: col.width; height: 30 * root.uiS; radius: height / 2
                                     color: modelData.main ? root.accent : Qt.rgba(1, 1, 1, 0.14)
                                     opacity: (modelData.main && s.busy) ? 0.55 : (ma.pressed ? 0.8 : 1)
-                                    Text {
+                                    Text { textFormat: Text.PlainText
                                         anchors.centerIn: parent
                                         text: b.modelData.t
                                         font.family: root.fam; font.pixelSize: 13 * root.uiS

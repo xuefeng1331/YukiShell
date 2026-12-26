@@ -92,14 +92,14 @@ Item {
         color: s.fillColor
     }
 
-    Text {
+    Text { textFormat: Text.PlainText
         visible: s.leftLabel !== ""
         y: 25
         text: s.leftLabel
         color: s.labelColor
         font.family: s.fontFamily; font.pixelSize: s.labelSize
     }
-    Text {
+    Text { textFormat: Text.PlainText
         visible: s.rightLabel !== ""
         y: 25
         x: s.width - implicitWidth

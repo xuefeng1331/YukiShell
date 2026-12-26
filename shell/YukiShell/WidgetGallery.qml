@@ -133,7 +133,7 @@ Window {
                     color: win.cText; selectionColor: win.accent
                     font.family: win.ff(Font.Normal); font.pixelSize: 13
                     onTextChanged: { win.query = text; if (win.shownTypes.length && !win.shownTypes.some(function (c) { return c.type === win.type; })) win.type = win.shownTypes[0].type; }
-                    Text { visible: parent.text === ""; text: I18n.tr("Search"); color: win.cText3; font: parent.font }
+                    Text { textFormat: Text.PlainText; visible: parent.text === ""; text: I18n.tr("Search"); color: win.cText3; font: parent.font }
                 }
             }
 
@@ -161,14 +161,14 @@ Window {
                         color: row.modelData.tint
                         WGlyph { visible: kind !== ""; anchors.centerIn: parent; width: 15; height: 15; kind: row.modelData.glyph || ""; color: "white" }
                         ClockGlyph { visible: !!row.modelData.clock; anchors.centerIn: parent; width: 16; height: 16; kind: row.modelData.clock || "alarm"; color: "white" }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             visible: !!row.modelData.letter
                             anchors.centerIn: parent
                             text: row.modelData.letter || ""
                             color: "white"; font.family: win.ff(Font.DemiBold); font.pixelSize: 13; font.weight: Font.DemiBold
                         }
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         x: 42; anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - x - (row.placed > 0 ? 34 : 10)
                         elide: Text.ElideRight
@@ -176,7 +176,7 @@ Window {
                         color: win.cText
                         font.family: win.ff(row.sel ? Font.DemiBold : Font.Normal); font.pixelSize: 13; font.weight: row.sel ? Font.DemiBold : Font.Normal
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         visible: row.placed > 0
                         anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                         text: row.placed
@@ -185,7 +185,7 @@ Window {
                     MouseArea { id: rowMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.type = row.modelData.type }
                 }
             }
-            Text {
+            Text { textFormat: Text.PlainText
                 visible: win.shownTypes.length === 0
                 anchors.horizontalCenter: list.horizontalCenter; y: list.y + 24
                 text: I18n.tr("No matches")
@@ -197,7 +197,7 @@ Window {
             id: head
             x: side.width + 1; width: parent.width - x; height: 58
             DragHandler { target: null; onActiveChanged: if (active) win.startSystemMove() }
-            Text {
+            Text { textFormat: Text.PlainText
                 x: 20; anchors.verticalCenter: parent.verticalCenter
                 text: win.cur.name
                 color: win.cText; font.family: win.ff(Font.DemiBold); font.pixelSize: 17; font.weight: Font.DemiBold
@@ -301,7 +301,7 @@ Window {
                             y: parent.height + 9
                             width: sizeTxt.implicitWidth + 20; height: 24; radius: 12
                             color: Qt.rgba(0, 0, 0, 0.45)
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 id: sizeTxt
                                 anchors.centerIn: parent
                                 text: win.host.sizeNames[pv.modelData.size]
@@ -313,7 +313,7 @@ Window {
                 }
             }
         }
-        Text {
+        Text { textFormat: Text.PlainText
             id: failTxt
             readonly property string msg: win.failed !== "" ? win.failed : win.host.pickError
             visible: msg !== ""

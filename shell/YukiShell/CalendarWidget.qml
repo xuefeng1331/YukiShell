@@ -268,7 +268,7 @@ Item {
 
         Repeater {
             model: 7
-            delegate: Text {
+            delegate: Text { textFormat: Text.PlainText
                 required property int index
                 x: Math.round((index + 0.5) * grid.cw - implicitWidth / 2)
                 y: Math.round((grid.wdH - implicitHeight) / 2)
@@ -298,7 +298,7 @@ Item {
                     radius: width / 2
                     color: w.red
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     anchors.fill: parent
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -312,7 +312,7 @@ Item {
         }
     }
 
-    Text {
+    Text { textFormat: Text.PlainText
         visible: !w.alt && (w.isSmall)
         x: w.ox + (13 * w.s)
         y: w.oy + (10 * w.s)
@@ -330,7 +330,7 @@ Item {
         width: 1; height: w.bh - 32 * w.s
         color: w.line
     }
-    Text {
+    Text { textFormat: Text.PlainText
         visible: !w.alt && (w.isMedium)
         x: w.ox + (w.pad)
         y: w.oy + (14 * w.s)
@@ -343,7 +343,7 @@ Item {
         font.weight: Font.Bold
         font.letterSpacing: 0.6 * w.s     // capitals need a little air
     }
-    Text {
+    Text { textFormat: Text.PlainText
         visible: !w.alt && (w.isMedium)
         x: w.ox + (w.pad - 1 * w.s)
         y: w.oy + (30 * w.s)
@@ -353,7 +353,7 @@ Item {
         font.pixelSize: 58 * w.s
         font.weight: Font.Light
     }
-    Text {
+    Text { textFormat: Text.PlainText
         visible: !w.alt && (w.isMedium)
         x: w.ox + (w.pad)
         y: w.oy + (w.bh - w.pad + 1 * w.s - implicitHeight)
@@ -371,14 +371,14 @@ Item {
         x: w.ox + (w.pad)
         y: w.oy + (13 * w.s)
         spacing: 7 * w.s
-        Text {
+        Text { textFormat: Text.PlainText
             text: w.monthNames[w.cal.month]
             color: w.red
             font.family: Fonts.forWeight(Font.DemiBold, w.fam)
             font.pixelSize: 26 * w.s
             font.weight: Font.DemiBold
         }
-        Text {
+        Text { textFormat: Text.PlainText
             text: w.cal.year
             color: w.fgSub
             font.family: Fonts.forWeight(Font.DemiBold, w.fam)

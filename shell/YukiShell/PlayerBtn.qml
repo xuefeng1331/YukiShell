@@ -86,7 +86,7 @@ Item {
             layer.effect: MultiEffect { blurEnabled: true; blurMax: 24; blur: Math.min(1, (1 - b.visB) * 0.9 + b.pulse * 0.45) }
         }
     }
-    Text {
+    Text { textFormat: Text.PlainText
         visible: b.badge !== ""
         anchors.centerIn: parent
         text: b.badge

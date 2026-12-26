@@ -216,7 +216,7 @@ Item {
             readonly property bool med: ctx && ctx.size !== "s"
             readonly property var list: root.batteries
             function ringColor(b) { return b.pct <= 20 && !b.charging ? "#FF453A" : (ctx && ctx.mono ? ctx.fg : "#30D158"); }
-            Text {
+            Text { textFormat: Text.PlainText
                 visible: list.length === 0
                 anchors.centerIn: parent
                 text: I18n.tr("No batteries")
@@ -246,7 +246,7 @@ Item {
                             }
                         }
                         WIcon { anchors.centerIn: parent; width: 22; height: 22; anchors.verticalCenterOffset: (b && b.charging) ? -4 : 0; kind: b ? b.kind : "laptop"; color: ctx ? ctx.fg : "white"; tinted: true }
-                        Text {
+                        Text { textFormat: Text.PlainText
                             visible: !!(b && b.charging)
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 13
@@ -266,12 +266,12 @@ Item {
                         readonly property var b: list[index]
                         width: parent.width; height: 26
                         WIcon { anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; kind: b.kind; color: ctx ? ctx.fg : "white"; tinted: true }
-                        Text { x: 32; anchors.verticalCenter: parent.verticalCenter; width: 110; elide: Text.ElideRight; text: b.name; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; x: 32; anchors.verticalCenter: parent.verticalCenter; width: 110; elide: Text.ElideRight; text: b.name; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
                         Rectangle {
                             x: 150; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 150 - 54; height: 7; radius: 3.5; color: Qt.rgba(1, 1, 1, 0.16)
                             Rectangle { width: parent.width * b.pct / 100; height: parent.height; radius: 3.5; color: ringColor(b) }
                         }
-                        Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: (b.charging ? "⚡" : "") + b.pct + "%"; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: (b.charging ? "⚡" : "") + b.pct + "%"; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
                     }
                 }
             }
@@ -286,7 +286,7 @@ Item {
                 spacing: 6
                 Rectangle { width: 18; height: 18; radius: 5; color: ctx && ctx.mono ? ctx.fg : "#FFD60A"; anchors.verticalCenter: parent.verticalCenter
                             Rectangle { x: 3; y: 4; width: 12; height: 1.6; color: ctx && ctx.mono ? root.accent : "white" } }
-                Text { text: I18n.tr("Notes"); color: ctx && ctx.mono ? ctx.fg : "#FFD60A"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 14; font.weight: Font.Bold }
+                Text { textFormat: Text.PlainText; text: I18n.tr("Notes"); color: ctx && ctx.mono ? ctx.fg : "#FFD60A"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 14; font.weight: Font.Bold }
             }
             Flickable {
                 id: nFlick
@@ -317,7 +317,7 @@ Item {
                     Timer { id: nSave; interval: 700; onTriggered: root.saveNotes(nEdit.text) }
                     Connections { target: root; function onNotesTextChanged() { if (!nEdit.focus) nEdit.text = root.notesText; } }
                     HoverHandler { cursorShape: Qt.IBeamCursor }
-                    Text { visible: parent.text === "" && !parent.activeFocus; text: I18n.tr("Write a note"); color: ctx ? ctx.fg2 : "grey"; font: parent.font }
+                    Text { textFormat: Text.PlainText; visible: parent.text === "" && !parent.activeFocus; text: I18n.tr("Write a note"); color: ctx ? ctx.fg2 : "grey"; font: parent.font }
                 }
             }
         }
@@ -343,7 +343,7 @@ Item {
                 height: 54; radius: 22
                 gradient: Gradient { GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.55) } }
             }
-            Text {
+            Text { textFormat: Text.PlainText
                 x: 14; width: parent.width - 28; wrapMode: Text.WordWrap; anchors.bottom: parent.bottom; anchors.bottomMargin: 12
                 text: root.photoList.length ? I18n.tr("Featured Photo") : I18n.tr("Add pictures to ~/Pictures")
                 color: "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 12; font.weight: Font.DemiBold
@@ -362,7 +362,7 @@ Item {
                 id: rHead
                 width: parent.width
                 height: cnt.height
-                Text {
+                Text { textFormat: Text.PlainText
                     anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - cnt.width - addBtn.width - 14; elide: Text.ElideRight
                     text: I18n.tr("Reminders"); color: blue; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 14; font.weight: Font.Bold
@@ -433,10 +433,10 @@ Item {
                         selectByMouse: false
                         onAccepted: { root.addReminder(text); text = ""; }
                         Keys.onEscapePressed: { text = ""; adding = false; }
-                        Text { visible: parent.text === ""; text: I18n.tr("New Reminder"); color: ctx ? ctx.fg2 : "grey"; font: parent.font }
+                        Text { textFormat: Text.PlainText; visible: parent.text === ""; text: I18n.tr("New Reminder"); color: ctx ? ctx.fg2 : "grey"; font: parent.font }
                     }
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     visible: root.reminders.length === 0 && !adding
                     text: I18n.tr("No reminders")
                     color: ctx ? ctx.fg2 : "white"; font.family: root.fam; font.pixelSize: 13
@@ -511,7 +511,7 @@ Item {
                             height: Math.max(rowTxt.implicitHeight, 18)
                             anchors.verticalCenter: parent.verticalCenter
                             HoverHandler { id: rowHover; enabled: !root.editing }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 id: rowTxt
                                 width: parent.width - (rowHover.hovered ? 20 : 0); elide: Text.ElideRight
                                 anchors.verticalCenter: parent.verticalCenter
@@ -526,7 +526,7 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: { tickPop.restart(); root.toggleReminder(modelData.line); if (root.bar) root.bar.playSound("tink", 0.5); }
                             }
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                                 text: "\u00D7"; color: ctx ? ctx.fg2 : "grey"; font.family: root.fam; font.pixelSize: 15
                                 opacity: rowHover.hovered ? 1 : 0
@@ -595,7 +595,7 @@ Item {
                             anchors.centerIn: parent
                             spacing: 0
                             TabularText { anchors.horizontalCenter: parent.horizontalCenter; text: ca.ck ? ca.ck.fmtDur(parent.parent.parent.remain) : ""; color: ca.fg; font.family: root.fam; font.pixelSize: tring.width * 0.2; font.weight: Font.Medium; font.features: { "tnum": 1 } }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: ca.ck ? (ca.ck.timer.state === "paused" ? I18n.tr("Paused") : (ca.ck.timer.label || I18n.tr("Timer"))) : ""; color: ca.fg2; font.family: root.fam; font.pixelSize: Math.max(10, tring.width * 0.085) }
+                            Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: ca.ck ? (ca.ck.timer.state === "paused" ? I18n.tr("Paused") : (ca.ck.timer.label || I18n.tr("Timer"))) : ""; color: ca.fg2; font.family: root.fam; font.pixelSize: Math.max(10, tring.width * 0.085) }
                         }
                     }
                 }
@@ -608,14 +608,14 @@ Item {
                     Row {
                         spacing: 5
                         ClockGlyph { anchors.verticalCenter: parent.verticalCenter; kind: "stopwatch"; color: ca.orange; width: 14; height: 14 }
-                        Text { text: I18n.tr("Stopwatch"); color: ca.orange; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; text: I18n.tr("Stopwatch"); color: ca.orange; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
                     }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         width: parent.width; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14
                         text: ca.ck ? ca.ck.fmtSw(ca.ck.swElapsed()).replace(/,\d\d$/, "") : ""
                         color: ca.fg; font.family: root.fam; font.pixelSize: ca.size === "s" ? 34 : 30; font.weight: Font.Medium; font.features: { "tnum": 1 }
                     }
-                    Text { text: ca.ck && ca.ck.sw.running ? I18n.tr("Running") : I18n.tr("Paused"); color: ca.fg2; font.family: root.fam; font.pixelSize: 12 }
+                    Text { textFormat: Text.PlainText; text: ca.ck && ca.ck.sw.running ? I18n.tr("Running") : I18n.tr("Paused"); color: ca.fg2; font.family: root.fam; font.pixelSize: 12 }
                 }
             }
 
@@ -630,7 +630,7 @@ Item {
                     visible: ca.size !== "s" || ca.alarmList.length > 0
                     spacing: 5
                     ClockGlyph { anchors.verticalCenter: parent.verticalCenter; kind: "alarm"; color: ca.orange; width: 14; height: 14 }
-                    Text { text: I18n.tr("Alarms"); color: ca.orange; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
+                    Text { textFormat: Text.PlainText; text: I18n.tr("Alarms"); color: ca.orange; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
                 }
                 Repeater {
                     model: ca.alarmList.slice(0, ca.maxAlarms)
@@ -642,24 +642,24 @@ Item {
                         Column {
                             visible: ca.size === "s"
                             y: 6
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 text: ca.ck ? ca.ck.fmtHM(arow.modelData.h, arow.modelData.m) + (ca.ck.ampm(arow.modelData.h) ? " " + ca.ck.ampm(arow.modelData.h) : "") : ""
                                 color: arow.modelData.on ? ca.fg : ca.fg2
                                 font.family: root.fam; font.pixelSize: 36; font.weight: Font.Light
                             }
-                            Text { text: (arow.modelData.label || I18n.tr("Alarm")) + (arow.modelData.days.length ? ", " + ca.ck.repeatText(arow.modelData.days) : ""); color: ca.fg2; font.family: root.fam; font.pixelSize: 12; width: alarmCol.width; elide: Text.ElideRight }
+                            Text { textFormat: Text.PlainText; text: (arow.modelData.label || I18n.tr("Alarm")) + (arow.modelData.days.length ? ", " + ca.ck.repeatText(arow.modelData.days) : ""); color: ca.fg2; font.family: root.fam; font.pixelSize: 12; width: alarmCol.width; elide: Text.ElideRight }
                         }
                         Column {
                             visible: ca.size !== "s"
                             anchors.verticalCenter: parent.verticalCenter
                             width: parent.width - asw.width - 8
-                            Text {
+                            Text { textFormat: Text.PlainText
                                 text: ca.ck ? ca.ck.fmtHM(arow.modelData.h, arow.modelData.m) + (ca.ck.ampm(arow.modelData.h) ? " " + ca.ck.ampm(arow.modelData.h) : "") : ""
                                 color: arow.modelData.on ? ca.fg : ca.fg2
                                 font.family: root.fam; font.pixelSize: 17; font.weight: Font.Medium
                                 Behavior on color { ColorAnimation { duration: 200 } }
                             }
-                            Text { width: parent.width; elide: Text.ElideRight; text: (arow.modelData.label || I18n.tr("Alarm")) + (arow.modelData.days.length ? ", " + ca.ck.repeatText(arow.modelData.days) : ""); color: ca.fg2; font.family: root.fam; font.pixelSize: 11 }
+                            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: (arow.modelData.label || I18n.tr("Alarm")) + (arow.modelData.days.length ? ", " + ca.ck.repeatText(arow.modelData.days) : ""); color: ca.fg2; font.family: root.fam; font.pixelSize: 11 }
                         }
                         LiquidSwitch {
                             id: asw
@@ -676,7 +676,7 @@ Item {
                         }
                     }
                 }
-                Text {
+                Text { textFormat: Text.PlainText
                     visible: ca.alarmList.length === 0
                     text: I18n.tr("No alarms")
                     color: ca.fg2; font.family: root.fam; font.pixelSize: ca.size === "s" ? 15 : 13
@@ -701,11 +701,11 @@ Item {
                 anchors.fill: parent
                 spacing: 2
                 readonly property var q: root.stocks[syms[0]]
-                Text { text: syms[0]; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 16; font.weight: Font.Bold }
-                Text { width: parent.width; elide: Text.ElideRight; text: parent.q ? parent.q.name : I18n.tr("Loading…"); color: ctx ? ctx.fg2 : "white"; font.family: root.fam; font.pixelSize: 11 }
+                Text { textFormat: Text.PlainText; text: syms[0]; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 16; font.weight: Font.Bold }
+                Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: parent.q ? parent.q.name : I18n.tr("Loading…"); color: ctx ? ctx.fg2 : "white"; font.family: root.fam; font.pixelSize: 11 }
                 Spark { width: parent.width; height: 52; values: parent.q ? parent.q.c : []; base: parent.q ? parent.q.pc : 0; color: parent.parent.col(parent.q) }
-                Text { text: parent.q ? parent.q.p.toFixed(2) : "--"; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 18; font.weight: Font.DemiBold }
-                Text { text: parent.q ? (parent.parent.chg(parent.q) >= 0 ? "+" : "") + parent.parent.chg(parent.q).toFixed(2) + "%" : ""; color: parent.parent.col(parent.q); font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { textFormat: Text.PlainText; text: parent.q ? parent.q.p.toFixed(2) : "--"; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 18; font.weight: Font.DemiBold }
+                Text { textFormat: Text.PlainText; text: parent.q ? (parent.parent.chg(parent.q) >= 0 ? "+" : "") + parent.parent.chg(parent.q).toFixed(2) + "%" : ""; color: parent.parent.col(parent.q); font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 12; font.weight: Font.DemiBold }
             }
             Column {
                 visible: parent.med
@@ -719,16 +719,16 @@ Item {
                         width: parent.width; height: 32
                         Column {
                             width: 110; anchors.verticalCenter: parent.verticalCenter
-                            Text { text: syms[index]; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 13; font.weight: Font.Bold }
-                            Text { width: 110; elide: Text.ElideRight; text: q ? q.name : ""; color: ctx ? ctx.fg2 : "white"; font.family: root.fam; font.pixelSize: 10 }
+                            Text { textFormat: Text.PlainText; text: syms[index]; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 13; font.weight: Font.Bold }
+                            Text { textFormat: Text.PlainText; width: 110; elide: Text.ElideRight; text: q ? q.name : ""; color: ctx ? ctx.fg2 : "white"; font.family: root.fam; font.pixelSize: 10 }
                         }
                         Spark { x: 118; width: parent.width - 118 - 96; height: 24; anchors.verticalCenter: parent.verticalCenter; values: q ? q.c : []; base: q ? q.pc : 0; color: col(q) }
                         Column {
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                            Text { anchors.right: parent.right; text: q ? q.p.toFixed(2) : "--"; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
+                            Text { textFormat: Text.PlainText; anchors.right: parent.right; text: q ? q.p.toFixed(2) : "--"; color: ctx ? ctx.fg : "white"; font.family: Fonts.forWeight(Font.DemiBold, root.fam); font.pixelSize: 13; font.weight: Font.DemiBold }
                             Rectangle {
                                 anchors.right: parent.right; width: pct.implicitWidth + 10; height: 16; radius: 4; color: col(q)
-                                Text { id: pct; anchors.centerIn: parent; text: q ? (chg(q) >= 0 ? "+" : "") + chg(q).toFixed(2) + "%" : ""; color: "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 10; font.weight: Font.Bold }
+                                Text { textFormat: Text.PlainText; id: pct; anchors.centerIn: parent; text: q ? (chg(q) >= 0 ? "+" : "") + chg(q).toFixed(2) + "%" : ""; color: "white"; font.family: Fonts.forWeight(Font.Bold, root.fam); font.pixelSize: 10; font.weight: Font.Bold }
                             }
                         }
                     }

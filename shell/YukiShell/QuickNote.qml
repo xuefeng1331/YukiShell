@@ -91,7 +91,7 @@ Scope {
             Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 
-            Text {
+            Text { textFormat: Text.PlainText
                 id: title
                 x: card.pad; y: card.pad - 2
                 text: I18n.tr("Quick Note")
@@ -104,7 +104,7 @@ Scope {
                 anchors.verticalCenter: title.verticalCenter
                 width: 14 * root.uiS; height: width; radius: width / 2
                 color: closeMa.containsMouse ? "#ff5f57" : Qt.rgba(1, 1, 1, 0.22)
-                Text {
+                Text { textFormat: Text.PlainText
                     anchors.centerIn: parent
                     visible: closeMa.containsMouse
                     text: "×"; color: "#4d0000"
@@ -136,7 +136,7 @@ Scope {
                     onTextChanged: if (root.loaded && root.shown) saveSoon.restart()
                     Keys.onEscapePressed: root.close()
                     onActiveFocusChanged: if (!activeFocus && root.shown && root.grabs < 3) { root.grabs++; root.regrab = true; regrabT.restart(); }
-                    Text {
+                    Text { textFormat: Text.PlainText
                         visible: edit.text === ""
                         text: I18n.tr("Type a note…")
                         color: Qt.rgba(1, 1, 1, 0.35)

@@ -20,7 +20,7 @@ ListView {
     highlightMoveDuration: 260
     boundsBehavior: Flickable.StopAtBounds
     Component.onCompleted: { currentIndex = Math.max(0, Math.min(labels.length - 1, start)); positionViewAtIndex(currentIndex, ListView.Center); }
-    delegate: Text {
+    delegate: Text { textFormat: Text.PlainText
         required property int index
         width: wh.width; height: wh.rowH
         readonly property real d: Math.abs(y - wh.contentY + height / 2 - wh.height / 2) / wh.rowH
