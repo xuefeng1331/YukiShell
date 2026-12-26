@@ -13,7 +13,7 @@ Item {
     property int renderType: Text.QtRendering
     readonly property var parts: text.match(/\d|\D+/g) || []
     readonly property real digitW: {
-        var w = 0;
+        var w = 0, follow = fm.font;     // advanceWidth() alone isn't run again when the font changes
         for (var d = 0; d <= 9; d++) w = Math.max(w, fm.advanceWidth(String(d)));
         return Math.ceil(w);
     }
