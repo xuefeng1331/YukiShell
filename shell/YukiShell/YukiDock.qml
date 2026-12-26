@@ -6131,9 +6131,9 @@ Scope {
         id: stackProc
         property string folder: ""
         property var done: null
-        command: ["timeout", "3", "sh", "-c", "find \"$1/\" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%T@ %Y %f\\0' 2>/dev/null | sort -zrn | head -zn 30", "sh", folder]
+        command: ["timeout", "3", "sh", "-c", "[ -d \"$1\" ] || { printf /; exit; }; find \"$1/\" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%T@ %Y %f\\0' 2>/dev/null | sort -zrn | head -zn 30", "sh", folder]
         stdout: StdioCollector {
-            onStreamFinished: if (stackProc.done) stackProc.done(root.stackMenu(stackProc.folder, text.split("\0").slice(0, -1).map(function (l) {
+            onStreamFinished: if (stackProc.done) stackProc.done(root.stackMenu(stackProc.folder, text === "/" ? null : text.split("\0").slice(0, -1).map(function (l) {
                 var m = /^\S+ (\S) ([^]*)$/.exec(l);
                 return { name: m[2], path: stackProc.folder + "/" + m[2], dir: m[1] === "d" };
             })))
@@ -6156,7 +6156,7 @@ Scope {
     }
     function stackMenu(folder, files) {
         var m = [], n = 0, own = folder === downloadsDir;
-        for (var i = 0; i < files.length && n < 12; i++) {
+        for (var i = 0; files && i < files.length && n < 12; i++) {
             var name = files[i].name, path = files[i].path, dir = files[i].dir;
             if (/\.(part|crdownload|download|tmp)$/i.test(name)) continue;   // still downloading
             n++;
@@ -6165,9 +6165,9 @@ Scope {
                          run: function () { Quickshell.execDetached(["xdg-open", p]); } });
             })(path, name, dir === true);
         }
-        if (n === 0) m.push({ kind: "item", label: own ? I18n.tr("No downloads") : I18n.tr("This folder is empty"), disabled: true });
+        if (n === 0) m.push({ kind: "item", label: !files ? I18n.tr("Folder not found") : own ? I18n.tr("No downloads") : I18n.tr("This folder is empty"), disabled: true });
         m.push({ kind: "sep", foot: true });
-        m.push({ kind: "item", label: own ? I18n.tr("Open Downloads Folder") : I18n.tr("Open Folder"), run: function () { Quickshell.execDetached(["xdg-open", folder]); } });
+        if (files) m.push({ kind: "item", label: own ? I18n.tr("Open Downloads Folder") : I18n.tr("Open Folder"), run: function () { Quickshell.execDetached(["xdg-open", folder]); } });
         m.push({ kind: "item", label: I18n.tr("Remove from Dock"), run: function () { root.removeStack(folder); } });
         return m;
     }
