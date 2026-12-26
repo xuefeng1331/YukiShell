@@ -620,7 +620,7 @@ Scope {
             { id: "mouse",      sec: 6, name: "Mouse",           wg: "mouse",      c1: "#A7A7AD", c2: "#7C7C82", keys: "tracking speed scroll natural acceleration" },
             { id: "cursor",     sec: 6, name: "Cursor",          wg: "cursor",     c1: "#A7A7AD", c2: "#7C7C82", keys: "pointer mouse theme size hide typing idle focus follows magnify zoom warp custom" },
             { id: "trackpad",   sec: 6, name: "Trackpad",        wg: "trackpad",   c1: "#A7A7AD", c2: "#7C7C82", keys: "tap click natural scroll touchpad gestures" },
-            { id: "apps",       sec: 7, name: "Applications",    glyph: "apps",     c1: "#FFB340", c2: "#FF9500", keys: "pinned apps keep remove add custom dock" },
+            { id: "apps",       sec: 7, name: "Applications",    glyph: "apps",     c1: "#FFB340", c2: "#FF9500", keys: "startup login autostart open pinned apps keep remove add custom dock" },
             { id: "about",      sec: 7, name: "About",           glyph: "about",    c1: "#A7A7AD", c2: "#7C7C82", keys: "version github profile source author credits config folder yukidock yukishell" }
         ]
 
@@ -1529,6 +1529,7 @@ Scope {
 
                 property bool open: false
                 property string mode: "list"
+                property var picked: null   // set: choosing calls this with the app's id instead of adding to the Dock
                 property string query: ""
                 property var apps: []
                 property string cName: ""
@@ -1537,8 +1538,8 @@ Scope {
                 property bool cTerm: false
                 readonly property bool canAdd: cName.trim() !== "" && cCmd.trim() !== ""
 
-                function begin(m) {
-                    mode = m; query = ""; cName = ""; cCmd = ""; cIcon = ""; cTerm = false;
+                function begin(m, onPick) {
+                    mode = m; picked = onPick || null; query = ""; cName = ""; cCmd = ""; cIcon = ""; cTerm = false;
                     refresh(); open = true;
                     Qt.callLater(function () { if (m === "list") searchField.forceActiveFocus(); else nameField.forceActiveFocus(); });
                 }
@@ -1622,7 +1623,11 @@ Scope {
                             delegate: Rectangle {
                                 id: ar
                                 required property var modelData
-                                readonly property bool inDock: root.isPinned(modelData.id)
+                                readonly property bool inDock: !appSheet.picked && root.isPinned(modelData.id)
+                                function choose() {
+                                    if (!appSheet.picked) { root.pinId(modelData.id); return; }
+                                    appSheet.picked(modelData.id); appSheet.open = false;
+                                }
                                 width: appList.width; height: 44; radius: 8
                                 color: arMa.containsMouse && !inDock ? pal.hover : "transparent"
                                 Image {
@@ -1653,9 +1658,9 @@ Scope {
                                     t: pal
                                     anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
                                     text: I18n.tr("Add")
-                                    onClicked: root.pinId(ar.modelData.id)
+                                    onClicked: ar.choose()
                                 }
-                                MouseArea { id: arMa; anchors.fill: parent; hoverEnabled: true; z: -1; onClicked: if (!ar.inDock) root.pinId(ar.modelData.id) }
+                                MouseArea { id: arMa; anchors.fill: parent; hoverEnabled: true; z: -1; onClicked: if (!ar.inDock) ar.choose() }
                             }
                         }
                         SButton { t: pal; anchors.right: parent.right; anchors.bottom: parent.bottom; text: I18n.tr("Done"); onClicked: appSheet.open = false }
@@ -2964,6 +2969,46 @@ Scope {
                     }
                 }
                 SLabel { t: pal; text: I18n.tr("Drag icons in the Dock to reorder them.") }
+
+                // apps that open at login (scripts/yukishell-autostart.py, ~/.config/autostart)
+                property var loginItems: []
+                function loginDo(args) { loginProc.command = ["python3", loginProc.script].concat(args); loginProc.running = true; }
+                Component.onCompleted: loginList.running = true
+                Process {
+                    id: loginProc
+                    readonly property string script: Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-autostart.py"
+                    onExited: loginList.running = true
+                }
+                Process {
+                    id: loginList
+                    command: ["python3", loginProc.script, "list"]
+                    stdout: StdioCollector { onStreamFinished: { try { appsCol.loginItems = JSON.parse(text); } catch (e) {} } }
+                }
+                SLabel { t: pal; header: true; text: I18n.tr("Open at Login") }
+                SCard {
+                    t: pal
+                    Repeater {
+                        model: appsCol.loginItems
+                        delegate: SRow {
+                            id: loginRow
+                            required property var modelData
+                            t: pal
+                            title: modelData.name
+                            subtitle: modelData.ok ? "" : I18n.tr("This app isn't installed anymore.")
+                            iconSource: modelData.icon ? root.iconSrc(modelData.icon) : ""
+                            Row {
+                                spacing: 12
+                                SButton { t: pal; text: I18n.tr("Remove"); anchors.verticalCenter: parent.verticalCenter; onClicked: appsCol.loginDo(["remove", loginRow.modelData.file]) }
+                                SSwitch { t: pal; anchors.verticalCenter: parent.verticalCenter; checked: loginRow.modelData.on; onToggled: v => appsCol.loginDo([v ? "on" : "off", loginRow.modelData.file]) }
+                            }
+                        }
+                    }
+                    SRow {
+                        t: pal
+                        title: appsCol.loginItems.length === 0 ? I18n.tr("No apps open at login") : I18n.tr("Add an app")
+                        SButton { t: pal; text: I18n.tr("Choose App\u2026"); onClicked: appSheet.begin("list", id => appsCol.loginDo(["add", id])) }
+                    }
+                }
             }
         }
 

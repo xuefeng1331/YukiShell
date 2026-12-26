@@ -1,6 +1,10 @@
 .pragma library
 
 var strings = {
+    "Open at Login": "Mở khi đăng nhập",
+    "This app isn't installed anymore.": "Ứng dụng này không còn được cài đặt.",
+    "No apps open at login": "Không có ứng dụng nào mở khi đăng nhập",
+    "Add an app": "Thêm ứng dụng",
     "Couldn't get exchange rates": "Không lấy được tỷ giá",
     "Getting exchange rates…": "Đang lấy tỷ giá…",
     "Currency": "Tiền tệ",

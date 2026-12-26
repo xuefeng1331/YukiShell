@@ -4,6 +4,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sh ~/.config/quickshell/YukiLock/enable-sleep-lock.sh")
     hl.exec_cmd("env YUKILOCK_DAEMON=1 qs -c YukiLock")
     hl.exec_cmd("sh ~/.local/bin/yuki-start")
+    hl.exec_cmd("python3 ~/.config/hypr-yukishell/scripts/yukishell-autostart.py run")   -- Settings -> Applications -> Open at Login
 end)
 
 local qs = "qs -c YukiShell ipc call "

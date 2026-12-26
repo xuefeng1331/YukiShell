@@ -1,6 +1,10 @@
 .pragma library
 
 var strings = {
+    "Open at Login": "Открывать при входе",
+    "This app isn't installed anymore.": "Это приложение больше не установлено.",
+    "No apps open at login": "Нет приложений, открываемых при входе",
+    "Add an app": "Добавить приложение",
     "Couldn't get exchange rates": "Не удалось получить курсы валют",
     "Getting exchange rates…": "Получение курсов валют…",
     "Currency": "Валюта",

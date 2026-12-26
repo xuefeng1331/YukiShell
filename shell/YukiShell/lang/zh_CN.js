@@ -1,6 +1,10 @@
 .pragma library
 
 var strings = {
+    "Open at Login": "登录时打开",
+    "This app isn't installed anymore.": "此应用已不再安装。",
+    "No apps open at login": "没有登录时打开的应用",
+    "Add an app": "添加应用",
     "Couldn't get exchange rates": "无法获取汇率",
     "Getting exchange rates…": "正在获取汇率…",
     "Currency": "货币",

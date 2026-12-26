@@ -1,6 +1,10 @@
 .pragma library
 
 var strings = {
+    "Open at Login": "로그인 시 열기",
+    "This app isn't installed anymore.": "이 앱은 더 이상 설치되어 있지 않습니다.",
+    "No apps open at login": "로그인 시 열리는 앱이 없습니다",
+    "Add an app": "앱 추가",
     "Couldn't get exchange rates": "환율을 가져올 수 없습니다",
     "Getting exchange rates…": "환율 가져오는 중…",
     "Currency": "통화",
