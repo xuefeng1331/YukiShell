@@ -2,6 +2,8 @@
 
 var strings = {
     "Reply": "답장",
+    "Forget": "지우기",
+    "Forget?": "지울까요?",
     "No batteries": "배터리 없음",
     "Write a note": "메모 쓰기",
     "No reminders": "미리 알림 없음",

@@ -2,6 +2,8 @@
 
 var strings = {
     "Reply": "Ответить",
+    "Forget": "Забыть",
+    "Forget?": "Забыть?",
     "No batteries": "Нет аккумуляторов",
     "Write a note": "Написать заметку",
     "No reminders": "Нет напоминаний",

@@ -2406,6 +2406,12 @@ Scope {
         sh("nmcli -t -f DEVICE,TYPE,STATE dev | grep ':wifi:connected$' | cut -d: -f1 | head -n1 | xargs -r nmcli dev disconnect");
         wifiAfter.restart();
     }
+    // every Wi-Fi profile with this name (NetworkManager makes "Name 1" copies too, those are listed on their own)
+    function forgetWifi(ssid) {
+        Quickshell.execDetached(["sh", "-c", "nmcli -t -f UUID,TYPE connection show | sed -n 's/:802-11-wireless$//p' | while read -r u; do "
+            + "[ \"$(nmcli -e no -g connection.id connection show \"$u\")\" = \"$1\" ] && nmcli connection delete \"$u\"; done", "sh", ssid]);
+        wifiAfter.restart();
+    }
     Timer { id: wifiAfter; interval: 1200; onTriggered: { root.scanWifi(); root.refreshWifi(); root.refreshConnections(); } }
     function refreshConnections() { if (!connProc.running) connProc.running = true; }
     Process {
@@ -8263,6 +8269,7 @@ Scope {
                                                 font.family: root.fontForWeight(Font.Normal, pp.fam); font.pixelSize: 12
                                             }
                                             Text {
+                                                id: discTxt
                                                 visible: !nr.busy && nr.modelData.inUse && wma.containsMouse
                                                 anchors.right: parent.right; anchors.rightMargin: 12
                                                 anchors.verticalCenter: parent.verticalCenter
@@ -8295,6 +8302,28 @@ Scope {
                                                 hoverEnabled: true
                                                 enabled: !nr.busy
                                                 onClicked: ui.wifiPick(nr.modelData)
+                                                onExited: forgetBtn.sure = false
+                                            }
+                                            Rectangle {
+                                                id: forgetBtn
+                                                property bool sure: false
+                                                visible: nr.modelData.saved && !nr.busy && (wma.containsMouse || forgetMa.containsMouse)
+                                                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                                anchors.rightMargin: nr.modelData.inUse ? discTxt.implicitWidth + 22 : 58
+                                                width: forgetTxt.implicitWidth + 18; height: 24; radius: 12
+                                                color: sure ? "#FF453A" : Qt.rgba(root.onAccent.r, root.onAccent.g, root.onAccent.b, 0.18)
+                                                Text {
+                                                    id: forgetTxt
+                                                    anchors.centerIn: parent
+                                                    text: forgetBtn.sure ? I18n.tr("Forget?") : I18n.tr("Forget")
+                                                    color: forgetBtn.sure ? "white" : root.onAccent
+                                                    font.family: root.fontForWeight(Font.Medium, pp.fam); font.pixelSize: 12; font.weight: Font.Medium
+                                                }
+                                                MouseArea {
+                                                    id: forgetMa
+                                                    anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                                    onClicked: { if (forgetBtn.sure) root.forgetWifi(nr.modelData.ssid); forgetBtn.sure = !forgetBtn.sure; }
+                                                }
                                             }
                                         }
 

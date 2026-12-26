@@ -2,6 +2,8 @@
 
 var strings = {
     "Reply": "Trả lời",
+    "Forget": "Quên",
+    "Forget?": "Quên?",
     "No batteries": "Không có pin",
     "Write a note": "Viết ghi chú",
     "No reminders": "Không có lời nhắc",

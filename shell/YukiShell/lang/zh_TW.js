@@ -2,6 +2,8 @@
 
 var strings = {
     "Reply": "回覆",
+    "Forget": "忘記",
+    "Forget?": "確定忘記？",
     "No batteries": "沒有電池",
     "Write a note": "寫點什麼",
     "No reminders": "沒有提醒事項",
