@@ -1068,6 +1068,12 @@ Scope {
                 rrect(1.6, 4.6, 14.8, 7.6, 1.6); ctx.stroke();
                 line(5, 7.2, 5, 9.6); line(9, 7.2, 9, 9.6); line(13, 7.2, 13, 9.6);
                 line(4, 14.6, 4, 12.2); line(9, 14.6, 9, 12.2); line(14, 14.6, 14, 12.2);
+            } else if (k === "timer") {
+                ctx.beginPath(); ctx.arc(9, 9, 6.6, -PI / 2, PI * 1.12, false); ctx.stroke();
+                line(9, 9, 5.6, 5.6); line(9, 2.4, 9, 4.6);
+            } else if (k === "stopwatch") {
+                circ(9, 10.2, 5.8); ctx.stroke();
+                line(9, 10.2, 9, 6.8); line(7.2, 2.2, 10.8, 2.2); line(9, 2.2, 9, 4.2);
             } else if (k === "temp") {
                 ctx.beginPath(); ctx.moveTo(7, 10.2); ctx.lineTo(7, 3.8); ctx.arc(9, 3.8, 2, PI, 0, false); ctx.lineTo(11, 10.2);
                 ctx.arc(9, 13, 3.4, -0.94, PI + 0.94, false); ctx.stroke();
@@ -6791,6 +6797,38 @@ Scope {
                         // a list, not a Repeater: an icon whose app quits fades out in its place, then its slot shrinks to nothing (a new
                         // one opens its slot, then fades in). The row is anchored right, so the list narrows with the slot and the other
                         // icons stay still
+                        // what is running right now: a click stops the recording, or opens the timer or stopwatch
+                        Repeater {
+                            model: ["rec", "timer", "stopwatch"]
+                            Item {
+                                id: act
+                                required property string modelData
+                                readonly property var clk: root.hub ? root.hub.clock : null
+                                readonly property bool rec: modelData === "rec"
+                                readonly property color ink: rec ? "#FF453A" : "#FF9F0A"
+                                visible: rec ? root.recording : !!clk && (modelData === "timer" ? clk.timerActive : clk.sw.running)
+                                width: visible ? actRow.width + 14 : 0; height: 28
+                                BarHover { glass: ui.barTileGlass; dark: bpal.dark; area: actMa; hot: actMa.containsMouse; pressed: actMa.pressed; open: false }
+                                Row {
+                                    id: actRow
+                                    anchors.centerIn: parent
+                                    spacing: 4
+                                    opacity: act.modelData === "timer" && act.clk && act.clk.timer.state === "paused" ? 0.55 : 1
+                                    Glyph { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; kind: act.rec ? "stoprec" : act.modelData; color: act.ink }
+                                    TabularText {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: !act.visible ? "" : act.rec ? root.recTime() : act.clk.fmtDur(act.modelData === "timer" ? act.clk.timerLeft() : act.clk.swElapsed(), act.modelData === "stopwatch")
+                                        color: act.ink
+                                        font.family: Fonts.forWeight(Font.DemiBold, root.boldFontFamily); font.pixelSize: 12; font.weight: Font.DemiBold
+                                    }
+                                }
+                                MouseArea {
+                                    id: actMa
+                                    anchors.fill: parent; hoverEnabled: true
+                                    onClicked: { ui.pop = ""; if (act.rec) root.toggleRecording(); else act.clk.open(act.modelData === "timer" ? "timers" : "stopwatch"); }
+                                }
+                            }
+                        }
                         Item {
                             id: statsBtn
                             visible: root.barStats.length > 0
