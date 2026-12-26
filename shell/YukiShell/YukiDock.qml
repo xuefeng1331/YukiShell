@@ -6612,7 +6612,7 @@ Scope {
 
     function rebuild() {
         var tls = ToplevelManager.toplevels.values;
-        var running = {};
+        var running = Object.create(null);   // a window's class may be "constructor"
         var runOrder = [];
         for (var i = 0; i < tls.length; i++) {
             var id = appOf(tls[i]);
@@ -6628,7 +6628,7 @@ Scope {
         }
         if (changed) launching = L;
 
-        var list = [], seen = {};
+        var list = [], seen = Object.create(null);
         for (var p = 0; p < pinned.length; p++) {
             var e = DesktopEntries.byId(String(pinned[p]).replace(/\.desktop$/, ""));
             if (!e) continue;

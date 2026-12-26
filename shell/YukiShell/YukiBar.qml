@@ -2270,7 +2270,7 @@ Scope {
     }
     property int audioTick: 0
     function audioApps() {
-        var tick = audioTick, ns = Pipewire.nodes.values, groups = {}, out = [];
+        var tick = audioTick, ns = Pipewire.nodes.values, groups = Object.create(null), out = [];
         for (var i = 0; i < ns.length; i++) {
             var n = ns[i];
             if (!n || !n.audio || !n.isStream) continue;
@@ -2444,7 +2444,7 @@ Scope {
             + "nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list --rescan no 2>/dev/null | sed 's/^/N:/'"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var lines = text.split("\n"), saved = {}, best = {}, i, f;
+                var lines = text.split("\n"), saved = Object.create(null), best = Object.create(null), i, f;   // a network may be called "constructor"
                 for (i = 0; i < lines.length; i++) {
                     if (lines[i].indexOf("S:") === 0) saved[root.splitNm(lines[i].substring(2))[0]] = true;
                 }
@@ -5727,7 +5727,7 @@ Scope {
         if (root.activeTl && all.indexOf(root.activeTl) >= 0) order.push(root.activeTl);
         for (var m = 0; m < root.swMru.length; m++) if (all.indexOf(root.swMru[m]) >= 0 && order.indexOf(root.swMru[m]) < 0) order.push(root.swMru[m]);
         for (var j = 0; j < all.length; j++) if (order.indexOf(all[j]) < 0) order.push(all[j]);
-        var seen = {}, apps = [];
+        var seen = Object.create(null), apps = [];   // a window's class may be "constructor"
         for (var k = 0; k < order.length; k++) {
             var t = order[k], id = t.appId || "";
             if (id === "") continue;

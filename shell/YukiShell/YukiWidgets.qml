@@ -59,7 +59,7 @@ Scope {
         { type: "batteries", name: I18n.tr("Batteries"), styles: ["liquid", "normal"],        tint: "#2E9E4F", glyph: "bolt" },
         { type: "stocks",    name: I18n.tr("Stocks"),    styles: ["liquid", "normal"],        tint: "#3A3A3C", letter: "\u2197" }
     ]
-    readonly property var typeNames: { var m = {}; for (var i = 0; i < catalog.length; i++) m[catalog[i].type] = catalog[i].name; return m; }
+    readonly property var typeNames: { var m = Object.create(null); for (var i = 0; i < catalog.length; i++) m[catalog[i].type] = catalog[i].name; return m; }
     readonly property var sizeNames: ({ small: I18n.tr("Small"), medium: I18n.tr("Medium"), large: I18n.tr("Large") })
     property alias extra: extraWidgets
     ExtraWidgets { id: extraWidgets; host: root }
@@ -223,6 +223,7 @@ Scope {
         }
     }
     function addWidget(type, style, size, src) {
+        if (!typeNames[type]) return false;
         var sz = size || "small";
         var p = firstFreeSlot(sz, "");
         if (!p) return false;

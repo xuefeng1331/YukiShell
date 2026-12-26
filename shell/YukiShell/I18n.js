@@ -31,7 +31,7 @@ function tr(text) {
     if (!d || typeof text !== "string")
         return text;
     var t = d[text];
-    return t !== undefined ? t : text;
+    return typeof t === "string" ? t : text;   // d has built-in names as well, like "constructor"
 }
 
 function locale() {
