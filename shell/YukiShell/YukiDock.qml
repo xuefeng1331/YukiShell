@@ -3417,7 +3417,7 @@ Scope {
                     var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
                     return d > 0 ? d + I18n.tr(" d ") + h + I18n.tr(" h") : (h > 0 ? h + I18n.tr(" h ") + m + I18n.tr(" min") : m + I18n.tr(" min"));
                 }
-                function copy(t) { if (t !== "") Quickshell.execDetached(["wl-copy", t]); }
+                function copy(t) { if (t !== "") Quickshell.execDetached(["wl-copy", "--", t]); }
                 readonly property string ip4: (v("IP4.ADDRESS[1]").split("/")[0]) || ""
                 readonly property string summary: [I18n.tr("Interface") + ": " + dev, I18n.tr("IP address") + ": " + ip4,
                     I18n.tr("Subnet mask") + ": " + mask(v("IP4.ADDRESS[1]").split("/")[1]), I18n.tr("Router") + ": " + v("IP4.GATEWAY"),

@@ -29,4 +29,5 @@ for (const q of ["define", "define ", "definefoo", "default", "define a/b?x=1", 
 const api = JSON.stringify([{ phonetic: "/x/", meanings: [{ partOfSpeech: "noun", definitions: [{ definition: "One." }, { definition: "Two." }, { definition: "Three." }] },
                                                           { partOfSpeech: "verb", definitions: [{ definition: "Act." }] }] }]);
 assert.deepStrictEqual(L.definitions(api), { phonetic: "/x/", list: [["noun", "One."], ["noun", "Two."], ["verb", "Act."]] });
-for (const bad of ["", "{}", "[]", "<html>", '[{"meanings":[{}]}]']) assert.deepStrictEqual(L.definitions(bad).list, [], bad);
+for (const bad of ["", "{}", "[]", "<html>", '[{"meanings":[{}]}]', "null", "[null]", '[{"meanings":5}]', '[{"meanings":"abc"}]', '[{"meanings":[null]}]',
+    '[{"meanings":[{"definitions":"abc"}]}]', '[{"meanings":[{"definitions":[{"definition":{"a":1}}]}]}]']) assert.deepStrictEqual(L.definitions(bad).list, [], bad);

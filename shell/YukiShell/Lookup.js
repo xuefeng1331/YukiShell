@@ -35,12 +35,13 @@ function word(q) {
 }
 function definitions(text) {   // at most two for each kind of word (noun, verb…)
     var out = { phonetic: "", list: [] }, d;
-    try { d = JSON.parse(text); } catch (e) { return out; }
-    if (!Array.isArray(d) || !d[0]) return out;
-    out.phonetic = String(d[0].phonetic || "");
-    (d[0].meanings || []).forEach(function (m) {
-        (m.definitions || []).slice(0, 2).forEach(function (x) { if (x && x.definition) out.list.push([String(m.partOfSpeech || ""), String(x.definition)]); });
-    });
+    try {   // an answer in another shape counts as no answer
+        d = JSON.parse(text);
+        out.phonetic = String(d[0].phonetic || "");
+        d[0].meanings.forEach(function (m) {
+            m.definitions.slice(0, 2).forEach(function (x) { if (typeof x.definition === "string" && x.definition) out.list.push([String(m.partOfSpeech || ""), x.definition]); });
+        });
+    } catch (e) {}
     out.list = out.list.slice(0, 7);
     return out;
 }

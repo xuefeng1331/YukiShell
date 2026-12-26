@@ -4000,7 +4000,7 @@ Scope {
         if(convUnits[a][0]==="temp") { var c=a==="f"?(val-32)*5/9:(a==="k"?val-273.15:val); result=b==="f"?c*9/5+32:(b==="k"?c+273.15:c); }
         else result=val*convUnits[a][1]/convUnits[b][1];
         var shown=String(Number(result.toPrecision(7)));   // copied as shown, not 3.1068559611866697
-        return {title:shown+" "+m[3].toLowerCase(),sub:I18n.tr("Unit conversion"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",shown]);}};
+        return {title:shown+" "+m[3].toLowerCase(),sub:I18n.tr("Unit conversion"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy", "--", shown]);}};
     }
     // money: one table of rates for everything, fetched at most twice a day; the last one still answers offline
     property var rates: null
@@ -4034,7 +4034,7 @@ Scope {
         var v = Lookup.convert(m, rates);
         if (v === null) return null;
         var shown = Lookup.amountText(v, m.to);
-        return { title: shown + " " + m.to, sub: ratesDay + " \u00b7 exchangerate-api.com", glyph: "calc", run: function () { Quickshell.execDetached(["wl-copy", shown.replace(/,/g, "")]); } };
+        return { title: shown + " " + m.to, sub: ratesDay + " \u00b7 exchangerate-api.com", glyph: "calc", run: function () { Quickshell.execDetached(["wl-copy", "--", shown.replace(/,/g, "")]); } };
     }
 
     // "define word": only then does a word go to the online dictionary
@@ -4062,7 +4062,7 @@ Scope {
         if (!d || d.list.length === 0)
             return [{ title: dictFailed ? I18n.tr("Couldn't reach the dictionary") : (d ? I18n.tr("No definition found") : I18n.tr("Looking up\u2026")), sub: w, glyph: "doc", fill: "define " + w, run: none }];
         return d.list.map(function (x, i) {
-            return { title: x[1], sub: i === 0 && d.phonetic !== "" ? x[0] + "  " + d.phonetic : x[0], glyph: "doc", wrap: true, run: function () { Quickshell.execDetached(["wl-copy", x[1]]); } };
+            return { title: x[1], sub: i === 0 && d.phonetic !== "" ? x[0] + "  " + d.phonetic : x[0], glyph: "doc", wrap: true, run: function () { Quickshell.execDetached(["wl-copy", "--", x[1]]); } };
         });
     }
     function settingsItems(q) {
@@ -4145,7 +4145,7 @@ Scope {
         if (Lookup.word(s) !== "") return dictItems(Lookup.word(s));
         if(s.length>0) out=appItems(q,4);
         var cv=conversion(s)||moneyItem(s); if(cv) out.unshift(cv);
-        else { var expr=s.replace(/^=\s*/,""); var v=calcValue(expr); if(v!==null && (s.charAt(0)==="=" || /[+*/%xX×÷()]/.test(s) || (/[\d)]\s*-\s*[\d(.]/.test(s) && !/^\d{4}-\d\d?-\d\d?$/.test(s)))) { var vs=String(Number(v.toPrecision(10))); out.unshift({title:vs,sub:I18n.tr("Calculator · Return to copy"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy",vs]);}}); } }   // copies what it shows: 0.1+0.2 copied 0.30000000000000004
+        else { var expr=s.replace(/^=\s*/,""); var v=calcValue(expr); if(v!==null && (s.charAt(0)==="=" || /[+*/%xX×÷()]/.test(s) || (/[\d)]\s*-\s*[\d(.]/.test(s) && !/^\d{4}-\d\d?-\d\d?$/.test(s)))) { var vs=String(Number(v.toPrecision(10))); out.unshift({title:vs,sub:I18n.tr("Calculator · Return to copy"),glyph:"calc",run:function(){Quickshell.execDetached(["wl-copy", "--", vs]);}}); } }   // copies what it shows: 0.1+0.2 copied 0.30000000000000004
         var wins=windowItems(q); for(var j=0;j<wins.length&&out.length<6;j++)out.push(wins[j]);
         var acts=actionItems(q); for(var k=0;k<acts.length&&out.length<6;k++)if((" "+acts[k].title.toLowerCase()).indexOf(" "+s)>=0)out.push(acts[k]);   // any word: "set" finds System Settings
         var pages=settingsItems(s); for(var n=0;n<pages.length&&out.length<8;n++)out.push(pages[n]);
