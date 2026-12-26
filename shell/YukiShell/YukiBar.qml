@@ -5850,7 +5850,7 @@ Scope {
             RightClickGuard {}
             screen: perScreen.modelData
             readonly property real a: root.reduceTransparency ? 1 : root.barBgOpacity
-            visible: a > 0.001 && !win.barAway
+            // always mapped: Hyprland puts a window that comes back above the ones on its level, and this one would blur the bar
             anchors { left: true; right: true; top: true }
             implicitHeight: root.barH
             color: "transparent"
@@ -5862,7 +5862,8 @@ Scope {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             Rectangle {
-                anchors.fill: parent
+                visible: barBgWin.a > 0.001 && barBg.visible
+                y: barBg.y; width: parent.width; height: root.barH
                 color: root.darkMode ? Qt.rgba(0.10, 0.10, 0.11, barBgWin.a) : Qt.rgba(1, 1, 1, barBgWin.a)
             }
         }
