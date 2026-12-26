@@ -1,6 +1,8 @@
 .pragma library
 
 var strings = {
+    "This folder is empty": "Thư mục này trống",
+    "Keep a folder in the Dock": "Giữ một thư mục trong Dock",
     "Open at Login": "Mở khi đăng nhập",
     "This app isn't installed anymore.": "Ứng dụng này không còn được cài đặt.",
     "No apps open at login": "Không có ứng dụng nào mở khi đăng nhập",

@@ -1,6 +1,8 @@
 .pragma library
 
 var strings = {
+    "This folder is empty": "Эта папка пуста",
+    "Keep a folder in the Dock": "Оставить папку в Dock",
     "Open at Login": "Открывать при входе",
     "This app isn't installed anymore.": "Это приложение больше не установлено.",
     "No apps open at login": "Нет приложений, открываемых при входе",

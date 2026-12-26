@@ -1,6 +1,8 @@
 .pragma library
 
 var strings = {
+    "This folder is empty": "此文件夹为空",
+    "Keep a folder in the Dock": "在程序坞中保留文件夹",
     "Open at Login": "登录时打开",
     "This app isn't installed anymore.": "此应用已不再安装。",
     "No apps open at login": "没有登录时打开的应用",

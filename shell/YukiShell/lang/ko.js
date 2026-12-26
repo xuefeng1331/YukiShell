@@ -1,6 +1,8 @@
 .pragma library
 
 var strings = {
+    "This folder is empty": "이 폴더는 비어 있습니다",
+    "Keep a folder in the Dock": "폴더를 Dock에 유지",
     "Open at Login": "로그인 시 열기",
     "This app isn't installed anymore.": "이 앱은 더 이상 설치되어 있지 않습니다.",
     "No apps open at login": "로그인 시 열리는 앱이 없습니다",

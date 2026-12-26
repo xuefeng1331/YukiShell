@@ -7,7 +7,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
-import Qt.labs.folderlistmodel
 import "I18n.js" as I18n
 import "Version.js" as Version
 import "Launch.js" as Launch
@@ -164,6 +163,7 @@ Scope {
     property int desktopIconSize: 48
     property bool showRecents: false       // the last few apps you quit, after the running ones
     property bool showDownloads: false     // the Downloads stack by the Settings button
+    property var stackFolders: []          // other folders shown as stacks next to it (paths)
     property bool showTrash: true         // the Trash, last in the Dock
     property var recentApps: []           // desktop ids, newest first
     property bool showThumbs: true
@@ -2902,6 +2902,22 @@ Scope {
                         t: pal
                         title: I18n.tr("Show the Downloads stack")
                         SSwitch { t: pal; checked: root.showDownloads; onToggled: v => root.showDownloads = v }
+                    }
+                    Repeater {
+                        model: root.stackFolders
+                        delegate: SRow {
+                            id: stackRow
+                            required property string modelData
+                            t: pal
+                            title: modelData.replace(/^.*\//, "")
+                            subtitle: modelData.replace(Quickshell.env("HOME"), "~")
+                            SButton { t: pal; text: I18n.tr("Remove"); onClicked: root.removeStack(stackRow.modelData) }
+                        }
+                    }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Keep a folder in the Dock")
+                        SButton { t: pal; text: I18n.tr("Add Folder\u2026"); onClicked: root.filePicker.pick({ mode: "folder", title: I18n.tr("Keep a folder in the Dock"), startDir: Quickshell.env("HOME") }, path => { if (path !== "") root.addStack(path); }) }
                     }
                     SRow {
                         t: pal
@@ -5874,12 +5890,28 @@ Scope {
         command: ["python3", "-I", Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-launcher-entry.py"]
         stdout: SplitParser { onRead: line => root.launcherEntry(line) }
     }
-    // the Downloads stack: newest first, watched by Qt
-    FolderListModel {
-        id: downloadsModel
-        folder: "file://" + (root.downloadsDir)
-        showDirs: true; showHidden: false; showDirsFirst: false
-        sortField: FolderListModel.Time
+    // folders in the Dock (Downloads and the ones added in Settings): the newest items, read when one is clicked. FolderListModel
+    // can't open a folder with # ? or %20 in its name.
+    Process {
+        id: stackProc
+        property string folder: ""
+        property var done: null
+        command: ["timeout", "3", "sh", "-c", "find \"$1/\" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%T@ %Y %f\\0' 2>/dev/null | sort -zrn | head -zn 30", "sh", folder]
+        stdout: StdioCollector {
+            onStreamFinished: if (stackProc.done) stackProc.done(root.stackMenu(stackProc.folder, text.split("\0").slice(0, -1).map(function (l) {
+                var m = /^\S+ (\S) ([^]*)$/.exec(l);
+                return { name: m[2], path: stackProc.folder + "/" + m[2], dir: m[1] === "d" };
+            })))
+        }
+    }
+    function openStack(folder, done) { stackProc.running = false; stackProc.folder = folder; stackProc.done = done; stackProc.running = true; }
+    function addStack(path) {
+        if (path === downloadsDir) showDownloads = true;
+        else if (stackFolders.indexOf(path) < 0) stackFolders = stackFolders.concat([path]);
+    }
+    function removeStack(path) {
+        if (path === downloadsDir) showDownloads = false;
+        else stackFolders = stackFolders.filter(function (p) { return p !== path; });
     }
     property string downloadsDir: Quickshell.env("HOME") + "/Downloads"
     Process {
@@ -5887,21 +5919,21 @@ Scope {
         command: ["xdg-user-dir", "DOWNLOAD"]
         stdout: StdioCollector { onStreamFinished: { var d = text.trim(); if (d.charAt(0) === "/") root.downloadsDir = d; } }
     }
-    function downloadsMenu() {
-        var m = [], n = 0;
-        for (var i = 0; i < downloadsModel.count && n < 12; i++) {
-            var name = String(downloadsModel.get(i, "fileName")), path = String(downloadsModel.get(i, "filePath")), dir = downloadsModel.get(i, "fileIsDir");
+    function stackMenu(folder, files) {
+        var m = [], n = 0, own = folder === downloadsDir;
+        for (var i = 0; i < files.length && n < 12; i++) {
+            var name = files[i].name, path = files[i].path, dir = files[i].dir;
             if (/\.(part|crdownload|download|tmp)$/i.test(name)) continue;   // still downloading
             n++;
             (function (p, nm, d) {
-                m.push({ kind: "item", label: nm, raw: true, icon: root.bar && root.bar.fileIcon ? root.bar.fileIcon(p, d) : "",
+                m.push({ kind: "item", label: nm.replace(/\s+/g, " "), raw: true, icon: root.bar && root.bar.fileIcon ? root.bar.fileIcon(p, d) : "",
                          run: function () { Quickshell.execDetached(["xdg-open", p]); } });
             })(path, name, dir === true);
         }
-        if (n === 0) m.push({ kind: "item", label: I18n.tr("No downloads"), disabled: true });
+        if (n === 0) m.push({ kind: "item", label: own ? I18n.tr("No downloads") : I18n.tr("This folder is empty"), disabled: true });
         m.push({ kind: "sep", foot: true });
-        m.push({ kind: "item", label: I18n.tr("Open Downloads Folder"), run: function () { Quickshell.execDetached(["xdg-open", root.downloadsDir]); } });
-        m.push({ kind: "item", label: I18n.tr("Remove from Dock"), run: function () { root.showDownloads = false; } });
+        m.push({ kind: "item", label: own ? I18n.tr("Open Downloads Folder") : I18n.tr("Open Folder"), run: function () { Quickshell.execDetached(["xdg-open", folder]); } });
+        m.push({ kind: "item", label: I18n.tr("Remove from Dock"), run: function () { root.removeStack(folder); } });
         return m;
     }
     property var knownKeys: ({})
@@ -5989,7 +6021,7 @@ Scope {
     readonly property string settingsSig: [dockEnabled, settingsEnabled, iconSize, magnification, magnificationEnabled, spacing, margin,
         cornerRadius, glassOpacity, glassBlur, glassLiquid, dockStyle, wallpaperPath, String(accent), accentUi, fontFamily, hideMode, hideDelay, monitor,
         showSettings, showLabels, showIndicators, bounceOnLaunch, showThumbs, windowCapture, glassLive, iconTint, iconTintColor, iconTintStrength, pickerThumb,
-        showRecents, showDownloads, showTrash, recentApps.join(","), desktopIcons, desktopIconSize].join("|")
+        showRecents, showDownloads, stackFolders.join("\n"), showTrash, recentApps.join(","), desktopIcons, desktopIconSize].join("|")
     property bool settingsReady: false
     onSettingsSigChanged: if (settingsReady) saveTimer.restart()
     onShowSettingsChanged: rebuild()
@@ -5998,6 +6030,7 @@ Scope {
     onShowThumbsChanged: rebuild()
     onShowRecentsChanged: rebuild()
     onShowDownloadsChanged: rebuild()
+    onStackFoldersChanged: rebuild()
     onWindowCaptureChanged: rebuild()
 
     function saveSettings() {
@@ -6011,7 +6044,7 @@ Scope {
             showSettings: showSettings, showLabels: showLabels, showIndicators: showIndicators,
             bounceOnLaunch: bounceOnLaunch, showThumbs: showThumbs, windowCapture: windowCapture, glassLive: glassLive,
             iconTint: iconTint, iconTintColor: iconTintColor, iconTintStrength: iconTintStrength, pickerThumb: pickerThumb,
-            showRecents: showRecents, showDownloads: showDownloads, showTrash: showTrash, recentApps: recentApps,
+            showRecents: showRecents, showDownloads: showDownloads, stackFolders: stackFolders, showTrash: showTrash, recentApps: recentApps,
             desktopIcons: desktopIcons, desktopIconSize: desktopIconSize
         };
         settingsStore.setText(JSON.stringify(o, null, 2));
@@ -6022,7 +6055,7 @@ Scope {
         var keys = ["dockEnabled", "settingsEnabled", "iconSize", "magnification", "magnificationEnabled", "spacing", "margin", "cornerRadius",
                     "glassOpacity", "dockStyle", "wallpaperPath", "glassDebug", "glassRim", "glassGrain", "glassLiquid", "glassBlur", "accent", "accentUi", "fontFamily", "hideMode", "hideDelay", "monitor",
                     "showSettings", "showLabels", "showIndicators", "bounceOnLaunch", "showThumbs", "windowCapture", "glassLive", "iconTint", "iconTintColor", "iconTintStrength", "pickerThumb",
-                    "showRecents", "showDownloads", "showTrash", "recentApps", "desktopIcons", "desktopIconSize"];
+                    "showRecents", "showDownloads", "stackFolders", "showTrash", "recentApps", "desktopIcons", "desktopIconSize"];
         for (var i = 0; i < keys.length; i++) {
             if (o[keys[i]] === undefined) continue;
             try { root[keys[i]] = o[keys[i]]; } catch (err) { }
@@ -6190,6 +6223,16 @@ Scope {
     // bring a window forward; a minimised / hidden one comes back to the desktop first (shell.qml showWindow)
     function showTl(tl) { if (!tl) return; if (!(hub && hub.showToplevel && hub.showToplevel(tl))) tl.activate(); }
     property real trashOpenedAt: 0
+    // files dropped on an app open in it, if its launcher says that it takes files
+    function dropEntry(item) {
+        var e = item && item.kind === "app" && !item.special ? lookup(item.appId || item.key) : null;
+        return Launch.takesFiles(e) ? e : null;
+    }
+    function openWith(item, urls) {
+        var runs = Launch.files(dropEntry(item), urls.slice(0, 20), root.bar ? root.bar.terminal : "kitty") || [];
+        runs.forEach(function (a) { Quickshell.execDetached(a); });
+        return runs.length > 0;
+    }
     function activate(item, forceNew, floating) {
         if (item.kind === "win") { showTl(item.tl); return; }
         if (item.key && attention[item.key] !== undefined) setAttention(item.key, false);
@@ -6285,7 +6328,6 @@ Scope {
             m.push({ kind: "item", label: I18n.tr("Settings\u2026"), run: function() { root.openPrefs(); } });
             return m;
         }
-        if (item.special === "downloads") return downloadsMenu();
         if (item.special === "trash") {
             m.push({ kind: "item", label: I18n.tr("Open"), run: function () { activate(item, false); } });
             m.push({ kind: "item", label: I18n.tr("Empty Trash"), confirm: true, disabled: !trashFull, run: function () { root.emptyTrash(); } });
@@ -6414,7 +6456,7 @@ Scope {
         for (var wi = 0; wi < winIdList.length; wi++) if (liveWins.indexOf(winIdList[wi].tl) >= 0) keep.push(winIdList[wi]);
         winIdList = keep;
 
-        var tail = showSettings || showDownloads || showTrash;
+        var tail = showSettings || showDownloads || stackFolders.length > 0 || showTrash;
         if (tail || winItems.length > 0) {
             list.push({ kind: "sep", key: "sep:win" });
             for (var wj = 0; wj < winItems.length; wj++) list.push(winItems[wj]);
@@ -6422,7 +6464,12 @@ Scope {
         if (tail && winItems.length > 0) list.push({ kind: "sep", key: "sep:settings" });
         if (showDownloads)
             list.push({ kind: "app", key: "__downloads", name: I18n.tr("Downloads"), icon: "folder-download",
-                        entry: null, running: false, pinned: true, special: "downloads" });
+                        entry: null, running: false, pinned: true, special: "stack", path: downloadsDir });
+        for (var sf = 0; sf < stackFolders.length; sf++) {
+            var base = stackFolders[sf].replace(/^.*\//, ""), own4 = "folder-" + base.toLowerCase();   // folder-pictures, folder-music...
+            list.push({ kind: "app", key: "__stack:" + stackFolders[sf], name: base, icon: Quickshell.iconPath(own4, true) !== "" ? own4 : "folder",
+                        entry: null, running: false, pinned: true, special: "stack", path: stackFolders[sf] });
+        }
         if (showSettings && settingsEnabled) {
             list.push({ kind: "app", key: "__settings", name: "YukiShell", icon: logoPath,
                         entry: null, running: settingsOpen, pinned: true, special: "settings" });
@@ -6793,6 +6840,9 @@ Scope {
                     var p = c.mapToItem(ui, c.width / 2, c.height / 2);
                     return Qt.point(p.x, p.y + (win.modelData.height - win.height));
                 }
+                // files dragged over the Dock bring a hidden one up and keep it up; every drop area in it counts itself here
+                property int dragsOver: 0
+                onDragsOverChanged: dragReveal(dragsOver > 0)
                 function dragReveal(on) { if (on) { hideTimer.stop(); revealed = true; } else hideTimer.restart(); }
                 Component.onCompleted: { var m = root.trashProbes; m[win.modelData.name] = ui; root.trashProbes = m; }
                 Component.onDestruction: { var m = root.trashProbes; delete m[win.modelData.name]; root.trashProbes = m; }
@@ -7000,6 +7050,12 @@ Scope {
                     }
                 }
                 Timer { id: hideTimer; interval: root.hideDelay; onTriggered: if (!ui.dragging) ui.revealed = false }
+                DropArea {
+                    anchors.fill: parent
+                    onEntered: drag => { drag.accepted = drag.hasUrls; }
+                    onContainsDragChanged: ui.dragsOver += containsDrag ? 1 : -1
+                    onDropped: drop => { drop.accepted = false; }
+                }
 
                 Loader {
                     id: glassBackdrop
@@ -7458,7 +7514,7 @@ Scope {
                                         property real lift: 0
                                         property real wob: 0   // Empty Trash shake, degrees about the icon's bottom
                                         // lifted while an icon from the desktop is held over the Trash: "let go to throw it away"
-                                        property real armLift: (ui.trashArmed && cell.modelData.special === "trash") ? root.iconSize * 0.22 : 0
+                                        property real armLift: ((ui.trashArmed && cell.modelData.special === "trash") || appDrop.containsDrag) ? root.iconSize * 0.22 : 0
                                         Behavior on armLift { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                                         width: root.iconSize * 0.99 * cell.s * cell.appear
                                         height: width
@@ -7661,12 +7717,21 @@ Scope {
                                 DropArea {
                                     anchors.fill: parent
                                     enabled: !cell.isSep && cell.modelData.special === "trash"
+                                    onContainsDragChanged: ui.dragsOver += containsDrag ? 1 : -1
                                     onEntered: drag => { if (drag.hasUrls) { drag.accept(Qt.MoveAction); ui.trashArmed = true; } }
                                     onExited: ui.trashArmed = false
                                     onDropped: drop => {
                                         ui.trashArmed = false;
                                         if (drop.hasUrls && root.trashUrls(drop.urls)) { root.trashExpect(); ui.trashKick++; drop.accept(Qt.MoveAction); }
                                     }
+                                }
+                                DropArea {   // ... and onto an app are opened with it
+                                    id: appDrop
+                                    anchors.fill: parent
+                                    enabled: !cell.isSep && cell.modelData.kind === "app" && !cell.modelData.special
+                                    onContainsDragChanged: ui.dragsOver += containsDrag ? 1 : -1
+                                    onEntered: drag => { drag.accepted = drag.hasUrls && root.dropEntry(cell.modelData) !== null; }
+                                    onDropped: drop => { if (drop.hasUrls && root.openWith(cell.modelData, drop.urls)) { drop.accept(Qt.CopyAction); cell.hop(); } }
                                 }
                                 SequentialAnimation {
                                     id: bounceAnim
@@ -7774,7 +7839,14 @@ Scope {
                                     }
                                     onClicked: mouse => {
                                         if (ui.justDragged) return;
-                                        if (mouse.button === Qt.RightButton || cell.modelData.special === "downloads") {
+                                        var item = cell.modelData;
+                                        if (item.special === "stack") {
+                                            root.openStack(item.path, function (m) {
+                                                ui.menuCx = cell.mapToItem(ui, cell.width / 2, 0).x;
+                                                ui.menuModel = m;
+                                                ui.menuItem = item;
+                                            });
+                                        } else if (mouse.button === Qt.RightButton) {
                                             ui.menuCx = cell.mapToItem(ui, cell.width / 2, 0).x;
                                             ui.menuModel = root.menuFor(cell.modelData);
                                             ui.menuItem = cell.modelData;

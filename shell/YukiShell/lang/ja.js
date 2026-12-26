@@ -1,6 +1,8 @@
 .pragma library
 
 var strings = {
+    "This folder is empty": "このフォルダは空です",
+    "Keep a folder in the Dock": "フォルダを Dock に追加",
     "Open at Login": "ログイン時に開く",
     "This app isn't installed anymore.": "このアプリはもうインストールされていません。",
     "No apps open at login": "ログイン時に開くアプリはありません",
