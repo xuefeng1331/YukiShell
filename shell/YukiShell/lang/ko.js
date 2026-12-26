@@ -1,6 +1,16 @@
 .pragma library
 
 var strings = {
+    "Old package versions": "이전 패키지 버전",
+    "AUR downloads and builds": "AUR 다운로드 및 빌드",
+    "Thumbnails": "썸네일",
+    "Converted wallpaper videos": "변환된 배경화면 비디오",
+    "This Computer": "이 컴퓨터",
+    "%1 available of %2": "%2 중 %1 사용 가능",
+    "Cleaning…": "정리 중…",
+    "Click Again to Delete": "다시 클릭하여 삭제",
+    "Packages are being installed. Try again when that's done.": "패키지를 설치하는 중입니다. 끝난 후 다시 시도하세요.",
+    "Couldn't clean this up.": "정리할 수 없습니다.",
     "Accessibility": "손쉬운 사용",
     "Reduce motion": "동작 줄이기",
     "Reduce transparency": "투명도 줄이기",

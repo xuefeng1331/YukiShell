@@ -605,6 +605,7 @@ Scope {
             { id: "network",    sec: 1, name: "Network",         wg: "ethernet",   c1: "#3D9BFF", c2: "#0A6CFF", keys: "ethernet ip address vpn tailscale connection" },
             { id: "general",    sec: 2, name: "General",         glyph: "behavior", c1: "#8E8E93", c2: "#636366", keys: "backup export import settings file language shell enable disable dock menu bar panel show hide off on" },
             { id: "appearance", sec: 2, name: "Appearance",      glyph: "appearance", c1: "#3A3A3C", c2: "#1C1C1E", keys: "theme accent color glass liquid apple style blur font spotlight top bar menus" },
+            { id: "storage",    sec: 2, name: "Storage",         wg: "disk",       c1: "#8E8E93", c2: "#636366", keys: "disk space free full clean up trash cache packages aur thumbnails" },
             { id: "accessibility", sec: 2, name: "Accessibility", wg: "accessibility", c1: "#3D9BFF", c2: "#0A6CFF", keys: "reduce motion animations transparency glass opaque zoom magnify cursor size text" },
             { id: "wallpaper",  sec: 2, name: "Wallpaper",       glyph: "wallpaper", c1: "#5AC8FA", c2: "#007AFF", keys: "wallpaper background picture image video animated live motion desktop dynamic" },
             { id: "displays",   sec: 2, name: "Displays",        wg: "sun",        c1: "#3D9BFF", c2: "#0A6CFF", keys: "brightness night shift monitor resolution refresh scale" },
@@ -1499,7 +1500,7 @@ Scope {
                     width: flick.width - 48
                     sourceComponent: ({
                         wifi: paneWifi, bluetooth: paneBt, network: paneNetwork, battery: paneBattery,
-                        general: paneGeneral, appearance: paneAppearance, accessibility: paneAccessibility, controlcenter: paneCC, dock: paneDesktopDock,
+                        general: paneGeneral, appearance: paneAppearance, accessibility: paneAccessibility, storage: paneStorage, controlcenter: paneCC, dock: paneDesktopDock,
                         displays: paneDisplays, menubar: paneMenuBar, wallpaper: paneWallpaper,
                         notifications: paneNotif, sound: paneSound, focus: paneFocus,
                         widgets: paneWidgets, lockscreen: paneLock, users: paneUsers, keyboard: paneKeyboard, mouse: paneMouse, cursor: paneCursor, trackpad: paneTrackpad,
@@ -2021,6 +2022,115 @@ Scope {
                         }
                     }
                 }
+            }
+        }
+
+        Component {
+            id: paneStorage
+            Column {
+                id: stor
+                spacing: 12
+                // scripts/yukishell-storage.py finds the sizes and does the cleaning; the Trash is emptied like from the Dock
+                readonly property string script: Quickshell.env("HOME") + "/.config/hypr-yukishell/scripts/yukishell-storage.py"
+                property var disks: []
+                property var sizes: ({})
+                property string armed: ""
+                property string error: ""
+                readonly property string busy: cleanProc.running ? cleanProc.item : ""
+                function size(n) { return root.bar ? root.bar.fmtSize(n) : ""; }
+                function clean(item) {
+                    if (armed !== item) { armed = item; storArm.restart(); return; }
+                    armed = ""; error = "";
+                    if (item === "trash") { root.emptyTrash(); storAgain.restart(); return; }
+                    cleanProc.item = item; cleanProc.running = true;
+                }
+                Component.onCompleted: sizeProc.running = true
+                Timer { id: storArm; interval: 4000; onTriggered: stor.armed = "" }
+                Timer { id: storAgain; interval: 1500; onTriggered: sizeProc.running = true }
+                Process {
+                    id: sizeProc
+                    property var found: []
+                    command: ["python3", "-I", stor.script, "sizes"]
+                    onRunningChanged: if (running) found = []
+                    stdout: SplitParser {
+                        onRead: line => {
+                            var f = line.split("\t");
+                            if (f[0] === "disk") { sizeProc.found = sizeProc.found.concat([{ used: +f[1], total: +f[2], at: f.slice(3).join("\t") }]); return; }
+                            stor.disks = sizeProc.found;
+                            var s = Object.assign({}, stor.sizes); s[f[0]] = +f[1]; stor.sizes = s;
+                        }
+                    }
+                }
+                Process {
+                    id: cleanProc
+                    property string item: ""
+                    command: ["python3", "-I", stor.script, "clean", item]
+                    onExited: code => {   // 126 and 127: the password was not given
+                        stor.error = code === 0 || code === 126 || code === 127 ? "" : code === 3 ? I18n.tr("Packages are being installed. Try again when that's done.") : I18n.tr("Couldn't clean this up.");
+                        sizeProc.running = true;
+                    }
+                }
+                SCard {
+                    t: pal
+                    Repeater {
+                        model: stor.disks
+                        delegate: Item {
+                            id: disk
+                            required property var modelData
+                            required property int index
+                            readonly property real frac: modelData.total > 0 ? modelData.used / modelData.total : 0
+                            width: parent.width; height: 68
+                            Rectangle { visible: disk.index > 0; x: 16; width: parent.width - 32; height: 1; color: pal.sep }
+                            Text {
+                                x: 16; y: 14
+                                width: parent.width - diskFree.width - 44
+                                elide: Text.ElideRight; textFormat: Text.PlainText
+                                text: disk.modelData.at === "/" ? I18n.tr("This Computer") : disk.modelData.at.split("/").pop()
+                                color: pal.text; font.family: root.fontForWeight(Font.Medium, pal.fam); font.weight: Font.Medium; font.pixelSize: pal.fs.control
+                            }
+                            TabularText {
+                                id: diskFree
+                                anchors.right: parent.right; anchors.rightMargin: 16; y: 14
+                                text: I18n.tr("%1 available of %2").arg(stor.size(disk.modelData.total - disk.modelData.used)).arg(stor.size(disk.modelData.total))
+                                color: pal.sub; font.family: pal.fam; font.pixelSize: pal.fs.control
+                            }
+                            Rectangle {
+                                x: 16; y: 42; width: parent.width - 32; height: 8; radius: 4; color: pal.button
+                                Rectangle { width: Math.max(8, parent.width * disk.frac); height: 8; radius: 4; color: disk.frac >= 0.9 ? pal.danger : pal.accent }
+                            }
+                        }
+                    }
+                }
+                SCard {
+                    t: pal
+                    Repeater {
+                        model: [["trash", "Trash"], ["packages", "Old package versions"], ["aur", "AUR downloads and builds"], ["thumbnails", "Thumbnails"], ["wallpapers", "Converted wallpaper videos"]]
+                        delegate: SRow {
+                            id: storRow
+                            required property var modelData
+                            readonly property string item: modelData[0]
+                            readonly property var bytes: stor.sizes[item]
+                            t: pal
+                            title: I18n.tr(modelData[1])
+                            Row {
+                                spacing: 12
+                                TabularText {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: storRow.bytes === undefined ? "\u2026" : stor.size(storRow.bytes)
+                                    color: pal.sub; font.family: pal.fam; font.pixelSize: pal.fs.control
+                                }
+                                SButton {
+                                    t: pal
+                                    enabled: storRow.bytes > 0 && stor.busy === ""
+                                    destructive: stor.armed === storRow.item
+                                    text: stor.busy === storRow.item ? I18n.tr("Cleaning\u2026") : stor.armed === storRow.item ? I18n.tr("Click Again to Delete") : I18n.tr("Clean Up")
+                                    onClicked: stor.clean(storRow.item)
+                                }
+                            }
+                        }
+                    }
+                }
+                SLabel { visible: stor.error !== ""; t: pal; text: stor.error }
             }
         }
 

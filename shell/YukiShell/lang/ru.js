@@ -1,6 +1,17 @@
 .pragma library
 
 var strings = {
+    "Clean Up": "Очистить",
+    "Old package versions": "Старые версии пакетов",
+    "AUR downloads and builds": "Загрузки и сборки AUR",
+    "Thumbnails": "Миниатюры",
+    "Converted wallpaper videos": "Преобразованные видеообои",
+    "This Computer": "Этот компьютер",
+    "%1 available of %2": "Доступно %1 из %2",
+    "Cleaning…": "Очистка…",
+    "Click Again to Delete": "Нажмите ещё раз, чтобы удалить",
+    "Packages are being installed. Try again when that's done.": "Идёт установка пакетов. Повторите попытку после её завершения.",
+    "Couldn't clean this up.": "Не удалось очистить.",
     "Accessibility": "Универсальный доступ",
     "Reduce motion": "Уменьшить движение",
     "Reduce transparency": "Уменьшить прозрачность",

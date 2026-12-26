@@ -229,6 +229,9 @@ Canvas {
             rrect(6.4, 1.9, 5.2, 3.4, 1.2); ctx.stroke();
             line(6.4, 9, 11.6, 9);
             line(6.4, 12, 10, 12);
+        } else if (k === "disk") {
+            rrect(2.2, 4.4, 13.6, 9.2, 2.2); ctx.stroke();
+            line(2.6, 10.2, 15.4, 10.2); circ(12.8, 11.9, 0.8); ctx.fill();
         } else if (k === "accessibility") {
             circ(9, 4, 1.7); ctx.fill();
             line(3.4, 7.2, 14.6, 7.2); line(9, 7.2, 9, 11); line(9, 11, 6, 16); line(9, 11, 12, 16);

@@ -1,6 +1,16 @@
 .pragma library
 
 var strings = {
+    "Old package versions": "Các phiên bản gói cũ",
+    "AUR downloads and builds": "Tệp tải về và bản dựng AUR",
+    "Thumbnails": "Ảnh thu nhỏ",
+    "Converted wallpaper videos": "Video hình nền đã chuyển đổi",
+    "This Computer": "Máy tính này",
+    "%1 available of %2": "Còn trống %1 trong %2",
+    "Cleaning…": "Đang dọn…",
+    "Click Again to Delete": "Nhấp lần nữa để xóa",
+    "Packages are being installed. Try again when that's done.": "Đang cài đặt gói. Hãy thử lại khi xong.",
+    "Couldn't clean this up.": "Không dọn được mục này.",
     "Accessibility": "Trợ năng",
     "Reduce motion": "Giảm chuyển động",
     "Reduce transparency": "Giảm độ trong suốt",

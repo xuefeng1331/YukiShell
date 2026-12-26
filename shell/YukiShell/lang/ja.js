@@ -1,6 +1,16 @@
 .pragma library
 
 var strings = {
+    "Old package versions": "古いパッケージ",
+    "AUR downloads and builds": "AURのダウンロードとビルド",
+    "Thumbnails": "サムネイル",
+    "Converted wallpaper videos": "変換済みの壁紙ビデオ",
+    "This Computer": "このコンピュータ",
+    "%1 available of %2": "%2中%1利用可能",
+    "Cleaning…": "削除中…",
+    "Click Again to Delete": "もう一度クリックして削除",
+    "Packages are being installed. Try again when that's done.": "パッケージをインストール中です。完了してからもう一度お試しください。",
+    "Couldn't clean this up.": "削除できませんでした。",
     "Accessibility": "アクセシビリティ",
     "Reduce motion": "視差効果を減らす",
     "Reduce transparency": "透明度を下げる",

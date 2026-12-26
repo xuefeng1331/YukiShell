@@ -1,6 +1,16 @@
 .pragma library
 
 var strings = {
+    "Old package versions": "旧版本软件包",
+    "AUR downloads and builds": "AUR 下载与构建文件",
+    "Thumbnails": "缩略图",
+    "Converted wallpaper videos": "已转换的壁纸视频",
+    "This Computer": "此电脑",
+    "%1 available of %2": "%2 中 %1 可用",
+    "Cleaning…": "正在清理…",
+    "Click Again to Delete": "再次点按以删除",
+    "Packages are being installed. Try again when that's done.": "正在安装软件包。请在完成后重试。",
+    "Couldn't clean this up.": "无法清理此项目。",
     "Accessibility": "辅助功能",
     "Reduce motion": "减弱动态效果",
     "Reduce transparency": "降低透明度",
