@@ -56,7 +56,8 @@ def aur():
     out = []
     for clone in entries(CACHE + "/yay") + entries(CACHE + "/paru/clone"):
         if os.path.isdir(clone + "/.git") and not os.path.islink(clone):
-            r = run("git", "-C", clone, "ls-files", "--others", "--directory", "-z")
+            # its own settings may name a program to run, or another folder as its work tree
+            r = run("git", "--git-dir=.git", "--work-tree=.", "-c", "core.fsmonitor=false", "ls-files", "--others", "--directory", "-z", cwd=clone)
             out += [os.path.join(clone, os.fsdecode(n).rstrip("/")) for n in r.stdout.split(b"\0") if n]
     return out
 
@@ -93,10 +94,11 @@ def busy():
 
 
 def sizes():
+    sys.stdout.reconfigure(errors="replace")
     def say(*a):
         print(*a, sep="\t", flush=True)
     seen = set()
-    with open("/proc/self/mounts") as f:
+    with open("/proc/self/mounts", errors="surrogateescape") as f:
         mounts = sorted((l.split() for l in f), key=lambda m: len(m[1]))       # "/" before the other places the same disk is at
     for dev, at in ((m[0], m[1]) for m in mounts):
         at = re.sub(r"\\(\d{3})", lambda o: chr(int(o[1], 8)), at)
@@ -118,7 +120,7 @@ def clean(item):
     if item in ("aur", "packages") and busy():
         return 3
     if item == "packages":
-        return subprocess.run(["pkexec", ROOT + PACCACHE, "-rk2"], stdout=subprocess.DEVNULL).returncode
+        return subprocess.run(["pkexec", PACCACHE, "-rk2"], stdout=subprocess.DEVNULL).returncode
     for path in FILES[item]():
         drop(path)
     return 0

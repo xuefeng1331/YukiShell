@@ -8,7 +8,7 @@ helper = pathlib.Path("shell/scripts/yukishell-autostart.py").resolve()
 with tempfile.TemporaryDirectory() as tmp:
     t = pathlib.Path(tmp); auto = t / "config/autostart"; apps = t / "data/applications"; apps.mkdir(parents=True)
     env = dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=str(t / "config"), XDG_DATA_HOME=str(t / "data"), XDG_CURRENT_DESKTOP="Hyprland", LANG="C.UTF-8", YUKI_AUTOSTART_NOWAIT="1")
-    def run(*a): return subprocess.run([sys.executable, str(helper), *a], env=env, capture_output=True, text=True, timeout=20)
+    def run(*a): return subprocess.run([sys.executable, str(helper), *a], env=env, capture_output=True, text=True, timeout=6)
     def entries(): return {e["file"]: e for e in json.loads(run("list").stdout)}
     def app(where, name, extra="", mark=None):
         where.mkdir(parents=True, exist_ok=True)
@@ -43,6 +43,11 @@ with tempfile.TemporaryDirectory() as tmp:
     time.sleep(0.3)
     assert ran("one") and ran("linked")
     assert not any(ran(n) for n in ("hidden", "gnomeoff", "kdeonly", "gone", "two"))
+
+    # a name that isn't UTF-8 and a pipe: the other apps are still listed and still start
+    odd = os.fsencode(auto) + b"/odd\xff.desktop"; open(odd, "w").write("[Desktop Entry]\nType=Application\nName=Odd\nExec=true\n"); os.mkfifo(auto / "pipe.desktop")
+    assert "one.desktop" in entries()
+    os.unlink(odd); os.unlink(auto / "pipe.desktop")
 
     run("off", "linked.desktop"); assert "Hidden" not in (apps / "linked.desktop").read_text(), "the app's own file is not touched"
     outside = t / "config/keep.desktop"; outside.write_text("x")

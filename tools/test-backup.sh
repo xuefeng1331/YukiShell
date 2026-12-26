@@ -37,6 +37,12 @@ with tempfile.TemporaryDirectory() as tmp:
         out.write_text(json.dumps({"yukishell": 1, "files": {**good, name: text}}))
         r = run("import", out); assert r.returncode != 0, name
         assert {p: p.read_bytes() for p in c.rglob("*") if p.is_file()} == before, f"{name}: nothing may change when one part is refused"
+    # JSON the shell can't read back, text that can't be saved, and a list that takes a sloppy pattern years to refuse
+    for name, text in [("yukibar/settings.json", '{"barHeight": NaN}'), ("yukibar/settings.json", '{"barHeight": 1e999}'), ("yukidock/settings.json", '{"iconSize": Infinity}'),
+                       ("yukidock/settings.json", '{"x": "\\ud800"}'), ("yukishell/keybinds.tsv", "a\t" + "bb\t" * 40 + "\n\n")]:
+        out.write_text(json.dumps({"yukishell": 1, "files": {**good, name: text}}))
+        assert run("import", out).returncode != 0, text[:30]
+        assert {p: p.read_bytes() for p in c.rglob("*") if p.is_file()} == before, f"{text[:30]}: nothing may change"
     for text in ("", "{}", "[]", '{"yukishell": 1}', '{"yukishell": 99, "files": {}}', "\x00\x01"):
         out.write_text(text); assert run("import", out).returncode != 0, text
     assert not list(t.rglob("evil*"))

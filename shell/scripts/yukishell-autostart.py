@@ -33,7 +33,7 @@ def flag(k, key, default):
 def entries():
     here = os.environ.get("XDG_CURRENT_DESKTOP", "Hyprland").split(":")
     for file in sorted(os.listdir(DIR)) if os.path.isdir(DIR) else []:
-        if not file.endswith(".desktop"): continue
+        if not file.endswith(".desktop") or not os.path.isfile(os.path.join(DIR, file)): continue   # reading a pipe would wait forever
         try: k = load(file)
         except GLib.Error: continue
         def names(key):
@@ -96,7 +96,7 @@ def run():
 
 if __name__ == "__main__":
     cmd, arg = (sys.argv[1:] + ["", ""])[:2]
-    if cmd == "list": print(json.dumps([e for e, _ in entries()], ensure_ascii=False))
+    if cmd == "list": print(json.dumps([e for e, _ in entries()]))   # plain ASCII: a file name may not be UTF-8
     elif cmd == "run": run()
     elif cmd == "add": add(arg)
     elif cmd in ("on", "off"): switch(own(arg), cmd == "on")

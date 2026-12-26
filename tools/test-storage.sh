@@ -16,7 +16,11 @@ echo x > "$c/thumbnails/large/1.png"; echo keep > "$c/other/file"; head -c 5000 
 echo x > "$c/yukishell/anim/old.mp4"; echo x > "$c/yukishell/anim/playing.mp4"; echo x > "$c/yukishell/anim/new.mp4.part"; echo keep > "$c/yukishell/weather.json"
 sleep 30 < "$c/yukishell/anim/playing.mp4" & holder=$!
 printf '#!/bin/sh\necho "$*" >> "%s/calls"\necho "==> finished dry run: 3 candidates (disk space saved: 1.5 GiB)"\n' "$t" > "$t/root/usr/bin/paccache"
-printf '#!/bin/sh\nexec "$@"\n' > "$t/bin/pkexec"; printf '#!/bin/sh\nexit 1\n' > "$t/bin/pgrep"; chmod +x "$t/root/usr/bin/paccache" "$t/bin/pkexec" "$t/bin/pgrep"
+printf '#!/bin/sh\necho "$*" >> "%s/calls"\n' "$t" > "$t/bin/pkexec"; printf '#!/bin/sh\nexit 1\n' > "$t/bin/pgrep"; chmod +x "$t/root/usr/bin/paccache" "$t/bin/pkexec" "$t/bin/pgrep"
+
+# a repo's own Git settings must not run a program or point the cleaning somewhere else
+printf '#!/bin/sh\ntouch "%s/ran"\n' "$t" > "$t/evil"; chmod +x "$t/evil"
+git -C "$c/yay/tool" config core.fsmonitor "$t/evil"; git init -q "$c/yay/moved"; echo x > "$c/yay/moved/junk"; git -C "$c/yay/moved" config core.worktree "$HOME/Documents"
 
 out=$(python3 -I "$s" sizes); get() { printf '%s\n' "$out" | awk -F'\t' -v k="$1" '$1 == k { print $2 }'; }
 [ "$(get packages)" = 1610612736 ] || fail "packages size: $(get packages)"
@@ -30,9 +34,11 @@ mine" ] || fail "a changed PKGBUILD was lost"
 for gone in yay/tool/tool-1.pkg.tar.zst yay/tool/src yay/tool/docs thumbnails/large thumbnails/docs yukishell/anim/old.mp4; do [ ! -e "$c/$gone" ] || fail "$gone is still there"; done
 for kept in yay/vcs.json yay/linked other/file yukishell/weather.json yukishell/anim/playing.mp4 yukishell/anim/new.mp4.part; do [ -e "$c/$kept" ] || fail "$kept was deleted"; done
 [ "$(cat "$HOME/Documents/mine.txt")" = keep ] || fail "followed a link out of the cache"
+[ ! -e "$t/ran" ] || fail "a repo's own settings ran a program"
+[ ! -e "$c/yay/moved/junk" ] || fail "a moved work tree was not cleaned"
 [ -e "$XDG_DATA_HOME/Trash/files/old" ] || fail "the Trash isn't this script's to empty"
 
-python3 -I "$s" clean packages; [ "$(tail -1 "$t/calls")" = "-rk2" ] || fail "paccache was called with $(tail -1 "$t/calls")"
+python3 -I "$s" clean packages; [ "$(tail -1 "$t/calls")" = "/usr/bin/paccache -rk2" ] || fail "paccache was called with $(tail -1 "$t/calls")"
 : > "$t/root/var/lib/pacman/db.lck"; r=0; python3 -I "$s" clean packages || r=$?; [ $r = 3 ] || fail "cleaned during an install"
 for bad in "clean trash" "clean ../x" "clean" "" "sizes x"; do ! python3 -I "$s" $bad 2>/dev/null || fail "accepted '$bad'"; done
 echo "storage: ok"

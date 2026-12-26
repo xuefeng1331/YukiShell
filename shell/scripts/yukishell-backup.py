@@ -13,7 +13,7 @@ CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "hypr-yukishell")
 BAR = "yukibar/settings.json"
 FILES = {BAR: dict, "yukidock/settings.json": dict, "yukidock/pinned.json": list, "yukilock/settings.json": dict, "yukiwidgets/settings.json": dict,
-         "yukishell/keybinds.tsv": r"([^\t\n]+\t[^\t\n]*\n?)*", "yukishell/cursor": r"[^\n\"'\\`$]+\n\d+\n?"}
+         "yukishell/keybinds.tsv": r"([^\t\n]+\t[^\t\n]*(\n|$))*", "yukishell/cursor": r"[^\n\"'\\`$]+\n\d+\n?"}
 COMMANDS = ("terminal", "launcher", "filesCmd", "clipboardCmd", "wallpaperCmd")
 
 
@@ -50,7 +50,8 @@ def bring_in(path):
             if name == BAR:
                 mine = json.loads(read(BAR) or "{}")
                 v = {k: x for k, x in v.items() if k not in COMMANDS} | {k: mine[k] for k in COMMANDS if k in mine}
-                text = json.dumps(v, ensure_ascii=False, indent=2)
+            text = json.dumps(v, ensure_ascii=False, indent=2, allow_nan=False)   # Python reads NaN and Infinity, the shell's JSON doesn't
+        text.encode()   # half a character can't be saved: refuse it now, not after the first files are written
         new[name] = text
     export(os.path.join(STATE, "settings-before-import.json"))
     for name, text in new.items(): write(os.path.join(CONF, name), text)
