@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Wayland
 
 ShellRoot {
     id: shellRoot
@@ -65,6 +66,8 @@ ShellRoot {
                 sharedHub.kittyBgAlpha = m ? Math.max(0, Math.min(1, parseFloat(m[1]))) : 1;
             }
         }
+        // Ghosts: when a window closes while a window list is on its way, Quickshell puts it back in Hyprland.toplevels (and its
+        // desktop's toplevels) and never drops it. It has no .wayland handle then, so ask for that wherever those lists are read
         property var tlNoHandle: ({})
         property int tlGhosts: 0
         function tlGhost(t) {
@@ -72,7 +75,7 @@ ShellRoot {
             if (t.wayland) { if (tlNoHandle[a] !== undefined) delete tlNoHandle[a]; return false; }
             var now = Date.now(), s = tlNoHandle[a];
             if (s === undefined) { tlNoHandle[a] = now; return false; }
-            return now - s > 2000;
+            return now - s > 2000 || closingWins[a] === true;
         }
         function tlAnyHandle(ts) {
             for (var i = 0; i < ts.length; i++) if (ts[i].wayland) return true;
@@ -163,7 +166,7 @@ ShellRoot {
             for (var i = 0; screenName && i < ms.length; i++) if (ms[i].name === screenName) m = ms[i];
             var ws = m ? m.activeWorkspace : null, b = m ? deskBefore[m.name] : undefined;
             if (!ws) return;
-            var go = ws.toplevels.values.length > 0 ? "emptynm" : b;
+            var go = ws.toplevels.values.some(function (t) { return t.wayland; }) ? "emptynm" : b;
             if (go === undefined) return;   // empty already, and nothing to go back to
             var o = {};
             for (var k in deskBefore) o[k] = deskBefore[k];
@@ -375,7 +378,7 @@ ShellRoot {
             try {
                 ts = Hyprland.toplevels.values;
                 ms = Hyprland.monitors.values;
-                mapped = tlAnyHandle(ts);
+                mapped = tlAnyHandle(ts) || ToplevelManager.toplevels.values.length === 0;   // no window at all: only ghosts are left
                 for (i = 0; i < ts.length; i++) {
                     o = ts[i].lastIpcObject;
                     if (!(o && o.address !== undefined)) continue;

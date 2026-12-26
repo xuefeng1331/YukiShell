@@ -36,13 +36,13 @@ Scope {
     function close() { shown = false; }
     function toggle() { if (shown) close(); else open(); }
 
-    // one row per process, not per window; YukiShell itself isn't offered
+    // one row per process, not per window; YukiShell itself isn't offered, and neither are ghosts of closed windows (shell.qml tlGhost)
     readonly property var apps: {
         if (!shown) return [];
         var ts = Hyprland.toplevels.values, seen = {}, out = [];
         for (var i = 0; i < ts.length; i++) {
             var o = ts[i].lastIpcObject, pid = o ? Math.floor(Number(o.pid)) : 0;
-            if (!(pid > 1) || pid === Quickshell.processId || seen[pid]) continue;
+            if (!ts[i].wayland || !(pid > 1) || pid === Quickshell.processId || seen[pid]) continue;
             seen[pid] = true;
             var e = bar ? bar.lookup(o["class"]) : null;
             out.push({ pid: pid, name: e ? e.name : (o["class"] || ts[i].title || I18n.tr("Application")), icon: bar ? bar.iconSrc(e && e.icon ? e.icon : "application-x-executable") : "" });
