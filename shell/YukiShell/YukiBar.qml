@@ -1731,12 +1731,34 @@ Scope {
     component NotifBody: Item {
         id: nb
         required property var t
+        property int nid: 0
         property string app: ""
         property string summary: ""
         property string body: ""
         property string icon: ""
         property int urgency: 1
         property real stamp: 0
+        // the app's own notification while it still exists: its buttons do nothing after it is closed
+        property var note: null
+        Component.onCompleted: note = root.notifRefs[nid] || null
+        Connections { target: nb.note; ignoreUnknownSignals: true; function onClosed() { nb.note = null; } }
+        readonly property var buttons: {
+            if (!note) return [];
+            var out = note.hasInlineReply ? [null] : [], a = note.actions || [];
+            for (var i = 0; i < a.length; i++) if (a[i].identifier !== "default" && a[i].text !== "") out.push(a[i]);
+            return out.slice(0, 4);
+        }
+        property bool replying: false
+        onReplyingChanged: { root.notifReplying = replying; if (replying) replyIn.forceActiveFocus(); else replyIn.text = ""; }
+        onNoteChanged: if (!note) replying = false
+        Component.onDestruction: if (replying) root.notifReplying = false
+        Connections { target: root; function onNotifOpenChanged() { nb.replying = false; } }
+        Window.onActiveChanged: if (!Window.active) replying = false
+        function sendReply() {
+            if (!note || replyIn.text.trim() === "") return;
+            note.sendInlineReply(replyIn.text.trim());
+            replying = false;
+        }
         property real nowMs: 0
         property bool showClose: false
         property bool showTime: false
@@ -1850,6 +1872,67 @@ Scope {
                         onClicked: { if (otpBtn.done) return; root.otpFill(nb.otp); otpBtn.done = true; otpDone.restart(); }   // typed once, not once per click
                     }
                     Timer { id: otpDone; interval: 2500; onTriggered: otpBtn.done = false }
+                }
+            }
+            Flow {
+                visible: nb.buttons.length > 0 && !nb.replying
+                width: parent.width + 30
+                topPadding: 8; spacing: 6
+                Repeater {
+                    model: nb.buttons
+                    delegate: Rectangle {
+                        id: ab
+                        required property var modelData
+                        width: Math.min(parent.width, abText.implicitWidth + 24); height: 28; radius: 14
+                        color: abMa.containsMouse ? nb.t.btnHover : nb.t.btnOff
+                        Text {
+                            id: abText
+                            anchors.centerIn: parent
+                            width: Math.min(implicitWidth, ab.parent.width - 24); elide: Text.ElideRight
+                            text: ab.modelData ? ab.modelData.text : I18n.tr("Reply")
+                            color: nb.t.fg
+                            font.family: root.fontForWeight(Font.Medium, nb.t.fam); font.pixelSize: 13; font.weight: Font.Medium
+                        }
+                        MouseArea {
+                            id: abMa
+                            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: { if (ab.modelData) ab.modelData.invoke(); else nb.replying = true; }
+                        }
+                    }
+                }
+            }
+            Item {
+                visible: nb.replying
+                width: parent.width + 30; height: visible ? 40 : 0
+                Rectangle {
+                    y: 8; width: parent.width; height: 32; radius: 16
+                    color: nb.t.btnOff
+                    border.width: 1.5; border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.7)
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: replyIn.forceActiveFocus() }
+                    TextInput {
+                        id: replyIn
+                        x: 13; width: parent.width - 13 - 34; height: parent.height
+                        verticalAlignment: TextInput.AlignVCenter
+                        clip: true
+                        color: nb.t.fg; selectionColor: root.accent
+                        font.family: root.fontForWeight(Font.Normal, nb.t.fam); font.pixelSize: 13
+                        onAccepted: nb.sendReply()
+                        Keys.onEscapePressed: nb.replying = false
+                        Text {
+                            visible: replyIn.text === ""
+                            height: parent.height; verticalAlignment: Text.AlignVCenter
+                            text: nb.note && nb.note.inlineReplyPlaceholder ? nb.note.inlineReplyPlaceholder : I18n.tr("Reply")
+                            color: nb.t.fg2; font: replyIn.font
+                        }
+                    }
+                    Rectangle {
+                        anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
+                        width: 24; height: 24; radius: 12
+                        opacity: replyIn.text.trim() === "" ? 0.35 : 1
+                        color: root.accent
+                        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "\u2191"; color: root.onAccent; font.family: root.fontForWeight(Font.Bold, nb.t.fam); font.pixelSize: 15; font.weight: Font.Bold }
+                        MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: nb.sendReply() }
+                    }
                 }
             }
         }
@@ -4729,6 +4812,11 @@ Scope {
     property int notifUnread: 0
     property int notifSeq: 0
     property var notifRefs: ({})
+    // a reply is being typed: the bar's window takes the keyboard for a moment, then a click on another window can have it back
+    property bool notifReplying: false
+    onNotifReplyingChanged: if (notifReplying) notifGrab.restart()
+    Timer { id: notifGrab; interval: 150 }
+    readonly property bool notifGrabbing: notifGrab.running
     ListModel { id: notifHist }
     readonly property int notifHistCount: notifHist.count
     ListModel { id: notifToasts }
@@ -4741,6 +4829,7 @@ Scope {
             bodyMarkupSupported: false
             imageSupported: true
             actionsSupported: true
+            inlineReplySupported: true
             persistenceSupported: true
             onNotification: n => root.notifReceive(n)
         }
@@ -5625,7 +5714,9 @@ Scope {
 
             WlrLayershell.namespace: "yukibar"
             WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.keyboardFocus: ((ui.pop === "wifi" || (ui.pop === "cc" && ui.ccPage === "wifi")) && ui.wifiPrompt !== "") ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: ((ui.pop === "wifi" || (ui.pop === "cc" && ui.ccPage === "wifi")) && ui.wifiPrompt !== "") ? WlrKeyboardFocus.Exclusive
+                                         : (root.notifReplying && (ui.toastsShown || ui.pop === "notif") ? (root.notifGrabbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
+                                         : WlrKeyboardFocus.None)
 
             mask: Region { item: maskItem; Region { item: toastMask } }
             RightClickGuard {}
@@ -7204,7 +7295,7 @@ Scope {
                                 Timer { interval: 790; id: goneTimer; onTriggered: root.notifToastRemove(toast.nid) }
                                 Timer {
                                     interval: toast.life
-                                    running: toast.shown && !toast.leaving && !thov.hovered
+                                    running: toast.shown && !toast.leaving && !thov.hovered && !tbody.replying
                                     onTriggered: toast.dismiss()
                                 }
                                 HoverHandler { id: thov }
@@ -7260,6 +7351,7 @@ Scope {
                                     id: tbody
                                     t: pal
                                     width: toast.width
+                                    nid: toast.nid
                                     app: toast.app; summary: toast.summary; body: toast.body; icon: toast.icon
                                     urgency: toast.urgency; stamp: toast.time; nowMs: clock.date.getTime()
                                     showClose: thov.hovered
@@ -7578,6 +7670,7 @@ Scope {
                                         id: hbody
                                         t: pal
                                         width: parent.width
+                                        nid: hc.nid
                                         app: hc.app; summary: hc.summary; body: hc.body; icon: hc.icon
                                         urgency: hc.urgency; stamp: hc.time; nowMs: clock.date.getTime()
                                         showTime: true

@@ -1,6 +1,7 @@
 .pragma library
 
 var strings = {
+    "Reply": "回覆",
     "No batteries": "沒有電池",
     "Write a note": "寫點什麼",
     "No reminders": "沒有提醒事項",
