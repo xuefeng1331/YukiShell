@@ -7,7 +7,8 @@ src=$(cd "$(dirname "$(readlink -f "$0")")/../YukiLock" && pwd) || exit 1
 g=/usr/local/share/yukishell
 install='set -e; g=/usr/local/share/yukishell; rm -rf "$g/YukiLock.new"; cp -r "$1/." "$g/YukiLock.new"
 rm -rf "$g/YukiLock.new/__pycache__"; chmod -R a+rX "$g/YukiLock.new"; rm -rf "$g/YukiLock"; mv "$g/YukiLock.new" "$g/YukiLock"
-install -d -m 1777 /var/lib/yukigreet/users'
+install -d -m 1777 /var/lib/yukigreet/users
+install -Dm644 "$g/YukiLock/greeter-audio.conf" /etc/systemd/user/wireplumber.service.d/yukishell-greeter.conf'
 [ "$1" = --ask ] || exec pkexec sh -c "$install" sh "$src"
 
 grep -qs yukishell /etc/greetd/config.toml || exit 0

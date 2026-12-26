@@ -47,7 +47,7 @@ if [ "${1:-}" = "--remove-login-screen" ]; then
         echo "greetd shows its text login now. For a graphical one: sudo pacman -S sddm && sudo systemctl enable -f sddm"
     fi
     # the keyring lines in /etc/pam.d/greetd stay: they unlock it for any greetd login screen
-    sudo rm -rf /usr/local/share/yukishell /var/lib/yukigreet
+    sudo rm -rf /usr/local/share/yukishell /var/lib/yukigreet /etc/systemd/user/wireplumber.service.d/yukishell-greeter.conf
     echo "It takes effect at the next restart."
     exit 0
 fi
@@ -243,6 +243,7 @@ if [ "$login" = greetd ] || grep -qs yukishell /etc/greetd/config.toml; then
     # the other accounts' pictures and settings: each one may make its own folder here (yuki-greeter-sync), and the
     # login screen only believes a folder its own account made
     sudo install -d -m 1777 /var/lib/yukigreet/users
+    sudo install -Dm644 "$g/YukiLock/greeter-audio.conf" /etc/systemd/user/wireplumber.service.d/yukishell-greeter.conf
     if ! grep -qs yukishell /etc/greetd/config.toml; then
         [ -f /etc/greetd/config.toml ] && sudo cp -n /etc/greetd/config.toml /etc/greetd/config.toml.pre-yukishell
         printf '[terminal]\nvt = 1\n\n[default_session]\ncommand = "start-hyprland -- --config %s/YukiLock/greeter.lua"\nuser = "greeter"\n' "$g" \
