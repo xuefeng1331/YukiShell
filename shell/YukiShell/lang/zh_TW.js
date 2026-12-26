@@ -1,6 +1,16 @@
 .pragma library
 
 var strings = {
+    "Settings File": "設定檔案",
+    "Export or import your settings": "輸出或輸入設定",
+    "Undo Import": "還原輸入",
+    "Import…": "輸入…",
+    "Export…": "輸出…",
+    "Replace your settings with": "以此檔案取代你的設定",
+    "Save your settings in": "將設定儲存到",
+    "Saved as %1": "已儲存為 %1",
+    "Couldn't save the file.": "無法儲存檔案。",
+    "That isn't a YukiShell settings file. Nothing was changed.": "這不是 YukiShell 設定檔案。沒有任何變更。",
     "This folder is empty": "此檔案夾是空的",
     "Keep a folder in the Dock": "將檔案夾保留在 Dock",
     "Open at Login": "登入時開啟",

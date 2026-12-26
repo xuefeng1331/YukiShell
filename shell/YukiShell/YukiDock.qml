@@ -602,7 +602,7 @@ Scope {
             { id: "wifi",       sec: 1, name: "Wi-Fi",           wg: "wifi",       c1: "#3D9BFF", c2: "#0A6CFF", keys: "wireless network internet ssid join" },
             { id: "bluetooth",  sec: 1, name: "Bluetooth",       wg: "bluetooth",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "devices pair headphones mouse keyboard" },
             { id: "network",    sec: 1, name: "Network",         wg: "ethernet",   c1: "#3D9BFF", c2: "#0A6CFF", keys: "ethernet ip address vpn tailscale connection" },
-            { id: "general",    sec: 2, name: "General",         glyph: "behavior", c1: "#8E8E93", c2: "#636366", keys: "language shell enable disable dock menu bar panel show hide off on" },
+            { id: "general",    sec: 2, name: "General",         glyph: "behavior", c1: "#8E8E93", c2: "#636366", keys: "backup export import settings file language shell enable disable dock menu bar panel show hide off on" },
             { id: "appearance", sec: 2, name: "Appearance",      glyph: "appearance", c1: "#3A3A3C", c2: "#1C1C1E", keys: "theme accent color glass liquid apple style blur font spotlight top bar menus" },
             { id: "wallpaper",  sec: 2, name: "Wallpaper",       glyph: "wallpaper", c1: "#5AC8FA", c2: "#007AFF", keys: "wallpaper background picture image video animated live motion desktop dynamic" },
             { id: "displays",   sec: 2, name: "Displays",        wg: "sun",        c1: "#3D9BFF", c2: "#0A6CFF", keys: "brightness night shift monitor resolution refresh scale" },
@@ -1975,6 +1975,49 @@ Scope {
                 SLabel {
                     t: pal
                     text: I18n.tr("With both off, reopen Settings with: qs -c YukiShell ipc call settings open")
+                }
+
+                // everything in one file (scripts/yukishell-backup.py); after an import the shell restarts to read it
+                SLabel { t: pal; header: true; text: I18n.tr("Settings File") }
+                SCard {
+                    id: backupCard
+                    t: pal
+                    property string msg: ""
+                    function run(verb, file) {
+                        msg = "";
+                        backupProc.command = ["sh", "-c", 'python3 -I "$HOME/.config/hypr-yukishell/scripts/yukishell-backup.py" "$1" "$2" || exit 1; [ "$1" = export ] || exec setsid -f sh "$HOME/.local/bin/yuki-restart"',
+                                              "sh", verb, file];
+                        backupProc.file = verb === "export" ? file : "";
+                        backupProc.running = true;
+                    }
+                    Process {
+                        id: backupProc
+                        property string file: ""
+                        onExited: code => {
+                            backupCard.msg = code !== 0 ? (file !== "" ? I18n.tr("Couldn't save the file.") : I18n.tr("That isn't a YukiShell settings file. Nothing was changed."))
+                                                        : file !== "" ? I18n.tr("Saved as %1").arg(file.replace(Quickshell.env("HOME"), "~")) : "";
+                        }
+                    }
+                    FileView { id: undoImport; path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/hypr-yukishell/settings-before-import.json"; printErrors: false }
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Export or import your settings")
+                        subtitle: backupCard.msg
+                        Row {
+                            spacing: 8
+                            SButton { t: pal; visible: undoImport.loaded; text: I18n.tr("Undo Import"); onClicked: backupCard.run("import", undoImport.path) }
+                            SButton {
+                                t: pal; text: I18n.tr("Import\u2026")
+                                onClicked: root.filePicker.pick({ exts: ["json"], title: I18n.tr("Replace your settings with"), startDir: Quickshell.env("HOME") }, f => { if (f !== "") backupCard.run("import", f); })
+                            }
+                            SButton {
+                                t: pal; text: I18n.tr("Export\u2026")
+                                onClicked: root.filePicker.pick({ mode: "folder", title: I18n.tr("Save your settings in"), startDir: Quickshell.env("HOME") }, f => {
+                                    if (f !== "") backupCard.run("export", f + "/YukiShell Settings " + Qt.formatDateTime(new Date(), "yyyy-MM-dd HH.mm") + ".json");
+                                })
+                            }
+                        }
+                    }
                 }
             }
         }

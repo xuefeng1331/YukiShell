@@ -1,6 +1,16 @@
 .pragma library
 
 var strings = {
+    "Settings File": "Tệp cài đặt",
+    "Export or import your settings": "Xuất hoặc nhập cài đặt của bạn",
+    "Undo Import": "Hoàn tác nhập",
+    "Import…": "Nhập…",
+    "Export…": "Xuất…",
+    "Replace your settings with": "Thay cài đặt của bạn bằng",
+    "Save your settings in": "Lưu cài đặt của bạn vào",
+    "Saved as %1": "Đã lưu thành %1",
+    "Couldn't save the file.": "Không lưu được tệp.",
+    "That isn't a YukiShell settings file. Nothing was changed.": "Đó không phải tệp cài đặt YukiShell. Không có gì thay đổi.",
     "This folder is empty": "Thư mục này trống",
     "Keep a folder in the Dock": "Giữ một thư mục trong Dock",
     "Open at Login": "Mở khi đăng nhập",

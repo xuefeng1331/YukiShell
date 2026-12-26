@@ -1,6 +1,16 @@
 .pragma library
 
 var strings = {
+    "Settings File": "設定ファイル",
+    "Export or import your settings": "設定の書き出しと読み込み",
+    "Undo Import": "読み込みを取り消す",
+    "Import…": "読み込む…",
+    "Export…": "書き出す…",
+    "Replace your settings with": "現在の設定を置き換えるファイル",
+    "Save your settings in": "設定の保存先",
+    "Saved as %1": "%1 として保存しました",
+    "Couldn't save the file.": "ファイルを保存できませんでした。",
+    "That isn't a YukiShell settings file. Nothing was changed.": "YukiShell の設定ファイルではありません。何も変更されていません。",
     "This folder is empty": "このフォルダは空です",
     "Keep a folder in the Dock": "フォルダを Dock に追加",
     "Open at Login": "ログイン時に開く",

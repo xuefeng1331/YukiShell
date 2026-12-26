@@ -57,6 +57,7 @@ Window {
         if (win.callback) win.finish("");
         opts = opts || {};
         win.mode = opts.mode === "folder" ? "folder" : "image";
+        win.exts = opts.exts || win.imageExts;
         win.heading = opts.title || (win.folderMode ? I18n.tr("Choose a folder") : I18n.tr("Choose a picture"));
         win.callback = cb || null;
         win.query = "";
@@ -94,10 +95,12 @@ Window {
     }
     function goUp() { if (win.curDir !== "/") win.goTo(win.parentOf(win.curDir)); }
 
+    property var exts: imageExts   // pick({ exts: ["json"] }) asks for other files than pictures
+    readonly property bool pictures: exts === imageExts
     readonly property var imageExts: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "avif", "tif", "tiff"]
     readonly property var nameFilters: {
         var q = win.query.trim().replace(/[\[\]*?\\]/g, ""), out = [];
-        for (var i = 0; i < win.imageExts.length; i++) out.push("*" + q + "*." + win.imageExts[i]);
+        for (var i = 0; i < win.exts.length; i++) out.push("*" + q + "*." + win.exts[i]);
         return out;
     }
     FolderListModel {
@@ -434,7 +437,7 @@ Window {
             x: side.width + 1; y: head.height
             width: parent.width - x
             height: parent.height - head.height - foot.height
-            readonly property real previewW: (!win.folderMode && win.width >= 960) ? 330 : 0
+            readonly property real previewW: (!win.folderMode && win.pictures && win.width >= 960) ? 330 : 0
 
             GridView {
                 WheelScroll { step: grid.cellHeight / 2 }
@@ -510,7 +513,7 @@ Window {
                             id: thumb
                             anchors.fill: parent
                             visible: !cell.fileIsDir
-                            source: cell.fileIsDir ? "" : win.toUrl(cell.filePath)
+                            source: cell.fileIsDir || !win.pictures ? "" : win.toUrl(cell.filePath)
                             sourceSize.width: Math.round(win.thumbSize * 1.5)
                             sourceSize.height: Math.round(win.thumbSize * 1.2)
                             fillMode: Image.PreserveAspectCrop
@@ -526,9 +529,9 @@ Window {
                             tone: win.cFolder
                         }
                         Text {
-                            visible: !cell.fileIsDir && thumb.status === Image.Error
+                            visible: !cell.fileIsDir && (!win.pictures || thumb.status === Image.Error)
                             anchors.centerIn: parent
-                            text: I18n.tr("Can't show this picture")
+                            text: win.pictures ? I18n.tr("Can't show this picture") : cell.filePath.replace(/^.*\./, "").toUpperCase()
                             color: win.cText3
                             font.family: win.ff(Font.Normal); font.pixelSize: 11
                         }
@@ -574,7 +577,7 @@ Window {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: win.query.trim() !== "" ? I18n.tr("Nothing matches your search.")
-                          : (win.folderMode ? I18n.tr("No folders in here.") : I18n.tr("No pictures in this folder."))
+                          : (win.folderMode ? I18n.tr("No folders in here.") : win.pictures ? I18n.tr("No pictures in this folder.") : I18n.tr("No matching files"))
                     color: win.cText3
                     font.family: win.ff(Font.Normal); font.pixelSize: 14
                 }

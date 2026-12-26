@@ -1,6 +1,16 @@
 .pragma library
 
 var strings = {
+    "Settings File": "설정 파일",
+    "Export or import your settings": "설정 내보내기 또는 가져오기",
+    "Undo Import": "가져오기 취소",
+    "Import…": "가져오기…",
+    "Export…": "내보내기…",
+    "Replace your settings with": "현재 설정을 대체할 파일",
+    "Save your settings in": "설정을 저장할 위치",
+    "Saved as %1": "%1(으)로 저장됨",
+    "Couldn't save the file.": "파일을 저장할 수 없습니다.",
+    "That isn't a YukiShell settings file. Nothing was changed.": "YukiShell 설정 파일이 아닙니다. 변경된 것은 없습니다.",
     "This folder is empty": "이 폴더는 비어 있습니다",
     "Keep a folder in the Dock": "폴더를 Dock에 유지",
     "Open at Login": "로그인 시 열기",
