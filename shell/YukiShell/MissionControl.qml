@@ -330,6 +330,7 @@ Scope {
                         id: wall
                         anchors.fill: parent
                         source: root.dock ? root.dock.fileUrl(root.dock.wallpaperFor(w.modelData.name)) : ""
+                        retainWhileLoading: true
                         fillMode: Image.PreserveAspectCrop
                         sourceSize.width: Math.round(w.width / 2)
                         asynchronous: true

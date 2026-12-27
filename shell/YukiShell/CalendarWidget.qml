@@ -150,6 +150,7 @@ Item {
                     width: w.screenW
                     height: w.screenH
                     source: w.wallUrl
+                    retainWhileLoading: true
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     sourceSize.width: w.screenW

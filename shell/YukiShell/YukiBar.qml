@@ -6317,8 +6317,9 @@ Scope {
                             id: bdWall
                             z: -2
                             anchors.fill: parent
-                            visible: status === Image.Ready
+                            visible: status !== Image.Error
                             source: root.fileUrl(root.wallpaperFor(win.modelData?.name))
+                            retainWhileLoading: true
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             sourceSize.width: bd.width

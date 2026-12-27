@@ -245,6 +245,7 @@ Window {
                     x: -room.ox; y: -room.oy
                     width: Math.max(room.scr[0], room.width); height: Math.max(room.scr[1], room.height)
                     source: win.host.mainScreen ? win.host.fileUrl(win.host.wallpaperFor(win.host.mainScreen.name)) : ""
+                    retainWhileLoading: true
                     sourceSize.width: room.scr[0]
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
