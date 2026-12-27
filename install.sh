@@ -257,7 +257,7 @@ if [ "$login" = greetd ] || grep -qs yukishell /etc/greetd/config.toml; then
     "$here/shell/bin/yuki-greeter-sync"
 fi
 
-[ -e "$cfg/fastfetch/logo.png" ] || cp "$here/shell/YukiShell/assets/yukishell-logo.png" "$cfg/fastfetch/logo.png"
+[ -e "$cfg/fastfetch/logo.png" ] || cp "$here/fastfetch/logo.png" "$cfg/fastfetch/logo.png"
 
 "$here/tools/build-plugins" >/dev/null 2>&1 || echo "note: YukiVideo plugin not built (install cmake and the Qt 6 dev packages, then run tools/build-plugins)."
 
