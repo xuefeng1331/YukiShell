@@ -15,24 +15,38 @@
 
 ---
 
-<p align="center"><img src="docs/screenshots/dashboard.png" alt="The dashboard (Super+Alt+D): fastfetch, a clock and the cava visualizer, tiled over Liquid Glass kitty"></p>
+<p align="center"><a href="https://github.com/xuefeng1331/YukiShell/releases/download/v3.0.2/yukishell-a-day-in-glass.mp4"><img src="docs/screenshots/day.jpg" alt="The same desktop at dawn, noon, dusk and night. The glass takes its colours from the wallpaper"></a></p>
+
+<p align="center">
+  🎬 <a href="https://github.com/xuefeng1331/YukiShell/releases/download/v3.0.2/yukishell-a-day-in-glass.mp4"><b>A day in glass</b></a> (45 s, 32 MB) ·
+  <a href="https://github.com/xuefeng1331/YukiShell/releases/download/v3.0.2/yukishell-showcase.mp4"><b>Quick tour</b></a> (32 s, 27 MB)<br>
+  <sub>Too lazy to watch? Fair. The pictures are right here.</sub>
+</p>
 
 <table>
 <tr>
-<td width="38%" align="center">
-<img src="docs/screenshots/now-playing.png" alt="The music widget"><br><sub>Music widget with the audio visualizer</sub><br><br>
-<img src="docs/screenshots/weather.png" alt="The weather widget"><br><sub>Weather widget</sub>
-</td>
-<td width="22%" align="center">
-<img src="docs/screenshots/control-center.png" alt="The Control Center"><br><sub>Control Center</sub>
-</td>
-<td width="40%" align="center">
-<img src="docs/screenshots/settings.png" alt="System Settings"><br><sub>System Settings, in seven languages</sub>
-</td>
+<td width="50%" align="center"><img src="docs/screenshots/spotlight-files.jpg" alt="Spotlight finding a picture and showing a preview of it"><br><sub>Spotlight finds your files</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/spotlight-define.jpg" alt="Spotlight explaining the word serendipity"><br><sub>It knows English words too</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/control-center.jpg" alt="The Control Center open over the desktop"><br><sub>Control Center</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/reply.jpg" alt="Typing a reply inside a notification"><br><sub>Reply right in the notification</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/widget-gallery.jpg" alt="The Widget Gallery with three sizes of the weather widget"><br><sub>Widget Gallery: pick one, pick a size</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/settings.jpg" alt="The Appearance page in System Settings"><br><sub>System Settings, in seven languages</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/mission-control.jpg" alt="Mission Control showing three open windows"><br><sub>Mission Control</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/lock.jpg" alt="The lock screen with a glass clock and the music player"><br><sub>Lock screen</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/dock.jpg" alt="The Dock with minimized windows as small live previews"><br><sub>Dock, with minimized windows as live previews</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/desktop-night.jpg" alt="The desktop with widgets at night"><br><sub>The desktop at night</sub></td>
 </tr>
 </table>
 
-<p align="center"><img src="docs/screenshots/dock.png" alt="The Dock: pinned apps, running apps and minimized windows as live previews"><br><sub>Dock, with minimized windows as live previews</sub></p>
+<p align="center"><img src="docs/screenshots/dashboard.png" alt="The dashboard (Super+Alt+D): fastfetch, a clock and the cava visualizer, tiled over Liquid Glass kitty"></p>
 
 This is the desktop I use every day. It started as a fork of [MacShell](https://github.com/0-ss/MacShell) by
 [Rickky](https://github.com/0-ss) and [vSuol](https://github.com/vsoultann). Then I kept changing things, and now it has its own name,
@@ -606,3 +620,8 @@ MIT, see [LICENSE](LICENSE).
 - **[zSnow! (@zSnowww)](https://github.com/zSnowww)**: forgetting a Wi-Fi network, from [their MacShell fork](https://github.com/zSnowww/MacShell)
 
 Their copyright notice is still in the license. The Open Runde fonts, GitHub's gemoji data and the icons have their own licenses.
+
+Music in the films, both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and cut to fit:
+
+- "Designed" by [KV](https://www.youtube.com/c/KVmusicprod), from [Free Stock Music](https://www.free-stock-music.com) (quick tour)
+- "Bring Me The Sky" by [Scott Buckley](https://soundcloud.com/scottbuckley), from [Free Stock Music](https://www.free-stock-music.com) (A day in glass)
