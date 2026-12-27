@@ -1,90 +1,93 @@
 {
-    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-    "logo": {
-        "source": "~/.config/fastfetch/logo.png",
-        "type": "auto",
-        "width": 30,
-        "height": 15,
-        "padding": {
-            "top": 1,
-            "left": 2,
-            "right": 4
-        }
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "raw",
+    "source": "~/.config/hypr-yukishell/scripts/../../fastfetch/vinyl.kitty",
+    "width": 1,
+    "height": 1,
+    "padding": {
+      "top": 0,
+      "left": 0,
+      "right": 0
+    }
+  },
+  "display": {
+    "separator": ""
+  },
+  "modules": [
+    {
+      "type": "os",
+      "key": " ",
+      "format": "\u001b[u\u001b[2B\u001b[57G\u001b[38;2;247;238;228m{name:18} {arch}\u001b[0m"
     },
-    "display": {
-        "separator": "  ",
-        "color": { "keys": "38;2;203;166;247", "title": "38;2;245;194;231" }
+    {
+      "type": "kernel",
+      "key": " ",
+      "format": "\u001b[u\u001b[3B\u001b[57G\u001b[38;2;247;238;228m{release:24}\u001b[0m"
     },
-    "modules": [
-        {
-            "key": "{#38;2;238;172;190}╭─────────────╮",
-            "type": "custom"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;137;180;250} user      {#38;2;238;172;190}│",
-            "type": "title",
-            "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;145;179;245} distro    {#38;2;238;172;190}│",
-            "type": "os"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;154;179;240} kernel    {#38;2;238;172;190}│",
-            "type": "kernel"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;162;178;235}󰅐 uptime    {#38;2;238;172;190}│",
-            "type": "uptime"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;171;177;230} monitor   {#38;2;238;172;190}│",
-            "type": "monitor",
-            "format": "{name} {width}x{height}@{refresh-rate}"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;179;177;225} wm        {#38;2;238;172;190}│",
-            "type": "wm"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;188;176;220}𝄜 board     {#38;2;238;172;190}│",
-            "type": "board"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;196;175;215} cpu       {#38;2;238;172;190}│",
-            "type": "cpu",
-            "format": "Intel(R) Core i3-12100F ({3}C/{4}T) @ {7}"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;204;175;210}󰾲 gpu       {#38;2;238;172;190}│",
-            "type": "gpu",
-            "hideType": "integrated"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;213;174;205} memory    {#38;2;238;172;190}│",
-            "type": "memory"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;221;173;200}󰓡 swap      {#38;2;238;172;190}│",
-            "type": "swap"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;230;173;195} disk      {#38;2;238;172;190}│",
-            "type": "disk",
-            "folders": "/"
-        },
-        {
-            "key": "{#38;2;238;172;190}├─────────────┤",
-            "type": "custom"
-        },
-        {
-            "key": "{#38;2;238;172;190}│ {#38;2;238;172;190} colors    {#38;2;238;172;190}│",
-            "type": "colors",
-            "symbol": "circle"
-        },
-        {
-            "key": "{#38;2;238;172;190}╰─────────────╯",
-            "type": "custom"
-        }
-    ]
+    {
+      "type": "wm",
+      "key": " ",
+      "format": "\u001b[u\u001b[4B\u001b[57G\u001b[38;2;247;238;228m{pretty-name} {version}\u001b[0m"
+    },
+    {
+      "type": "uptime",
+      "key": " ",
+      "format": "\u001b[u\u001b[5B\u001b[57G\u001b[38;2;247;238;228m{formatted:28}\u001b[0m"
+    },
+    {
+      "type": "command",
+      "key": " ",
+      "format": "\u001b[u\u001b[6B\u001b[57G\u001b[38;2;247;238;228m{result:28}\u001b[0m",
+      "text": "sed -n 's/^model name[^:]*: //p' /proc/cpuinfo | head -n1 | sed -E 's/\\((R|TM)\\)//g; s/^[0-9]+th Gen //; s/ @.*//'"
+    },
+    {
+      "type": "gpu",
+      "key": " ",
+      "format": "\u001b[u\u001b[7B\u001b[57G\u001b[38;2;247;238;228m{name:28}\u001b[0m",
+      "hideType": "integrated"
+    },
+    {
+      "type": "board",
+      "key": " ",
+      "format": "\u001b[u\u001b[8B\u001b[57G\u001b[38;2;247;238;228m{name:29}\u001b[0m"
+    },
+    {
+      "type": "monitor",
+      "key": " ",
+      "format": "\u001b[u\u001b[9B\u001b[57G\u001b[38;2;247;238;228m{name:28}\u001b[0m"
+    },
+    {
+      "type": "disk",
+      "key": " ",
+      "format": "\u001b[u\u001b[10B\u001b[57G\u001b[38;2;247;238;228m{size-used} / {size-total}\u001b[0m",
+      "folders": "/"
+    },
+    {
+      "type": "swap",
+      "key": " ",
+      "format": "\u001b[u\u001b[11B\u001b[57G\u001b[38;2;247;238;228m{used} / {total}\u001b[0m"
+    },
+    {
+      "type": "memory",
+      "key": " ",
+      "format": "\u001b[u\u001b[13B\u001b[53G\u001b[38;2;184;164;145m{used}\u001b[0m"
+    },
+    {
+      "type": "command",
+      "key": " ",
+      "format": "\u001b[u\u001b[13B\u001b[63G\u001b[38;2;240;185;141m{result}\u001b[0m",
+      "text": "awk -v T=0 -v W=20 '/^MemTotal/{t=$2} /^MemAvailable/{a=$2} END{u=(t-a)/1048576; if(!T) T=t/1048576; n=int(u/T*W+.5); if(n<1) n=1; for(i=1;i<=W;i++) s=s (i<n?\"━\":i==n?\"●\":\"─\"); print s}' /proc/meminfo"
+    },
+    {
+      "type": "memory",
+      "key": " ",
+      "format": "\u001b[u\u001b[13B\u001b[84G\u001b[38;2;184;164;145m{total}\u001b[0m"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "\u001b[u\u001b[15B"
+    }
+  ]
 }

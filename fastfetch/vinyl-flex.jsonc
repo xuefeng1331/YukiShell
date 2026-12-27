@@ -1,0 +1,91 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "raw",
+    "source": "~/.config/hypr-yukishell/scripts/../../fastfetch/vinyl.kitty",
+    "width": 1,
+    "height": 1,
+    "padding": {
+      "top": 0,
+      "left": 0,
+      "right": 0
+    }
+  },
+  "display": {
+    "separator": ""
+  },
+  "modules": [
+    {
+      "type": "os",
+      "key": " ",
+      "format": "\u001b[u\u001b[2B\u001b[57G\u001b[38;2;247;238;228m{name:18} {arch}\u001b[0m"
+    },
+    {
+      "type": "kernel",
+      "key": " ",
+      "format": "\u001b[u\u001b[3B\u001b[57G\u001b[38;2;247;238;228m{release:24}\u001b[0m"
+    },
+    {
+      "type": "wm",
+      "key": " ",
+      "format": "\u001b[u\u001b[4B\u001b[57G\u001b[38;2;247;238;228m{pretty-name} {version}\u001b[0m"
+    },
+    {
+      "type": "uptime",
+      "key": " ",
+      "format": "\u001b[u\u001b[5B\u001b[57G\u001b[38;2;247;238;228m{formatted:28}\u001b[0m"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "\u001b[u\u001b[6B\u001b[57G\u001b[38;2;247;238;228mAMD Ryzen 9 9950X3D2\u001b[0m"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "\u001b[u\u001b[7B\u001b[57G\u001b[38;2;247;238;228mROG Astral RTX 5090 32GB\u001b[0m"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "\u001b[u\u001b[8B\u001b[57G\u001b[38;2;247;238;228mROG Crosshair X870E Dark Hero\u001b[0m"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "\u001b[u\u001b[9B\u001b[57G\u001b[38;2;247;238;228mROG Swift OLED PG32UCWM\u001b[0m"
+    },
+    {
+      "type": "disk",
+      "key": " ",
+      "format": "\u001b[u\u001b[10B\u001b[57G\u001b[38;2;247;238;228m{size-used} / 16.00 TiB\u001b[0m",
+      "folders": "/"
+    },
+    {
+      "type": "swap",
+      "key": " ",
+      "format": "\u001b[u\u001b[11B\u001b[57G\u001b[38;2;247;238;228m{used} / 128.00 GiB\u001b[0m"
+    },
+    {
+      "type": "memory",
+      "key": " ",
+      "format": "\u001b[u\u001b[13B\u001b[53G\u001b[38;2;184;164;145m{used}\u001b[0m"
+    },
+    {
+      "type": "command",
+      "key": " ",
+      "format": "\u001b[u\u001b[13B\u001b[63G\u001b[38;2;240;185;141m{result}\u001b[0m",
+      "text": "awk -v T=128 -v W=20 '/^MemTotal/{t=$2} /^MemAvailable/{a=$2} END{u=(t-a)/1048576; if(!T) T=t/1048576; n=int(u/T*W+.5); if(n<1) n=1; for(i=1;i<=W;i++) s=s (i<n?\"━\":i==n?\"●\":\"─\"); print s}' /proc/meminfo"
+    },
+    {
+      "type": "memory",
+      "key": " ",
+      "format": "\u001b[u\u001b[13B\u001b[84G\u001b[38;2;184;164;145m128.00 GiB\u001b[0m"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "\u001b[u\u001b[15B"
+    }
+  ]
+}
